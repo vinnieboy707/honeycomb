@@ -61,17 +61,19 @@ class TestExpectedTables(unittest.TestCase):
     def test_a_missing_contract_table_fails_the_audit(self):
         facts = {"tables": ["chain_positions", "council_proposals"], "rls_off": [],
                  "grants": [], "functions": []}
-        codes = [(f["code"], f["target"]) for f in supabase_audit.audit(facts)]
+        codes = [(f["code"], f["target"]) for f in supabase_audit.audit(
+            facts, expected=list(supabase_audit.EXPECTED_TABLES))]
         self.assertIn(("table_missing", "chain_fills"), codes)
         self.assertIn(("table_missing", "chain_gas"), codes)
 
     def test_a_database_with_every_table_passes_the_contract_rule(self):
         facts = {"tables": list(supabase_audit.EXPECTED_TABLES), "rls_off": [],
                  "grants": [], "functions": []}
-        self.assertEqual(supabase_audit.audit(facts), [])
+        self.assertEqual(supabase_audit.audit(
+            facts, expected=list(supabase_audit.EXPECTED_TABLES)), [])
 
     def test_no_answer_is_not_reported_as_missing_tables(self):
-        self.assertEqual(supabase_audit.audit({"tables": []}), [])
+        self.assertEqual(supabase_audit.audit({"tables": []}, expected=["chain_fills"]), [])
 
 
 class TestContractSql(unittest.TestCase):

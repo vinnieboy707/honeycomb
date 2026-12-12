@@ -164,15 +164,21 @@ def snapshot(runner: Any) -> Dict[str, Any]:
     return facts
 
 
-def audit(facts: Dict[str, Any]) -> List[Dict[str, str]]:
-    """The three rules. A finding is a failure, not a warning."""
+def audit(facts: Dict[str, Any],
+          expected: Optional[List[str]] = None) -> List[Dict[str, str]]:
+    """The rules. A finding is a failure, not a warning.
+
+    `expected` is the list of tables the contract names. The command line
+    always passes EXPECTED_TABLES, so a missing table is red there. A caller
+    that hands in a small fixture says what it expects, and gets only that.
+    """
     findings: List[Dict[str, str]] = []
 
     # A read that returned no table at all is no answer, and the caller says so
     # already. When there is an answer, every expected table must be in it.
     present = set(facts.get("tables") or [])
-    if present:
-        for name in EXPECTED_TABLES:
+    if present and expected:
+        for name in expected:
             if name not in present:
                 findings.append(
                     {
@@ -282,7 +288,7 @@ def main(argv: Optional[List[str]] = None) -> int:
             print("FAIL {}".format(error))
             return EXIT_RED
 
-    findings = audit(facts)
+    findings = audit(facts, expected=list(EXPECTED_TABLES))
     if args.write:
         with open(args.write, "w", encoding="utf-8") as handle:
             json.dump(facts, handle, indent=2, sort_keys=True)

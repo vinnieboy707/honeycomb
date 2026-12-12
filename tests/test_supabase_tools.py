@@ -221,7 +221,8 @@ class TestAuditRules(unittest.TestCase):
             with open(bad, "w", encoding="utf-8") as handle:
                 json.dump(self.facts(rls_off=["t"]), handle)
             with open(good, "w", encoding="utf-8") as handle:
-                json.dump(self.facts(), handle)
+                # a clean answer still has to hold every table the contract names
+                json.dump(self.facts(tables=list(audit_mod.EXPECTED_TABLES)), handle)
             self.assertEqual(audit_mod.main(["--snapshot", bad]), 1)
             self.assertEqual(audit_mod.main(["--snapshot", good]), 0)
         finally:
