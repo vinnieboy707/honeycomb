@@ -46,6 +46,29 @@
         "through the runner since they are idempotent, and name the files that must never",
         "be applied so check stops calling them unapplied"
       ]
+    },
+    {
+      "id": "Q-044",
+      "ask": "main has no server side gate: a private repo on a free plan refuses branch protection and rulesets",
+      "cell": "CELL MAINT",
+      "state": "open",
+      "evidence": [
+        "PATCH /repos/vinnieboy707/honeycomb set default_branch to main: 200. main and the",
+        "freebuff branch both sit at 6e47bad, the commit that carries the http runner and",
+        "scripts/merge_gate.py",
+        "PUT .../branches/main/protection: 403 'Upgrade to GitHub Pro or make this",
+        "repository public to enable this feature'. POST .../rulesets: the same 403. So no",
+        "required check and no no-force-push rule can be set on this plan",
+        "Every push still ends in startup_failure with zero jobs, so a required check would",
+        "block every merge even if the plan allowed one",
+        "python3 scripts/merge_gate.py answers 12 of 12 on 6e47bad: the chain passes and",
+        "git merge-tree reports no conflict with main"
+      ],
+      "next": [
+        "Chenzo picks: make the repo public, upgrade to Pro, or keep the local gate as the",
+        "only gate and run it before every push. Then fix the workflow that gives",
+        "startup_failure so the required check can exist"
+      ]
     }
   ]
 }
