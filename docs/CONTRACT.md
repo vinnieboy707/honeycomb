@@ -163,9 +163,26 @@ external relay, and the executor is not the relay. `honeycomb/fees.py` is the
 caller on this side, and it repeats every check before the row goes on the
 wire.
 
-**Applied?** No. The file is written and tested, and the live catalog does not
-show `/rpc/fee_ledger_write` yet, so `scripts/readiness.py` stays red on that
-line and says "written and not applied".
+**Applied and proven, 2026-12-12.** The door is live in
+`cgahfflzotplqsanetbb`. The body stored in the database is byte-for-byte the
+body in the file (md5 `590e1aa8252bc0b864ab4b73e0d6a102`, 3348 characters), the
+execute grant reads `{postgres, service_role}` and `anon` cannot execute it.
+
+A real call through the REST door, as the service role, with a row that has
+no `tx_hash`:
+
+```
+POST /rest/v1/rpc/fee_ledger_write  {"p_row": {"kind": "gas", "native_amount": "0.001", "native_symbol": "ETH"}}
+200  {"ok": false, "code": "missing_tx_hash"}
+```
+
+It refused by name and wrote nothing. `public.fee_ledger` held 0 rows before
+the call and 0 rows after it. No fake fee row was inserted to make a line
+green. The migration row `fee_ledger_door.sql` records the sha256 of the file
+and `applied_by = cell-supabase`.
+
+The executor's own gas and balance refusal is still outside this tree, so the
+readiness line for it stays BLOCKED-OUTSIDE-TREE.
 
 **The cost record agrees with itself.** `scripts/fee_consistency.py` is
 read-only: every intent in a `sent` or `filled` state must have at least one

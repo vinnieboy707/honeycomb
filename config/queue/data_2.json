@@ -6,7 +6,7 @@
       "id": "Q-042",
       "ask": "Keep the fee ledger and give it the one writer it needs, with the push alerts named in the docs",
       "cell": "CELL SUPABASE",
-      "state": "open",
+      "state": "done",
       "evidence": [
         "supabase/sql/fee_ledger_door.sql writes public.fee_ledger_write(row jsonb):",
         "service role only, ten named refusals, one row per (tx_hash, kind) with",
@@ -18,12 +18,13 @@
         "triggers notify_trade_intent_ins, notify_trade_intent_upd and notify_fee_ins",
         "on the topic Chenzo named. readiness reads the function live from the OpenAPI",
         "document and the triggers from config/live_catalog.json, which the read-only",
-        "connector captured"
+        "connector captured. Applied 2026-12-12: the live body md5 590e1aa8 matches",
+        "the file byte for byte, the grant is service_role only, and a live call with a",
+        "row that had no tx_hash answered ok false code missing_tx_hash and left",
+        "fee_ledger at 0 rows"
       ],
       "next": [
-        "The door is written and not applied, so the live catalog has no",
-        "/rpc/fee_ledger_write and the readiness line stays red until Chenzo applies",
-        "supabase/sql/fee_ledger_door.sql with scripts/supabase_migrate.py apply"
+        "Nothing further: the door is applied and a real refusal proved it writes nothing"
       ]
     }
   ]

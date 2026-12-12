@@ -60,9 +60,9 @@
         "named in the contract and audited"
       ],
       "next": [
-        "Two readiness lines are still red: fee_ledger is live with 0 rows and no door",
-        "writes it, so Chenzo decides between a writer and dropping the table; the",
-        "executor gas/balance refusal lives in ../aave-keeper-base and cannot be proved here"
+        "One readiness line is still red: the executor gas/balance refusal lives in",
+        "../aave-keeper-base and cannot be proved from this tree. The fee ledger line",
+        "is green: the door is applied and a live refusal proved it"
       ]
     }
   ]
