@@ -1,0 +1,20 @@
+{
+  "kind": "queue-group",
+  "group": "data",
+  "rows": [
+    {
+      "id": "Q-008",
+      "ask": "The first real secret value",
+      "cell": "CELL CORE-SECRETS",
+      "state": "blocked",
+      "evidence": "No value exists. Every read refuses with not_active, which is correct today",
+      "row_hash": "877fd78dca7c5a8a774dbfbe5943f5ab3a224915ce22f1e4d18e1589e66c0905",
+      "next": [
+        "Chenzo sets it himself: cell_secret_register_cell('CELL BASE-EXEC', 'executor', '<token 32+ chars>',",
+        "'Base executor'), then cell_secret_set('RPC_BASE_PRIMARY', '<value>', 'base', 'hunter', 'rpc') as",
+        "the service role. The exact calls sit at the foot of supabase/sql/secrets_seed.sql. No one asks him",
+        "again."
+      ]
+    }
+  ]
+}

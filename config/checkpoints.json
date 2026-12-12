@@ -1,0 +1,178 @@
+{
+  "schema_version": "1.0.0",
+  "kind": "cell-checkpoints",
+  "rule": "A cell may vote only if it has a written validation checkpoint: its own pass or fail test of its own work. A cell with no checkpoint is not operational, and its vote is not counted.",
+  "kinds": {
+    "command": "run a command from the repo root; pass when the exit code matches",
+    "file": "pass when the path exists"
+  },
+  "states": {
+    "live": "the checkpoint is written and runs; the cell may vote when it passes",
+    "declared": "no checkpoint yet; the cell does not vote and is not seeded"
+  },
+  "checkpoints": [
+    {
+      "cell": "CELL VP",
+      "owns": "the report, the executive decision, the vote gate and the one path to Chenzo",
+      "checkpoint": {
+        "kind": "command",
+        "cmd": "python3 -m unittest tests.test_vp",
+        "exit": 0
+      },
+      "pass": "every VP rule holds: a mainnet action needs a passed vote, a config action is logged, an empty report is empty, an escalation carries no default",
+      "state": "live"
+    },
+    {
+      "cell": "CELL SUPABASE",
+      "owns": "the schema, the migration record and the audit of what the database really has",
+      "checkpoint": {
+        "kind": "command",
+        "cmd": "python3 scripts/supabase_audit.py --snapshot config/supabase_audit.json",
+        "exit": 0
+      },
+      "pass": "37 tables, 0 with rls off, 0 anon table grants, every writing function anon may call shows its token gate; 4 gated, 0 ungated",
+      "state": "live"
+    },
+    {
+      "cell": "CELL BASE-EXEC",
+      "owns": "the only Base cell that may ask for a signature",
+      "checkpoint": {
+        "kind": "command",
+        "cmd": "npm run verify --prefix ../aave-keeper-base",
+        "exit": 0
+      },
+      "pass": "npm run verify exits 0 in the keeper repo",
+      "state": "declared"
+    },
+    {
+      "cell": "CELL GATEWAY",
+      "owns": "the MCP server: POST /mcp, GET /sse, POST /chat, GET /ui",
+      "checkpoint": {
+        "kind": "command",
+        "cmd": "python3 -X dev -W error -m unittest discover -s tests",
+        "exit": 0
+      },
+      "pass": "every test in the suite passes under a strict run",
+      "state": "live"
+    },
+    {
+      "cell": "CELL VAULT",
+      "owns": "vault.py, WAL, chat_history, memory, plans, cells",
+      "checkpoint": {
+        "kind": "command",
+        "cmd": "python3 -m unittest tests.test_honeycomb.TestVault",
+        "exit": 0
+      },
+      "pass": "the vault tests pass",
+      "state": "live"
+    },
+    {
+      "cell": "CELL REGISTRY",
+      "owns": "cells.py hot-swap and the 21 canon rows",
+      "checkpoint": {
+        "kind": "command",
+        "cmd": "python3 -m unittest tests.test_honeycomb.TestCellRegistry",
+        "exit": 0
+      },
+      "pass": "the registry tests pass: the canon is seeded, add and remove work, a hot swap bumps the revision",
+      "state": "live"
+    },
+    {
+      "cell": "CELL MATH",
+      "owns": "geodesic_calculator, haversine, Vincenty, projection",
+      "checkpoint": {
+        "kind": "command",
+        "cmd": "python3 -m unittest tests.test_honeycomb.TestGeodesic",
+        "exit": 0
+      },
+      "pass": "the geodesic tests pass",
+      "state": "live"
+    },
+    {
+      "cell": "CELL SIGIL",
+      "owns": "the [pickle-rick-c137] stamp on real output only",
+      "checkpoint": {
+        "kind": "command",
+        "cmd": "python3 -m unittest tests.test_honeycomb.TestHTTPEndToEnd.test_health_and_ui",
+        "exit": 0
+      },
+      "pass": "the stamp appears on the real UI page served by the app, not on a canned one",
+      "state": "live"
+    },
+    {
+      "cell": "CELL TERMINAL",
+      "owns": "pickle_rick_terminal.py REPL",
+      "checkpoint": {
+        "kind": "file",
+        "path": "pickle_rick_terminal.py"
+      },
+      "pass": "the REPL file exists and is the one the row names",
+      "state": "live"
+    },
+    {
+      "cell": "CELL MANIFEST",
+      "owns": "config/honeycomb_mcp_manifest.json, 37 rows, manifest only",
+      "checkpoint": {
+        "kind": "command",
+        "cmd": "python3 -m unittest tests.test_honeycomb.TestManifest",
+        "exit": 0
+      },
+      "pass": "the manifest tests pass",
+      "state": "live"
+    },
+    {
+      "cell": "CELL DEPLOY",
+      "owns": "Dockerfile, compose, nginx, systemd, install.sh",
+      "checkpoint": {
+        "kind": "file",
+        "path": "Dockerfile"
+      },
+      "pass": "the Dockerfile the deploy cell owns is in the repo",
+      "state": "live"
+    },
+    {
+      "cell": "CELL MAINT",
+      "owns": "strict mode, test health, fix proposals, the maintenance check",
+      "checkpoint": {
+        "kind": "command",
+        "cmd": "python3 -m unittest tests.test_cell_log.TestMaintenance",
+        "exit": 0
+      },
+      "pass": "the maintenance check groups failures and exits 1 on a red log",
+      "state": "live"
+    },
+    {
+      "cell": "CELL AUDIT",
+      "owns": "audit_code AST findings and risk score",
+      "checkpoint": {
+        "kind": "command",
+        "cmd": "python3 -m unittest tests.test_honeycomb.TestAudit",
+        "exit": 0
+      },
+      "pass": "the audit tests pass",
+      "state": "live"
+    },
+    {
+      "cell": "CELL COMPLIANCE",
+      "owns": "zero-trust defaults, rule_gaps review, no invented numbers",
+      "checkpoint": {
+        "kind": "command",
+        "cmd": "python3 scripts/check_governance.py",
+        "exit": 0
+      },
+      "pass": "the vocabulary, the sessions and the components keep their rules",
+      "state": "live"
+    },
+    {
+      "cell": "CELL CHAOS",
+      "owns": "scripts/chaos and run_chaos_suite.py",
+      "checkpoint": {
+        "kind": "command",
+        "cmd": "python3 scripts/run_chaos_suite.py",
+        "exit": 0
+      },
+      "pass": "the chaos suite passes",
+      "state": "live"
+    }
+  ]
+}

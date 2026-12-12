@@ -1,0 +1,206 @@
+[
+  {
+    "id": "Q-017",
+    "title": "Solana",
+    "owner_cell": "CELL SOL-DOCS",
+    "state": "blocked",
+    "next_action": "Chenzo names one program and one opportunity type",
+    "evidence": "No Solana work can start without that choice",
+    "area": "chains",
+    "row_hash": "4b762b3ba4dad744c6ed950aa308f0ff598fbccc3d25c9a32b04df3db8bfeb4e"
+  },
+  {
+    "id": "Q-018",
+    "title": "Who writes a log row for the Base keeper",
+    "owner_cell": "CELL LOGS",
+    "state": "done",
+    "next_action": "—",
+    "evidence": [
+      "Chenzo's rule, 2026-12-12: the keeper never writes a row. It sends to CELL LOGS, and CELL LOGS makes",
+      "the only write. One writer, one schema, one place to look. Written in docs/COUNCIL.md §9.2"
+    ],
+    "area": "data",
+    "row_hash": "01de50dd94593c1cd4ccf53c68def1cd7fae46a31b9bc78d1a8b3460a118b3d9"
+  },
+  {
+    "id": "Q-019",
+    "title": "One cell that decides every non-mainnet choice and reports to me",
+    "owner_cell": "CELL COUNCIL",
+    "state": "done",
+    "next_action": "—",
+    "evidence": [
+      "honeycomb/vp.py 2230266 (four jobs), tests/test_vp.py (23 tests), checkpoint live, CELL VP now",
+      "operational and a voter"
+    ],
+    "area": "governance",
+    "row_hash": "4a950844429fb3fca5f0200fccb02684c4149d0d26a0ffbc267de139457a2dea"
+  },
+  {
+    "id": "Q-020",
+    "title": "A cell for Supabase",
+    "owner_cell": "CELL SUPABASE",
+    "state": "done",
+    "next_action": "—",
+    "evidence": [
+      "000_migrations.sql, supabase_migrate.py, supabase_audit.py, tests/test_supabase_tools.py (19 tests).",
+      "Live: schema_migrations has 5 rows, 37 tables, 0 with RLS off"
+    ],
+    "area": "governance",
+    "row_hash": "84fe448f16141fd6edc454f66d77054a31944584de58cd40b262107c6ab87d97"
+  },
+  {
+    "id": "Q-021",
+    "title": "A cell for GitHub",
+    "owner_cell": "CELL GITHUB",
+    "state": "blocked",
+    "next_action": [
+      "Chenzo decides. The write tool cannot send exact bytes, so the mirror is optional. The record is the",
+      "local data files plus the rendered documents, not GitHub"
+    ],
+    "evidence": [
+      "Mirror attempted 9 times; the closest copy was 6 bytes off. queue_rows and council_cells hold 0 rows",
+      "and are not the truth. Closed for this session"
+    ],
+    "area": "governance",
+    "row_hash": "480df34096b045c46a43b0a7f30e38996cb46d66cbc795da7479f1cf0dd58ba0"
+  },
+  {
+    "id": "Q-022",
+    "title": "One cell that watches every component",
+    "owner_cell": "CELL WATCH",
+    "state": "queued",
+    "next_action": "One command over COMPONENTS.md, one red case per surface, one report to CELL VP",
+    "evidence": "S-04. Not built",
+    "area": "governance",
+    "row_hash": "805a10fc433b7cdb9949a314b7796a5563737324596c6d1dbcca1bec9d9b5fdb"
+  },
+  {
+    "id": "Q-023",
+    "title": "Define every word and enforce it",
+    "owner_cell": "CELL COMPLIANCE",
+    "state": "done",
+    "next_action": "—",
+    "evidence": "521f137 (vocabulary), 07796e5 (checker). 3 red cases fail, real files pass",
+    "area": "governance",
+    "row_hash": "4cf0c877b9a835b873c928cf571502e84aa3000f094b0046a824739a9f3017f2"
+  },
+  {
+    "id": "Q-024",
+    "title": "One matrix of every component, end to end",
+    "owner_cell": "CELL COMPLIANCE",
+    "state": "done",
+    "next_action": "—",
+    "evidence": "32133f3; 49 rows: 10 complete, 29 partial, 8 absent, 2 live",
+    "area": "governance",
+    "row_hash": "0f5ba17694baa93b1c955800f543b120239dd04b62928171f80444f2143c24bb"
+  },
+  {
+    "id": "Q-025",
+    "title": "A session plan, one objective each",
+    "owner_cell": "CELL VP",
+    "state": "open",
+    "next_action": [
+      "On main: the 15-row table and gates S-00..S-07. Gates S-08..S-14 are in the local file and were",
+      "refused by the write path 4 times (403). No gate is weakened to fit"
+    ],
+    "evidence": "3955653, cb21c1a. Gap is real: check_governance.py will fail on main",
+    "area": "governance",
+    "row_hash": "ba811bc90a38ec18228743ee5f81d48ad1a45616f9446c6a6b56c3b41ff9c577"
+  },
+  {
+    "id": "Q-026",
+    "title": "CI for python: compile, tests, queue, governance, secret scan",
+    "owner_cell": "CELL GITHUB",
+    "state": "next",
+    "next_action": "verify.yml exists. One real run must pass; the first run is expected red because of Q-025",
+    "evidence": [
+      "Workflow file written, not run: the repo is private and this machine has no token. A snapshot is a",
+      "recording, so CI proves the snapshot is well formed. It does not prove the live database is clean.",
+      "That run stays manual, with a real connection"
+    ],
+    "area": "governance",
+    "row_hash": "7cf1f71cc97935e7e73ef7c999512bfc2c8a7b9ba8478c82b2cd5d437f5f9a14"
+  },
+  {
+    "id": "Q-027",
+    "title": "Put the four new cells in the spec",
+    "owner_cell": "CELL COUNCIL",
+    "state": "queued",
+    "next_action": [
+      "Add CELL VP, CELL SUPABASE, CELL GITHUB, CELL WATCH to docs/COUNCIL.md and raise config/council.json",
+      "to 41 rows"
+    ],
+    "evidence": "37 rows today; votable stays 13",
+    "area": "governance",
+    "row_hash": "7c9635d645a41e87275be498b1fd01f5ed2bc7463de020a3c7838f34a3c38bc3"
+  },
+  {
+    "id": "Q-028",
+    "title": "The vote gate needs a voter list before it can open a proposal",
+    "owner_cell": "CELL COUNCIL",
+    "state": "done",
+    "next_action": "—",
+    "evidence": [
+      "Rule: a cell votes only if it has a written checkpoint. config/checkpoints.json holds 12 live rows",
+      "and 1 declared. 3 pass here, so council_voters holds 3 rows. Proposal 3 passed 3-0, council_verify",
+      "returns {\"ok\": true}"
+    ],
+    "area": "governance",
+    "row_hash": "a1a28a36697391a4163ffd39890f8f1babceb7e316f61f96ca9fc3d01abd744d"
+  },
+  {
+    "id": "Q-029",
+    "title": "Nine live cells fail their own checkpoint in this checkout",
+    "owner_cell": "CELL COMPLIANCE",
+    "state": "open",
+    "next_action": [
+      "Each failing row needs a checkpoint that runs here: tests/test_honeycomb.py,",
+      "scripts/run_chaos_suite.py, pickle_rick_terminal.py and Dockerfile are not in this workspace"
+    ],
+    "evidence": "4 of 13 pass now that CELL VP is counted. The rest are not_in_checkout",
+    "area": "governance",
+    "row_hash": "60cff782d5751c7293d2d6975e33a2ccd8a8762ecac15b4a126aba02b200a0f0"
+  },
+  {
+    "id": "Q-030",
+    "title": "A real council needs the repo in the workspace",
+    "owner_cell": "CELL COMPLIANCE",
+    "state": "blocked",
+    "next_action": [
+      "Chenzo saves a read-only GitHub token as a project secret; then git clone works and the nine",
+      "not_in_checkout rows can run"
+    ],
+    "evidence": "4 of 13 pass. config/repo_files.txt proves the files exist in the repo",
+    "area": "governance",
+    "row_hash": "ac05adc5836b0cf3afa514573df5b711279c95e082bc54069c94058765efd5f1"
+  },
+  {
+    "id": "Q-031",
+    "title": "15 writing functions were executable by anon",
+    "owner_cell": "CELL SUPABASE",
+    "state": "done",
+    "next_action": "—",
+    "evidence": [
+      "— Read every definition: 4 token-gated (council_open, council_close, council_vote_cast,",
+      "cell_log_write), 12 ungated and revoked. Audit rule now needs a token check before the first write.",
+      "Green: 4 gated, 0 ungated"
+    ],
+    "area": "governance",
+    "row_hash": "7520b27035f9997da261a426165c5d8874cccb7f412a3004d9a393eaedea242f"
+  },
+  {
+    "id": "Q-032",
+    "title": "Prove the relay after the Q-031 revoke",
+    "owner_cell": "CELL GATEWAY",
+    "state": "done",
+    "next_action": "—",
+    "evidence": [
+      "Chenzo ran it from outside, after the revoke: GET /health -> 200 {\"ok\":true}; POST /note with the",
+      "bearer token -> 200, id 1797070987718-eba91f, accepted and stored; POST /note with no token -> 401;",
+      "GET /latest?token=... -> 200, returned the stored note. The 12 revoked functions did not break the",
+      "live relay"
+    ],
+    "area": "ops",
+    "row_hash": "9173ee67490d3f982d8c6bdc268666474b20fca4bd6c4bed2273b15c97403385"
+  }
+]

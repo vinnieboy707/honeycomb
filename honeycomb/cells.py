@@ -1,0 +1,270 @@
+"""CELL OMEGA — Dynamic Honeycomb Cell Registry (hot-swap).
+
+The 21 cells from mind state §2 are seeded into the durable vault as real rows:
+each has a name, its title from the canon, its own status and its own notes.
+`register_honeycomb_cell` hot-swaps an existing cell (status/notes/title) or
+registers a new one; nothing is a string bullet in a constant list.
+"""
+
+from __future__ import annotations
+
+import time
+from typing import Any, Dict, List, Optional
+
+from .vault import Vault, utc_now_iso
+
+# The 21 canonical cells, quoted from HONEYCOMB-v22-mindstate.md §2.
+# status: "operational" = real code in this build; "declared" = name + notes
+# only, because the canon names it but nothing here implements it.
+CANONICAL_CELLS: List[Dict[str, str]] = [
+    {
+        "name": "CELL ALPHA",
+        "title": "ArbiBot HFT Arbitrage & Flash Loan Fleet",
+        "status": "declared",
+        "notes": "Canon name only. Not implemented here: live HFT/flash-loan execution needs a funded RPC provider, a signing key and audited contracts — external paid/signing dependencies the stdlib build deliberately excludes.",
+    },
+    {
+        "name": "CELL BETA",
+        "title": "Apex Master MCP Server & Orchestration Stack",
+        "status": "operational",
+        "notes": "Realised by this server: JSON-RPC 2.0 MCP over stdio, POST /mcp and GET /sse, one process serving both transports.",
+    },
+    {
+        "name": "CELL GAMMA",
+        "title": "Q>1 Technical Web3 Apparel & Embedded NFC",
+        "status": "declared",
+        "notes": "Canon name only. Storefront/NFC provisioning is out of scope for a local MCP server; no commerce integration is shipped.",
+    },
+    {
+        "name": "CELL DELTA",
+        "title": "Hydra Enterprise / NoMask 1.1 Assistant",
+        "status": "declared",
+        "notes": "Canon name only. Requires a model provider key that this build does not bundle; no assistant backend is implemented.",
+    },
+    {
+        "name": "CELL EPSILON",
+        "title": "Lovable AI Schematic Processing Engine",
+        "status": "declared",
+        "notes": "Canon name only. Schematic/diagram ingestion needs an external vision model; not implemented.",
+    },
+    {
+        "name": "CELL ZETA",
+        "title": "Geodesic & Perspective Physics Calculator Engine",
+        "status": "operational",
+        "notes": "Tool geodesic_calculator: haversine on a sphere, Vincenty inverse on the WGS84 ellipsoid (distance + both bearings), and perspective apparent-size projection. Pure math, no network.",
+    },
+    {
+        "name": "CELL THETA",
+        "title": "Pickle Rick Genius & Tactical Persona Engine",
+        "status": "operational",
+        "notes": "Realised as the [pickle-rick-c137] result signature and the pickle_rick_terminal.py REPL; the sigil is attached to genuine execution output, never to invented output.",
+    },
+    {
+        "name": "CELL IOTA",
+        "title": "Universal AI Framework Bridge & Middleware Adapter",
+        "status": "declared",
+        "notes": "Canon name only. No third-party model SDK is bundled; MCP itself is the bridge that is shipped (any MCP client can attach).",
+    },
+    {
+        "name": "CELL KAPPA",
+        "title": "APEX Sovereign v4 Maximum & Revenue Automator v2",
+        "status": "declared",
+        "notes": "Canon name only. Revenue automation needs live payment/billing credentials; nothing is charged or collected by this build.",
+    },
+    {
+        "name": "CELL LAMBDA",
+        "title": "Apex Enterprise Validation & Certification Suite v1.0",
+        "status": "declared",
+        "notes": "Canon name only. Basic validation exists inside audit_code and the test suite, but there is no certification authority or report issuer.",
+    },
+    {
+        "name": "CELL MU",
+        "title": "MCP Stack for Extreme Code Auditing & Editing",
+        "status": "operational",
+        "notes": "Tool audit_code: real ast.parse walk over .py files with rule findings (syntax errors, bare except, except-pass, eval/exec, os.system, mutable defaults, long functions, missing docstrings, TODO markers) and a computed risk score.",
+    },
+    {
+        "name": "CELL NU",
+        "title": "Capital Acquisition, Credit Engineering & Bank Underwriting",
+        "status": "declared",
+        "notes": "Canon name only. Financial underwriting needs licensed data feeds; explicitly not implemented and no numbers are invented.",
+    },
+    {
+        "name": "CELL XI",
+        "title": "Pickle Rick Agentic Terminal & VIP CLI Combine Wormhole",
+        "status": "operational",
+        "notes": "pickle_rick_terminal.py: real REPL that POSTs each line to /chat and prints live execution results under [pickle-rick-c137].",
+    },
+    {
+        "name": "CELL XII",
+        "title": "Universal Cross-Shell Framework & Pre-Resolved Error Taxonomy",
+        "status": "operational",
+        "notes": "scripts/troubleshooting/ implements the runbook's pre-resolved errors: utf-8 stdout guard, port collision, WAL lock repair, environment check, manifest verification.",
+    },
+    {
+        "name": "CELL XIII",
+        "title": "SQLite Persistent Vault Engine & 10-Steps-Ahead Router",
+        "status": "operational",
+        "notes": "vault_store.db in WAL mode with timeout=10.0: chat_history, key/value memory, and the 10-steps-ahead plan table; tools vault_store/vault_recall/plan_steps_ahead.",
+    },
+    {
+        "name": "CELL XIV",
+        "title": "Root PDF & Markdown Operational Canon Vault",
+        "status": "declared",
+        "notes": "The two canon documents (mind state v22, runbook v15) live in canon/ as Markdown. PDF ingestion is not implemented — no PDF library is bundled.",
+    },
+    {
+        "name": "CELL XV",
+        "title": "APEX Enterprise Engineering Governance Framework v3.0",
+        "status": "operational",
+        "notes": "Governance is enforced in behaviour: zero-trust defaults (no auth token = localhost-only advice printed), deterministic deployment scripts, and every AI/shaped value marked UNVERIFIED EXECUTABLE CONTENT in /chat telemetry.",
+    },
+    {
+        "name": "CELL XVI",
+        "title": "Master MCP Configuration Stack (37 Servers)",
+        "status": "operational",
+        "notes": "config/honeycomb_mcp_manifest.json holds exactly 37 server rows for Claude Desktop / Claude Code / Cursor / Windsurf. It is a manifest to copy from — this program starts none of them.",
+    },
+    {
+        "name": "CELL XVII",
+        "title": "Chaos Engineering & Troubleshooting Error Resolution Library",
+        "status": "operational",
+        "notes": "scripts/chaos/ (sqlite lock storm, port collision, rate-limit flood) and scripts/troubleshooting/ (vault repair, port release, environment check). scripts/run_chaos_suite.py runs the suite.",
+    },
+    {
+        "name": "CELL XVIII",
+        "title": "Enterprise Production Environment & Containerization Suite",
+        "status": "operational",
+        "notes": "Hardened multi-stage Dockerfile, docker-compose.yml, nginx.conf, deploy_production.sh and systemd/honeycomb.service user unit + install.sh.",
+    },
+    {
+        "name": "CELL OMEGA",
+        "title": "Dynamic Honeycomb Cell Registry",
+        "status": "operational",
+        "notes": "This registry: register_honeycomb_cell / remove_honeycomb_cell / list_honeycomb_cells, persisted in vault_store.db so a hot-swap survives restart.",
+    },
+]
+
+
+class CellRegistry:
+    def __init__(self, vault: Vault) -> None:
+        self.vault = vault
+        self.seed_canon()
+
+    def seed_canon(self) -> int:
+        """Insert the canon cells once. Existing rows (and their hot-swaps) win."""
+        added = 0
+        now = time.time()
+        for cell in CANONICAL_CELLS:
+            cur = self.vault._execute(
+                "INSERT OR IGNORE INTO cells"
+                " (name, title, status, notes, registered_at, updated_at, revisions)"
+                " VALUES (?,?,?,?,?,?,1)",
+                (cell["name"], cell["title"], cell["status"], cell["notes"], now, now),
+            )
+            added += cur.rowcount if cur.rowcount > 0 else 0
+        return added
+
+    def register(
+        self,
+        name: str,
+        title: str = "",
+        status: str = "operational",
+        notes: str = "",
+    ) -> Dict[str, Any]:
+        name = (name or "").strip().upper()
+        if not name:
+            raise ValueError("cell name must be non-empty")
+        if not name.startswith("CELL "):
+            name = "CELL " + name
+        now = time.time()
+        existing = self.get(name)
+        if existing:
+            new_title = title.strip() or existing["title"]
+            new_status = (status or existing["status"]).strip()
+            new_notes = notes.strip() or existing["notes"]
+            self.vault._execute(
+                "UPDATE cells SET title=?, status=?, notes=?, updated_at=?,"
+                " revisions=revisions+1 WHERE name=?",
+                (new_title, new_status, new_notes, now, name),
+            )
+            cell = self.get(name)
+            return {
+                "action": "hot-swapped",
+                "cell": cell,
+                "previous": existing,
+                "iso": utc_now_iso(),
+            }
+        self.vault._execute(
+            "INSERT INTO cells (name, title, status, notes, registered_at, updated_at,"
+            " revisions) VALUES (?,?,?,?,?,?,1)",
+            (name, title.strip() or name.title(), status.strip() or "operational",
+             notes.strip(), now, now),
+        )
+        return {"action": "registered", "cell": self.get(name), "iso": utc_now_iso()}
+
+    def remove(self, name: str) -> Dict[str, Any]:
+        name = (name or "").strip().upper()
+        if not name.startswith("CELL ") and name:
+            name = "CELL " + name
+        existing = self.get(name)
+        if not existing:
+            return {"action": "not-found", "name": name, "removed": False,
+                    "cell_count": self.count()}
+        self.vault._execute("DELETE FROM cells WHERE name=?", (name,))
+        return {"action": "removed", "name": name, "removed": True,
+                "previous": existing, "cell_count": self.count()}
+
+    def get(self, name: str) -> Optional[Dict[str, Any]]:
+        rows = self.vault._query(
+            "SELECT name, title, status, notes, registered_at, updated_at, revisions"
+            " FROM cells WHERE name=?",
+            (name,),
+        )
+        if not rows:
+            return None
+        r = rows[0]
+        return {
+            "name": r["name"],
+            "title": r["title"],
+            "status": r["status"],
+            "notes": r["notes"],
+            "revisions": r["revisions"],
+            "registered_at": time.strftime("%Y-%m-%dT%H:%M:%SZ",
+                                           time.gmtime(r["registered_at"])),
+            "updated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ",
+                                        time.gmtime(r["updated_at"])),
+        }
+
+    def list_cells(self) -> List[Dict[str, Any]]:
+        rows = self.vault._query(
+            "SELECT name, title, status, notes, revisions, updated_at FROM cells"
+            " ORDER BY registered_at ASC, name ASC"
+        )
+        return [
+            {
+                "name": r["name"],
+                "title": r["title"],
+                "status": r["status"],
+                "notes": r["notes"],
+                "revisions": r["revisions"],
+                "updated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ",
+                                            time.gmtime(r["updated_at"])),
+            }
+            for r in rows
+        ]
+
+    def count(self) -> int:
+        return int(self.vault._query("SELECT COUNT(*) FROM cells")[0][0])
+
+    def summary(self) -> Dict[str, Any]:
+        cells = self.list_cells()
+        by_status: Dict[str, int] = {}
+        for c in cells:
+            by_status[c["status"]] = by_status.get(c["status"], 0) + 1
+        return {
+            "cell_count": len(cells),
+            "canon_cell_count": len(CANONICAL_CELLS),
+            "by_status": by_status,
+            "cells": cells,
+        }

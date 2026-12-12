@@ -1,0 +1,99 @@
+{
+  "kind": "council-tier",
+  "tier": "governance",
+  "cells": [
+    {
+      "cell": "CELL COUNCIL",
+      "tier": "governance",
+      "chain": "",
+      "role": "",
+      "status": "declared",
+      "maps_from": [
+        "CELL LAMBDA"
+      ],
+      "votable": 0,
+      "can_sign": 0,
+      "vote_from": "the day it is operational",
+      "job": "open proposals, count votes, hold the veto, anchor the ledger head daily",
+      "test_command": null,
+      "row_hash": "4bc78fa219e40bcdbf48112f6924c9e76868541b4db1bd5a3d26ba19137de4d9"
+    },
+    {
+      "cell": "CELL MAINT",
+      "tier": "governance",
+      "chain": "",
+      "role": "",
+      "status": "operational",
+      "maps_from": [
+        "CELL XII"
+      ],
+      "votable": 1,
+      "can_sign": 0,
+      "note": [
+        "the seed is real: scripts/troubleshooting and the chaos suite; the 24/7 loop and the vote gate are",
+        "not built yet"
+      ],
+      "job": "strict mode, test health, fix proposals, vocabulary drift, 24/7 cell health",
+      "test_command": "python3 scripts/run_chaos_suite.py",
+      "row_hash": "e608634abed1e6f1847625d3fe210b1505e3da5e84cd73a262e5c46883709c7c"
+    },
+    {
+      "cell": "CELL AUDIT",
+      "tier": "governance",
+      "chain": "",
+      "role": "",
+      "status": "operational",
+      "maps_from": [
+        "CELL MU"
+      ],
+      "votable": 1,
+      "can_sign": 0,
+      "job": "audit_code AST findings and risk score",
+      "test_command": "python3 -m unittest tests.test_honeycomb.TestAudit -v",
+      "row_hash": "74a834b1f4815714c75f7a313f7e5519c6d21bce8584040edff9c1890f628921"
+    },
+    {
+      "cell": "CELL COMPLIANCE",
+      "tier": "governance",
+      "chain": "",
+      "role": "",
+      "status": "operational",
+      "maps_from": [
+        "CELL XV"
+      ],
+      "votable": 1,
+      "can_sign": 0,
+      "job": "zero-trust defaults, rule_gaps review, no invented numbers",
+      "test_command": "python3 -m unittest discover -s tests -v",
+      "row_hash": "45d902be45daccf8157c152994a800d15af73ddb31bd753815adf0c8d782c439"
+    },
+    {
+      "cell": "CELL CHAOS",
+      "tier": "governance",
+      "chain": "",
+      "role": "",
+      "status": "operational",
+      "maps_from": [
+        "CELL XVII"
+      ],
+      "votable": 1,
+      "can_sign": 0,
+      "job": "scripts/chaos and run_chaos_suite.py",
+      "test_command": "python3 scripts/run_chaos_suite.py",
+      "row_hash": "ff6f3592ca0d98a7260278026afa8a1c2e4c59f9736d234649a5e61ad9ac3f6f"
+    },
+    {
+      "cell": "CELL VP",
+      "tier": "governance",
+      "chain": "",
+      "role": "",
+      "status": "operational",
+      "maps_from": [],
+      "votable": 1,
+      "can_sign": 0,
+      "job": "report, executive decision, vote gate, escalation to Chenzo",
+      "test_command": "python3 -m unittest tests.test_vp",
+      "row_hash": "55ae55a8dc3b482b5fabb30b9ec31803a931c248a941725201e5081272a556d3"
+    }
+  ]
+}

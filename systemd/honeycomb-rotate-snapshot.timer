@@ -1,0 +1,13 @@
+[Unit]
+Description=Honeycomb rotation snapshot every hour
+Documentation=docs/QUEUE.md Q-027
+
+[Timer]
+OnCalendar=hourly
+AccuracySec=1min
+RandomizedDelaySec=30
+Persistent=true
+Unit=honeycomb-rotate-snapshot.service
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,126 @@
+{
+  "kind": "council-tier",
+  "tier": "shared",
+  "cells": [
+    {
+      "cell": "CELL LOGS",
+      "tier": "shared",
+      "chain": "",
+      "role": "",
+      "status": "declared",
+      "maps_from": [],
+      "votable": 0,
+      "can_sign": 0,
+      "job": "own cell_log and its one writer",
+      "test_command": null,
+      "row_hash": "403b014237e500b0a00036be5d091a0beac9e822e0400de59f56b9fc556236de"
+    },
+    {
+      "cell": "CELL CORE-SECRETS",
+      "tier": "shared",
+      "chain": "",
+      "role": "ROTATOR",
+      "status": "declared",
+      "maps_from": [],
+      "votable": 0,
+      "can_sign": 0,
+      "job": [
+        "serve every secret the cluster holds: wallet keys, RPC and API keys, the relay token, env for each",
+        "bot; holds no value itself and reads none"
+      ],
+      "test_command": "python3 -m unittest tests.test_secrets -v",
+      "note": "schema applied to Chronos; reader and 21 tests shipped; no secret value stored yet",
+      "row_hash": "d560ec1b588d069388c5983a914e5440a3e2bc00ac5ad60436ca5dfcb898d9ff"
+    },
+    {
+      "cell": "CELL GATEWAY",
+      "tier": "shared",
+      "chain": "",
+      "role": "",
+      "status": "operational",
+      "maps_from": [
+        "CELL BETA"
+      ],
+      "votable": 1,
+      "can_sign": 0,
+      "job": "POST /mcp, GET /sse, POST /chat, GET /ui",
+      "test_command": "python3 -X dev -W error -m unittest discover -s tests -v",
+      "row_hash": "b47b8093fec7484bd8e62f8bcf8a721c6b4e114ba2b5e8cfe53069fdd760172c"
+    },
+    {
+      "cell": "CELL VAULT",
+      "tier": "shared",
+      "chain": "",
+      "role": "",
+      "status": "operational",
+      "maps_from": [
+        "CELL XIII"
+      ],
+      "votable": 1,
+      "can_sign": 0,
+      "job": "vault.py, WAL, chat_history, memory, plans, cells",
+      "test_command": "python3 -m unittest tests.test_honeycomb.TestVault -v",
+      "row_hash": "47f60614da970c6b1ae848c39fc1aa813c8983084db770ff94e85821c10bc3c6"
+    },
+    {
+      "cell": "CELL REGISTRY",
+      "tier": "shared",
+      "chain": "",
+      "role": "",
+      "status": "operational",
+      "maps_from": [
+        "CELL OMEGA"
+      ],
+      "votable": 1,
+      "can_sign": 0,
+      "job": "cells.py hot-swap and the 21 canon rows",
+      "test_command": "python3 -m unittest tests.test_honeycomb.TestCells -v",
+      "row_hash": "22daff314d478b5ec2a4f2ca6142e899caff1df8f2ed63cbfade70d1c7ef32f3"
+    },
+    {
+      "cell": "CELL MATH",
+      "tier": "shared",
+      "chain": "",
+      "role": "",
+      "status": "operational",
+      "maps_from": [
+        "CELL ZETA"
+      ],
+      "votable": 1,
+      "can_sign": 0,
+      "job": "geodesic_calculator, haversine, Vincenty, projection",
+      "test_command": "python3 -m unittest tests.test_honeycomb.TestGeodesic -v",
+      "row_hash": "a1719fff925e14f7e078b8b96753566ea2699402c65b9804719c45204e1385e5"
+    },
+    {
+      "cell": "CELL SIGIL",
+      "tier": "shared",
+      "chain": "",
+      "role": "",
+      "status": "operational",
+      "maps_from": [
+        "CELL THETA"
+      ],
+      "votable": 1,
+      "can_sign": 0,
+      "job": "the [pickle-rick-c137] stamp on real output only",
+      "test_command": "python3 -m unittest tests.test_honeycomb -v",
+      "row_hash": "74f157aa0b79934a5c012585f5d0aedc1c3a2bb1841613c15621c997a9cb231d"
+    },
+    {
+      "cell": "CELL TERMINAL",
+      "tier": "shared",
+      "chain": "",
+      "role": "",
+      "status": "operational",
+      "maps_from": [
+        "CELL XI"
+      ],
+      "votable": 1,
+      "can_sign": 0,
+      "job": "pickle_rick_terminal.py REPL",
+      "test_command": null,
+      "row_hash": "43c2e03db949777509cc1cb04d954ec75d00c805f954443c8638d57958729232"
+    }
+  ]
+}

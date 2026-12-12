@@ -1,0 +1,75 @@
+{
+  "kind": "council-tier",
+  "tier": "chain",
+  "cells": [
+    {
+      "cell": "CELL SOL-HUNT",
+      "tier": "chain",
+      "chain": "sol",
+      "role": "HUNT",
+      "status": "declared",
+      "maps_from": [
+        "CELL ALPHA"
+      ],
+      "votable": 0,
+      "can_sign": 0,
+      "job": "read real account data for one program",
+      "test_command": null,
+      "row_hash": "e23bca555001dba167a94f4b5514a91be22430bef362b8984bfcdc721ff4a805"
+    },
+    {
+      "cell": "CELL SOL-SIM",
+      "tier": "chain",
+      "chain": "sol",
+      "role": "SIM",
+      "status": "declared",
+      "maps_from": [],
+      "votable": 0,
+      "can_sign": 0,
+      "job": "replay against real slot data, no fake account states",
+      "test_command": null,
+      "row_hash": "079af26ef09527c0324a416a76d5bdb88ea0926072325eedfe66d1b224d59d90"
+    },
+    {
+      "cell": "CELL SOL-EXEC",
+      "tier": "chain",
+      "chain": "sol",
+      "role": "EXEC",
+      "status": "declared",
+      "maps_from": [
+        "CELL ALPHA"
+      ],
+      "votable": 0,
+      "can_sign": 1,
+      "job": "last to be built; needs its own key role",
+      "test_command": null,
+      "row_hash": "ab3760f421565543c299699a54a5c9743aeaddcd2f33a1dcadf43406fe98ee2a"
+    },
+    {
+      "cell": "CELL SOL-DOCS",
+      "tier": "chain",
+      "chain": "sol",
+      "role": "DOCS",
+      "status": "declared",
+      "maps_from": [],
+      "votable": 0,
+      "can_sign": 0,
+      "job": "hold the rules that bind to Solana",
+      "test_command": null,
+      "row_hash": "111e04ac3780ff54b7708d153a23a1e1b28f74687190fa218418f2b938bbb7d7"
+    },
+    {
+      "cell": "CELL SOL-LOG",
+      "tier": "chain",
+      "chain": "sol",
+      "role": "LOG",
+      "status": "declared",
+      "maps_from": [],
+      "votable": 0,
+      "can_sign": 0,
+      "job": "read cell_log where chain = sol",
+      "test_command": null,
+      "row_hash": "4825ecd3421250e7b7dce3cae8f32aab845cc3fb456d1deda79f09d313c0a1e6"
+    }
+  ]
+}

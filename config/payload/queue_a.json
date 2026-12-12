@@ -1,0 +1,179 @@
+[
+  {
+    "id": "Q-001",
+    "title": "Settle the cell architecture as a spec",
+    "owner_cell": "CELL COUNCIL",
+    "state": "done",
+    "next_action": "—",
+    "evidence": "docs/COUNCIL.md, commit 521e39a",
+    "area": "governance",
+    "row_hash": "f49a75127a5e68cfe7c9b19e7bbf810f85a6106e4c802afb35b3e02a85cdabb5"
+  },
+  {
+    "id": "Q-002",
+    "title": "The same structure as data",
+    "owner_cell": "CELL REGISTRY",
+    "state": "done",
+    "next_action": "—",
+    "evidence": "config/council.json, commit 1d12053",
+    "area": "data",
+    "row_hash": "9d46ea2635543204b17e6cf09f293627d5b5780c3572d471bc986b9ebcbc2828"
+  },
+  {
+    "id": "Q-003",
+    "title": "Build CELL CORE-SECRETS for real: schema",
+    "owner_cell": "CELL CORE-SECRETS",
+    "state": "done",
+    "next_action": "—",
+    "evidence": "supabase/sql/secrets.sql, commit 343c6f7; 4 tables live in cgahfflzotplqsanetbb",
+    "area": "data",
+    "row_hash": "ca567e30ea4b15f1a601d1b12a2df77f0fdaa364dbbf08244fc183e389309ce6"
+  },
+  {
+    "id": "Q-004",
+    "title": "The inventory of secret names, no values",
+    "owner_cell": "CELL CORE-SECRETS",
+    "state": "done",
+    "next_action": "—",
+    "evidence": "supabase/sql/secrets_seed.sql, commit b96f842; 25 rows declared, 3 signing, 0 active",
+    "area": "data",
+    "row_hash": "16bf13b03077e5e6bbf1a168aa1ddb3b281c0d149640ef84cb9f4439c7b0728a"
+  },
+  {
+    "id": "Q-005",
+    "title": "The stdlib reader with one job",
+    "owner_cell": "CELL CORE-SECRETS",
+    "state": "done",
+    "next_action": "—",
+    "evidence": "honeycomb/secrets.py, commit 6fc02ad; byte-identical to the pushed copy",
+    "area": "data",
+    "row_hash": "0d9d7719d8b08b028ec3f02ca4e3e4b84954c395e89d79e0a2f20a15fc42eeb4"
+  },
+  {
+    "id": "Q-006",
+    "title": "Tests that prove the refusals",
+    "owner_cell": "CELL CORE-SECRETS",
+    "state": "done",
+    "next_action": "—",
+    "evidence": "tests/test_secrets.py, commit cbf9ebd; 21 tests pass from the pushed copy",
+    "area": "data",
+    "row_hash": "d89b403ccfab7a13d6b5fc8c9143a93eed0bd1dab4d74ce4873284310ef4996b"
+  },
+  {
+    "id": "Q-007",
+    "title": "A short section for the cell in the spec",
+    "owner_cell": "CELL CORE-SECRETS",
+    "state": "done",
+    "next_action": "—",
+    "evidence": "docs/COUNCIL.md §15",
+    "area": "data",
+    "row_hash": "074cf1d0c1ca6f1a782fc1c16798810b2564c392859ec807b88db2fb28a0645c"
+  },
+  {
+    "id": "Q-008",
+    "title": "The first real secret value",
+    "owner_cell": "CELL CORE-SECRETS",
+    "state": "blocked",
+    "next_action": [
+      "Chenzo sets it himself: cell_secret_register_cell('CELL BASE-EXEC', 'executor', '<token 32+ chars>',",
+      "'Base executor'), then cell_secret_set('RPC_BASE_PRIMARY', '<value>', 'base', 'hunter', 'rpc') as",
+      "the service role. The exact calls sit at the foot of supabase/sql/secrets_seed.sql. No one asks him",
+      "again."
+    ],
+    "evidence": "No value exists. Every read refuses with not_active, which is correct today",
+    "area": "data",
+    "row_hash": "2a0f97ae976520978db41fcf9b25c8857e360bda9605850a00e8c7c4aa3b5c8a"
+  },
+  {
+    "id": "Q-009",
+    "title": "One commit for the spec files plus this piece",
+    "owner_cell": "CELL MAINT",
+    "state": "open",
+    "next_action": [
+      "Decide: accept six commits, or add one commit that says so in its message. The three pair messages",
+      "cannot be amended here."
+    ],
+    "evidence": "1d12053, b96f842, 6fc02ad each describe one file more than they hold",
+    "area": "governance",
+    "row_hash": "25846c53a90ec580daa6a8cbdb0b1a6e07d1fc59b3e471182eb8b45e51cd955c"
+  },
+  {
+    "id": "Q-010",
+    "title": "The workspace and main must agree",
+    "owner_cell": "CELL MAINT",
+    "state": "done",
+    "next_action": "—",
+    "evidence": "This turn: both local files now say \"21 tests\". diff against main is empty for the spec",
+    "area": "governance",
+    "row_hash": "8d8f98d0072a863684a8d22a8194b0205be3648ae0b33be6b73494d137fe05ea"
+  },
+  {
+    "id": "Q-011",
+    "title": "One log table for every cell (cell_log)",
+    "owner_cell": "CELL LOGS",
+    "state": "done",
+    "next_action": "—",
+    "evidence": [
+      "3187a5b (sql), 7993d65 (writer), 3b819bf (reader), f078b63 (tests), bd8f46b (spec). 35 tests pass.",
+      "Live table: 0 rows, 3 triggers, 0 anon table grants"
+    ],
+    "area": "data",
+    "row_hash": "3fb4cb191522bdf6ae30fe0ae8a936d96089404b7b98406dbb3fc47a861a8a53"
+  },
+  {
+    "id": "Q-012",
+    "title": "The vote gate: proposals, votes, hash chain",
+    "owner_cell": "CELL COUNCIL",
+    "state": "done",
+    "next_action": "—",
+    "evidence": [
+      "8c89f33 (rules), 92d0dc0 (31 tests), 7464d11 (sql). Live in cgahfflzotplqsanetbb: 3 tables, 11",
+      "functions, 6 triggers, RLS on all three. 31 tests pass locally"
+    ],
+    "area": "governance",
+    "row_hash": "389c1d674a036467b13e1f94139c6a426f0437ef39a61f18268b01f3d21abf27"
+  },
+  {
+    "id": "Q-013",
+    "title": "Rules out of the four existing documents",
+    "owner_cell": "CELL RESEARCH",
+    "state": "queued",
+    "next_action": "Ingest canon/ and relay-worker/POLICY.md into rules",
+    "evidence": "Build order step 4. Not started",
+    "area": "ops",
+    "row_hash": "5021eb511f851a3bb52188f6b404268ae36b12ed824e7c0f82a828c52ce36269"
+  },
+  {
+    "id": "Q-014",
+    "title": "CELL MAINT runs strict checks on a loop",
+    "owner_cell": "CELL MAINT",
+    "state": "queued",
+    "next_action": [
+      "Wrap python -m honeycomb.maintenance check in a systemd unit on the owner's machine. The command",
+      "exists and exits 0 or 1"
+    ],
+    "evidence": "The command is built. The unit file is not, and no loop runs in this chat",
+    "area": "governance",
+    "row_hash": "be519c751efb81fe38308628052d9e13a0044b23b52f1e944512db46484db3c9"
+  },
+  {
+    "id": "Q-015",
+    "title": "The Base hunter and simulator",
+    "owner_cell": "CELL BASE-HUNT, CELL BASE-SIM",
+    "state": "queued",
+    "next_action": "Read real Aave Base pool state, then replay one candidate",
+    "evidence": "Build order step 6. Not started",
+    "area": "chains",
+    "row_hash": "67cd5c000ba7debb6b6785d04daa2387382250872a6d0913b229293fc1ca4d69"
+  },
+  {
+    "id": "Q-016",
+    "title": "Arbitrum, same shape as Base",
+    "owner_cell": "CELL ARB-DOCS",
+    "state": "queued",
+    "next_action": "Ingest Aave V3 Arbitrum docs first",
+    "evidence": "Nothing exists for Arbitrum",
+    "area": "chains",
+    "row_hash": "8822d81605e4766cd13073f7187bfe39578b04c43e66fb7d17521a52fb1c6517"
+  }
+]

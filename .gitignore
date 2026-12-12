@@ -1,0 +1,10 @@
+# Rebuilt on demand, never committed.
+__pycache__/
+*.pyc
+.cache/
+.checkout/
+# Local state and secrets. A key never goes in a file that ships.
+.env
+*.db
+*.db-journal
+*.sqlite

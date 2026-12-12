@@ -1,0 +1,1398 @@
+{
+  "schema_version": "1.0.0",
+  "kind": "council-architecture",
+  "status": "draft",
+  "date": "2026-12-12",
+  "owner": {
+    "name": "Chenzo",
+    "legal_name": "Vinny Hernandez",
+    "handle": "vinnieboy707"
+  },
+  "spec": "docs/COUNCIL.md",
+  "sources_read": [
+    "honeycomb/cells.py",
+    "honeycomb/mcp.py",
+    "honeycomb/router.py",
+    "honeycomb/vault.py",
+    "canon/HONEYCOMB-v22-mindstate.md",
+    "canon/HONEYCOMB-runbook-v15.md",
+    "config/honeycomb_mcp_manifest.json",
+    "relay-worker/POLICY.md",
+    "relay-worker/COMPONENTS.md",
+    "relay-worker/MAINNET.md",
+    "relay-worker/supabase/sql/policy_rules.sql",
+    "relay-worker/supabase/functions/relay-agent/index.ts",
+    "vinnieboy707/aave-keeper-base:package.json"
+  ],
+  "ground_truth": {
+    "registered_cells_today": 21,
+    "operational_cells_today": 12,
+    "declared_cells_today": 9,
+    "mcp_tools_today": 13,
+    "chat_intents_today": 15,
+    "vault_tables_today": [
+      "chat_history",
+      "memory",
+      "plans",
+      "cells"
+    ],
+    "vault_journal_mode": "wal",
+    "python_tests_today": 31,
+    "python_test_command": "python3 -m unittest discover -s tests -v",
+    "relay_rules": [
+      "R1",
+      "R2",
+      "R3",
+      "R4",
+      "R5",
+      "R6",
+      "R7",
+      "R8",
+      "R9",
+      "R10"
+    ],
+    "relay_test_commands": [
+      "node test/fake-kv.test.mjs",
+      "node test/regression.test.mjs",
+      "node test/components.test.mjs"
+    ],
+    "supabase_project_ref": "cgahfflzotplqsanetbb",
+    "relay_agent_tables": [
+      "agent_events",
+      "ai_findings",
+      "reports",
+      "heartbeats",
+      "watchdog_state"
+    ],
+    "base_live_contract": "0xb157626af1afc4438222895540fad665d97c807d",
+    "base_keeper_repo": "vinnieboy707/aave-keeper-base",
+    "base_keeper_version": "0.3.0",
+    "missing_entirely": [
+      "arbitrum",
+      "solana",
+      "cell_log",
+      "council_votes",
+      "rules",
+      "key_roles"
+    ]
+  },
+  "constraints": [
+    "no mock data",
+    "no invented numbers",
+    "no live money movement",
+    "no code that signs or sends a transaction",
+    "do not touch the live Base contract 0xb157626af1afc4438222895540fad665d97c807d",
+    "do not touch the running keeper vinnieboy707/aave-keeper-base",
+    "standard library only for anything sketched",
+    "a change needs 75 percent of the voting cells and no veto"
+  ],
+  "naming": {
+    "pattern": "^CELL [A-Z]{2,10}(-[A-Z]{2,6})?$",
+    "format": "CELL <SCOPE>[-<ROLE>]",
+    "roles": [
+      "HUNT",
+      "SIM",
+      "EXEC",
+      "DOCS",
+      "LOG"
+    ],
+    "role_owners": "chain cells only",
+    "legacy_aliases": true,
+    "note": "fits CellRegistry.register() which upper-cases the name and adds the CELL prefix"
+  },
+  "registry_fields_to_add": [
+    {
+      "name": "tier",
+      "type": "text",
+      "values": [
+        "research",
+        "chain",
+        "shared",
+        "governance",
+        "parked"
+      ]
+    },
+    {
+      "name": "chain",
+      "type": "text",
+      "values": [
+        "base",
+        "arb",
+        "sol",
+        ""
+      ]
+    },
+    {
+      "name": "votable",
+      "type": "integer",
+      "values": [
+        0,
+        1
+      ]
+    },
+    {
+      "name": "can_sign",
+      "type": "integer",
+      "values": [
+        0,
+        1
+      ]
+    }
+  ],
+  "tiers": [
+    {
+      "id": "A",
+      "name": "research",
+      "job": "documents in, rules out",
+      "signs": false,
+      "reads_keys": false
+    },
+    {
+      "id": "B",
+      "name": "chain",
+      "job": "hunt, simulate, execute, enforce docs, log, one set per chain",
+      "signs": "only the EXEC role may ask for a signature",
+      "reads_keys": "only the EXEC role may request, and it never sees key material"
+    },
+    {
+      "id": "C",
+      "name": "shared",
+      "job": "logs, vault, keys registry, gateway, registry, maths, deploy",
+      "signs": false,
+      "reads_keys": false
+    },
+    {
+      "id": "D",
+      "name": "governance",
+      "job": "votes, maintenance, audit, compliance, chaos",
+      "signs": false,
+      "reads_keys": false
+    }
+  ],
+  "status_values": {
+    "operational": "real code in this repo today",
+    "declared": "named and planned, no code",
+    "external": "real, but the code lives in another repo",
+    "split": "the old cell divides into several new cells",
+    "parked": "kept as a record, outside the chain work, does not vote"
+  },
+  "cells": [
+    {
+      "cell": "CELL RESEARCH",
+      "tier": "research",
+      "chain": "",
+      "role": "",
+      "status": "declared",
+      "maps_from": [
+        "CELL XIV"
+      ],
+      "votable": 0,
+      "can_sign": 0,
+      "job": "ingest documents, extract rules with ids and versions, bind them to cells and chains",
+      "test_command": null
+    },
+    {
+      "cell": "CELL BASE-HUNT",
+      "tier": "chain",
+      "chain": "base",
+      "role": "HUNT",
+      "status": "declared",
+      "maps_from": [],
+      "votable": 0,
+      "can_sign": 0,
+      "job": "read real Aave Base pool state, write candidates",
+      "test_command": null
+    },
+    {
+      "cell": "CELL BASE-SIM",
+      "tier": "chain",
+      "chain": "base",
+      "role": "SIM",
+      "status": "declared",
+      "maps_from": [],
+      "votable": 0,
+      "can_sign": 0,
+      "job": "replay a candidate against real historical state, no mock fills",
+      "test_command": null
+    },
+    {
+      "cell": "CELL BASE-EXEC",
+      "tier": "chain",
+      "chain": "base",
+      "role": "EXEC",
+      "status": "external",
+      "maps_from": [
+        "CELL ALPHA"
+      ],
+      "votable": 1,
+      "can_sign": 1,
+      "job": "the only Base cell that may ask for a signature; the code is the keeper and the live contract, not this repo",
+      "test_command": "npm run verify (in aave-keeper-base)"
+    },
+    {
+      "cell": "CELL BASE-DOCS",
+      "tier": "chain",
+      "chain": "base",
+      "role": "DOCS",
+      "status": "declared",
+      "maps_from": [],
+      "votable": 0,
+      "can_sign": 0,
+      "job": "hold the rules that bind to Base and their checks",
+      "test_command": null
+    },
+    {
+      "cell": "CELL BASE-LOG",
+      "tier": "chain",
+      "chain": "base",
+      "role": "LOG",
+      "status": "declared",
+      "maps_from": [],
+      "votable": 0,
+      "can_sign": 0,
+      "job": "read cell_log where chain = base",
+      "test_command": null
+    },
+    {
+      "cell": "CELL ARB-HUNT",
+      "tier": "chain",
+      "chain": "arb",
+      "role": "HUNT",
+      "status": "declared",
+      "maps_from": [
+        "CELL ALPHA"
+      ],
+      "votable": 0,
+      "can_sign": 0,
+      "job": "read real Arbitrum pool state, write candidates",
+      "test_command": null
+    },
+    {
+      "cell": "CELL ARB-SIM",
+      "tier": "chain",
+      "chain": "arb",
+      "role": "SIM",
+      "status": "declared",
+      "maps_from": [],
+      "votable": 0,
+      "can_sign": 0,
+      "job": "replay against a real block number",
+      "test_command": null
+    },
+    {
+      "cell": "CELL ARB-EXEC",
+      "tier": "chain",
+      "chain": "arb",
+      "role": "EXEC",
+      "status": "declared",
+      "maps_from": [
+        "CELL ALPHA"
+      ],
+      "votable": 0,
+      "can_sign": 1,
+      "job": "may ask for a signature only after a simulator holds a record",
+      "test_command": null
+    },
+    {
+      "cell": "CELL ARB-DOCS",
+      "tier": "chain",
+      "chain": "arb",
+      "role": "DOCS",
+      "status": "declared",
+      "maps_from": [],
+      "votable": 0,
+      "can_sign": 0,
+      "job": "hold the rules that bind to Arbitrum; empty means no execution",
+      "test_command": null
+    },
+    {
+      "cell": "CELL ARB-LOG",
+      "tier": "chain",
+      "chain": "arb",
+      "role": "LOG",
+      "status": "declared",
+      "maps_from": [],
+      "votable": 0,
+      "can_sign": 0,
+      "job": "read cell_log where chain = arb",
+      "test_command": null
+    },
+    {
+      "cell": "CELL SOL-HUNT",
+      "tier": "chain",
+      "chain": "sol",
+      "role": "HUNT",
+      "status": "declared",
+      "maps_from": [
+        "CELL ALPHA"
+      ],
+      "votable": 0,
+      "can_sign": 0,
+      "job": "read real account data for one program",
+      "test_command": null
+    },
+    {
+      "cell": "CELL SOL-SIM",
+      "tier": "chain",
+      "chain": "sol",
+      "role": "SIM",
+      "status": "declared",
+      "maps_from": [],
+      "votable": 0,
+      "can_sign": 0,
+      "job": "replay against real slot data, no fake account states",
+      "test_command": null
+    },
+    {
+      "cell": "CELL SOL-EXEC",
+      "tier": "chain",
+      "chain": "sol",
+      "role": "EXEC",
+      "status": "declared",
+      "maps_from": [
+        "CELL ALPHA"
+      ],
+      "votable": 0,
+      "can_sign": 1,
+      "job": "last to be built; needs its own key role",
+      "test_command": null
+    },
+    {
+      "cell": "CELL SOL-DOCS",
+      "tier": "chain",
+      "chain": "sol",
+      "role": "DOCS",
+      "status": "declared",
+      "maps_from": [],
+      "votable": 0,
+      "can_sign": 0,
+      "job": "hold the rules that bind to Solana",
+      "test_command": null
+    },
+    {
+      "cell": "CELL SOL-LOG",
+      "tier": "chain",
+      "chain": "sol",
+      "role": "LOG",
+      "status": "declared",
+      "maps_from": [],
+      "votable": 0,
+      "can_sign": 0,
+      "job": "read cell_log where chain = sol",
+      "test_command": null
+    },
+    {
+      "cell": "CELL LOGS",
+      "tier": "shared",
+      "chain": "",
+      "role": "",
+      "status": "declared",
+      "maps_from": [],
+      "votable": 0,
+      "can_sign": 0,
+      "job": "own cell_log and its one writer",
+      "test_command": null
+    },
+    {
+      "cell": "CELL CORE-SECRETS",
+      "tier": "shared",
+      "chain": "",
+      "role": "ROTATOR",
+      "status": "declared",
+      "maps_from": [],
+      "votable": 0,
+      "can_sign": 0,
+      "job": "serve every secret the cluster holds: wallet keys, RPC and API keys, the relay token, env for each bot; holds no value itself and reads none",
+      "test_command": "python3 -m unittest tests.test_secrets -v",
+      "note": "schema applied to Chronos; reader and 21 tests shipped; no secret value stored yet"
+    },
+    {
+      "cell": "CELL GATEWAY",
+      "tier": "shared",
+      "chain": "",
+      "role": "",
+      "status": "operational",
+      "maps_from": [
+        "CELL BETA"
+      ],
+      "votable": 1,
+      "can_sign": 0,
+      "job": "POST /mcp, GET /sse, POST /chat, GET /ui",
+      "test_command": "python3 -X dev -W error -m unittest discover -s tests -v"
+    },
+    {
+      "cell": "CELL VAULT",
+      "tier": "shared",
+      "chain": "",
+      "role": "",
+      "status": "operational",
+      "maps_from": [
+        "CELL XIII"
+      ],
+      "votable": 1,
+      "can_sign": 0,
+      "job": "vault.py, WAL, chat_history, memory, plans, cells",
+      "test_command": "python3 -m unittest tests.test_honeycomb.TestVault -v"
+    },
+    {
+      "cell": "CELL REGISTRY",
+      "tier": "shared",
+      "chain": "",
+      "role": "",
+      "status": "operational",
+      "maps_from": [
+        "CELL OMEGA"
+      ],
+      "votable": 1,
+      "can_sign": 0,
+      "job": "cells.py hot-swap and the 21 canon rows",
+      "test_command": "python3 -m unittest tests.test_honeycomb.TestCells -v"
+    },
+    {
+      "cell": "CELL MATH",
+      "tier": "shared",
+      "chain": "",
+      "role": "",
+      "status": "operational",
+      "maps_from": [
+        "CELL ZETA"
+      ],
+      "votable": 1,
+      "can_sign": 0,
+      "job": "geodesic_calculator, haversine, Vincenty, projection",
+      "test_command": "python3 -m unittest tests.test_honeycomb.TestGeodesic -v"
+    },
+    {
+      "cell": "CELL SIGIL",
+      "tier": "shared",
+      "chain": "",
+      "role": "",
+      "status": "operational",
+      "maps_from": [
+        "CELL THETA"
+      ],
+      "votable": 1,
+      "can_sign": 0,
+      "job": "the [pickle-rick-c137] stamp on real output only",
+      "test_command": "python3 -m unittest tests.test_honeycomb -v"
+    },
+    {
+      "cell": "CELL TERMINAL",
+      "tier": "shared",
+      "chain": "",
+      "role": "",
+      "status": "operational",
+      "maps_from": [
+        "CELL XI"
+      ],
+      "votable": 1,
+      "can_sign": 0,
+      "job": "pickle_rick_terminal.py REPL",
+      "test_command": null
+    },
+    {
+      "cell": "CELL MANIFEST",
+      "tier": "shared",
+      "chain": "",
+      "role": "",
+      "status": "operational",
+      "maps_from": [
+        "CELL XVI"
+      ],
+      "votable": 1,
+      "can_sign": 0,
+      "job": "config/honeycomb_mcp_manifest.json, 37 rows, manifest only",
+      "test_command": "python3 -m unittest tests.test_honeycomb.TestManifest -v"
+    },
+    {
+      "cell": "CELL DEPLOY",
+      "tier": "shared",
+      "chain": "",
+      "role": "",
+      "status": "operational",
+      "maps_from": [
+        "CELL XVIII"
+      ],
+      "votable": 1,
+      "can_sign": 0,
+      "job": "Dockerfile, compose, nginx, systemd, install.sh",
+      "test_command": "python3 -m compileall -q honeycomb honeycomb_mcp_server.py"
+    },
+    {
+      "cell": "CELL COUNCIL",
+      "tier": "governance",
+      "chain": "",
+      "role": "",
+      "status": "declared",
+      "maps_from": [
+        "CELL LAMBDA"
+      ],
+      "votable": 0,
+      "can_sign": 0,
+      "vote_from": "the day it is operational",
+      "job": "open proposals, count votes, hold the veto, anchor the ledger head daily",
+      "test_command": null
+    },
+    {
+      "cell": "CELL MAINT",
+      "tier": "governance",
+      "chain": "",
+      "role": "",
+      "status": "operational",
+      "maps_from": [
+        "CELL XII"
+      ],
+      "votable": 1,
+      "can_sign": 0,
+      "note": "the seed is real: scripts/troubleshooting and the chaos suite; the 24/7 loop and the vote gate are not built yet",
+      "job": "strict mode, test health, fix proposals, vocabulary drift, 24/7 cell health",
+      "test_command": "python3 scripts/run_chaos_suite.py"
+    },
+    {
+      "cell": "CELL AUDIT",
+      "tier": "governance",
+      "chain": "",
+      "role": "",
+      "status": "operational",
+      "maps_from": [
+        "CELL MU"
+      ],
+      "votable": 1,
+      "can_sign": 0,
+      "job": "audit_code AST findings and risk score",
+      "test_command": "python3 -m unittest tests.test_honeycomb.TestAudit -v"
+    },
+    {
+      "cell": "CELL COMPLIANCE",
+      "tier": "governance",
+      "chain": "",
+      "role": "",
+      "status": "operational",
+      "maps_from": [
+        "CELL XV"
+      ],
+      "votable": 1,
+      "can_sign": 0,
+      "job": "zero-trust defaults, rule_gaps review, no invented numbers",
+      "test_command": "python3 -m unittest discover -s tests -v"
+    },
+    {
+      "cell": "CELL CHAOS",
+      "tier": "governance",
+      "chain": "",
+      "role": "",
+      "status": "operational",
+      "maps_from": [
+        "CELL XVII"
+      ],
+      "votable": 1,
+      "can_sign": 0,
+      "job": "scripts/chaos and run_chaos_suite.py",
+      "test_command": "python3 scripts/run_chaos_suite.py"
+    },
+    {
+      "cell": "CELL GAMMA",
+      "tier": "parked",
+      "chain": "",
+      "role": "",
+      "status": "parked",
+      "maps_from": [],
+      "votable": 0,
+      "can_sign": 0,
+      "job": "apparel and NFC; kept as a record",
+      "test_command": null
+    },
+    {
+      "cell": "CELL DELTA",
+      "tier": "parked",
+      "chain": "",
+      "role": "",
+      "status": "parked",
+      "maps_from": [],
+      "votable": 0,
+      "can_sign": 0,
+      "job": "assistant that needs a model key we do not hold",
+      "test_command": null
+    },
+    {
+      "cell": "CELL EPSILON",
+      "tier": "parked",
+      "chain": "",
+      "role": "",
+      "status": "parked",
+      "maps_from": [],
+      "votable": 0,
+      "can_sign": 0,
+      "job": "schematic engine that needs a vision model",
+      "test_command": null
+    },
+    {
+      "cell": "CELL IOTA",
+      "tier": "parked",
+      "chain": "",
+      "role": "",
+      "status": "parked",
+      "maps_from": [],
+      "votable": 0,
+      "can_sign": 0,
+      "job": "MCP itself is the bridge",
+      "test_command": null
+    },
+    {
+      "cell": "CELL KAPPA",
+      "tier": "parked",
+      "chain": "",
+      "role": "",
+      "status": "parked",
+      "maps_from": [],
+      "votable": 0,
+      "can_sign": 0,
+      "job": "revenue automation; no billing, no money",
+      "test_command": null
+    },
+    {
+      "cell": "CELL NU",
+      "tier": "parked",
+      "chain": "",
+      "role": "",
+      "status": "parked",
+      "maps_from": [],
+      "votable": 0,
+      "can_sign": 0,
+      "job": "underwriting that needs licensed data",
+      "test_command": null
+    },
+    {
+      "cell": "CELL VP",
+      "tier": "governance",
+      "chain": "",
+      "role": "",
+      "status": "operational",
+      "maps_from": [],
+      "votable": 1,
+      "can_sign": 0,
+      "job": "report, executive decision, vote gate, escalation to Chenzo",
+      "test_command": "python3 -m unittest tests.test_vp"
+    },
+    {
+      "cell": "CELL SUPABASE",
+      "tier": "shared",
+      "chain": "",
+      "role": "",
+      "status": "operational",
+      "maps_from": [],
+      "votable": 1,
+      "can_sign": 0,
+      "job": "the schema, the migration record and the audit",
+      "test_command": "python3 -m unittest tests.test_supabase_tools"
+    }
+  ],
+  "mapping_of_the_21_canon_cells": {
+    "CELL ALPHA": {
+      "to": [
+        "CELL BASE-EXEC",
+        "CELL ARB-EXEC",
+        "CELL SOL-EXEC"
+      ],
+      "status": "split"
+    },
+    "CELL BETA": {
+      "to": [
+        "CELL GATEWAY"
+      ],
+      "status": "operational"
+    },
+    "CELL GAMMA": {
+      "to": [],
+      "status": "parked"
+    },
+    "CELL DELTA": {
+      "to": [],
+      "status": "parked"
+    },
+    "CELL EPSILON": {
+      "to": [],
+      "status": "parked"
+    },
+    "CELL ZETA": {
+      "to": [
+        "CELL MATH"
+      ],
+      "status": "operational"
+    },
+    "CELL THETA": {
+      "to": [
+        "CELL SIGIL"
+      ],
+      "status": "operational"
+    },
+    "CELL IOTA": {
+      "to": [],
+      "status": "parked"
+    },
+    "CELL KAPPA": {
+      "to": [],
+      "status": "parked"
+    },
+    "CELL LAMBDA": {
+      "to": [
+        "CELL COUNCIL"
+      ],
+      "status": "declared"
+    },
+    "CELL MU": {
+      "to": [
+        "CELL AUDIT"
+      ],
+      "status": "operational"
+    },
+    "CELL NU": {
+      "to": [],
+      "status": "parked"
+    },
+    "CELL XI": {
+      "to": [
+        "CELL TERMINAL"
+      ],
+      "status": "operational"
+    },
+    "CELL XII": {
+      "to": [
+        "CELL MAINT"
+      ],
+      "status": "operational"
+    },
+    "CELL XIII": {
+      "to": [
+        "CELL VAULT"
+      ],
+      "status": "operational"
+    },
+    "CELL XIV": {
+      "to": [
+        "CELL RESEARCH"
+      ],
+      "status": "declared"
+    },
+    "CELL XV": {
+      "to": [
+        "CELL COMPLIANCE"
+      ],
+      "status": "operational"
+    },
+    "CELL XVI": {
+      "to": [
+        "CELL MANIFEST"
+      ],
+      "status": "operational"
+    },
+    "CELL XVII": {
+      "to": [
+        "CELL CHAOS"
+      ],
+      "status": "operational"
+    },
+    "CELL XVIII": {
+      "to": [
+        "CELL DEPLOY"
+      ],
+      "status": "operational"
+    },
+    "CELL OMEGA": {
+      "to": [
+        "CELL REGISTRY"
+      ],
+      "status": "operational"
+    }
+  },
+  "chains": [
+    {
+      "id": "base",
+      "name": "Base",
+      "vm": "evm",
+      "state": "half built",
+      "exists": {
+        "live_contract": "0xb157626af1afc4438222895540fad665d97c807d",
+        "keeper_repo": "vinnieboy707/aave-keeper-base",
+        "keeper_version": "0.3.0",
+        "keeper_dry_run_default": true,
+        "keeper_check_chain": "npm run verify",
+        "frozen_facts": [
+          "const:aave_pool",
+          "const:liq_topic"
+        ],
+        "bound_relay_rules": [
+          "R9"
+        ]
+      },
+      "missing": [
+        "reader of pool state",
+        "replay result reader",
+        "rule rows",
+        "shared log table"
+      ],
+      "cells": {
+        "hunt": {
+          "cell": "CELL BASE-HUNT",
+          "status": "declared",
+          "reads": "real Aave V3 Base pool state",
+          "writes": "candidates",
+          "signs": false
+        },
+        "sim": {
+          "cell": "CELL BASE-SIM",
+          "status": "declared",
+          "replays": "real historical state",
+          "mock_fills": false,
+          "signs": false
+        },
+        "exec": {
+          "cell": "CELL BASE-EXEC",
+          "status": "external",
+          "signs": true,
+          "may_ask_signature": true,
+          "touches_live_contract": false,
+          "note": "the keeper and the live contract already run; this spec does not change them"
+        },
+        "docs": {
+          "cell": "CELL BASE-DOCS",
+          "status": "declared",
+          "bound_rules": [
+            "RELAY-R9"
+          ],
+          "empty_rules_blocks_execution": true
+        },
+        "log": {
+          "cell": "CELL BASE-LOG",
+          "status": "declared",
+          "reads": "cell_log where chain = base"
+        }
+      }
+    },
+    {
+      "id": "arb",
+      "name": "Arbitrum",
+      "vm": "evm",
+      "state": "nothing",
+      "exists": {},
+      "missing": [
+        "contract",
+        "keeper",
+        "hunter",
+        "simulator",
+        "executor",
+        "rules",
+        "logs"
+      ],
+      "cells": {
+        "hunt": {
+          "cell": "CELL ARB-HUNT",
+          "status": "declared",
+          "reads": "real Arbitrum pool state",
+          "signs": false
+        },
+        "sim": {
+          "cell": "CELL ARB-SIM",
+          "status": "declared",
+          "replays": "real block data",
+          "mock_fills": false,
+          "signs": false
+        },
+        "exec": {
+          "cell": "CELL ARB-EXEC",
+          "status": "declared",
+          "signs": true,
+          "gate": "a simulator record must exist first"
+        },
+        "docs": {
+          "cell": "CELL ARB-DOCS",
+          "status": "declared",
+          "bound_rules": [],
+          "empty_rules_blocks_execution": true
+        },
+        "log": {
+          "cell": "CELL ARB-LOG",
+          "status": "declared",
+          "reads": "cell_log where chain = arb"
+        }
+      }
+    },
+    {
+      "id": "sol",
+      "name": "Solana",
+      "vm": "svm",
+      "state": "nothing",
+      "exists": {},
+      "note": "not EVM; the Base code cannot be copied; start with one program and one opportunity type",
+      "missing": [
+        "program choice",
+        "hunter",
+        "simulator",
+        "executor",
+        "rules",
+        "logs",
+        "key role"
+      ],
+      "cells": {
+        "hunt": {
+          "cell": "CELL SOL-HUNT",
+          "status": "declared",
+          "reads": "real account data for one program",
+          "signs": false
+        },
+        "sim": {
+          "cell": "CELL SOL-SIM",
+          "status": "declared",
+          "replays": "real slot data",
+          "mock_fills": false,
+          "signs": false
+        },
+        "exec": {
+          "cell": "CELL SOL-EXEC",
+          "status": "declared",
+          "signs": true,
+          "order": "last"
+        },
+        "docs": {
+          "cell": "CELL SOL-DOCS",
+          "status": "declared",
+          "bound_rules": [],
+          "empty_rules_blocks_execution": true
+        },
+        "log": {
+          "cell": "CELL SOL-LOG",
+          "status": "declared",
+          "reads": "cell_log where chain = sol"
+        }
+      }
+    }
+  ],
+  "voting": {
+    "rule": "a change is applied only when at least 75 percent of the voting cells vote yes and no veto is standing",
+    "threshold": 0.75,
+    "eligible": "cells with votable = 1; today the 12 operational cells plus the 1 external cell",
+    "declared_cell_gains_vote": "the day its status becomes operational",
+    "frozen_at_open": true,
+    "declared_cells_vote": false,
+    "parked_cells_vote": false,
+    "one_vote_per_cell": true,
+    "count": "pass when yes >= ceil(0.75 * eligible)",
+    "abstain_counts_as": "no",
+    "missing_vote_counts_as": "no",
+    "current_eligible": 13,
+    "current_yes_needed": 10,
+    "owner": {
+      "name": "Chenzo",
+      "votes": 1,
+      "veto": "absolute"
+    },
+    "veto": {
+      "who": [
+        "owner",
+        "CELL AUDIT",
+        "CELL COMPLIANCE",
+        "CELL MAINT",
+        "CELL COUNCIL when operational"
+      ],
+      "effect": "proposal state becomes vetoed and the change is not applied",
+      "overridable_by_bigger_yes_count": false,
+      "record": "one vote row with vote = veto and a plain reason",
+      "to_move_past": "the owner must open a rule proposal; that act is itself voted"
+    },
+    "vote_row_requirements": [
+      "proposal_id",
+      "voter_cell",
+      "vote",
+      "reason",
+      "evidence_log_id",
+      "prev_hash",
+      "row_hash"
+    ],
+    "vote_without_evidence": "refused",
+    "storage": {
+      "tables": [
+        "council_proposals",
+        "council_votes"
+      ],
+      "append_only_triggers": true,
+      "hash_chain": "row_hash = sha256(prev_hash + canonical row fields)",
+      "result": "never stored as a boolean; always recomputed from rows",
+      "external_anchor": "daily head hash to Supabase agent_events through relay-agent, agent = council",
+      "why": "a hash chain stops quiet edits; the anchor stops a whole-file replacement"
+    }
+  },
+  "key_custody": {
+    "chosen_shape": "A",
+    "cell": "CELL CORE-SECRETS",
+    "scope_widened_by_owner": "every secret, not only wallet keys",
+    "applied_to": "cgahfflzotplqsanetbb",
+    "tables": [
+      "cell_secrets",
+      "cell_secret_cells",
+      "secret_audit",
+      "cell_secret_history"
+    ],
+    "read_door": "public.cell_secret_get(text, text, text, text, text)",
+    "write_door": "public.cell_secret_set(...) and public.cell_secret_register_cell(...); service role only",
+    "plain_truth": "a private key in a plain database table is one read away from total loss",
+    "firebase_note": "Firebase is also a database; it does not sign for you and has the same read risk",
+    "shapes": [
+      {
+        "id": "A",
+        "name": "Supabase Vault",
+        "holds_key": "Supabase Vault secret",
+        "reader": "one edge function",
+        "protects_against": "stolen database file or backup",
+        "does_not_protect_against": "a stolen service role key"
+      },
+      {
+        "id": "B",
+        "name": "the box holds it",
+        "holds_key": "keeper encrypted store on Chenzo's machine (scripts/secrets.ts, npm run check:secrets)",
+        "reader": "the keeper only",
+        "protects_against": "any database leak",
+        "does_not_protect_against": "a compromised machine"
+      }
+    ],
+    "decision_needed": "answered: Shape A",
+    "rules": [
+      {
+        "id": "K1",
+        "rule": "one row per secret in cell_secrets: name, scope, role, kind, owner, version, state, rotated_at; the value is a Vault id, not this row"
+      },
+      {
+        "id": "K2",
+        "rule": "row level security on with no policy; hunter and research roles get no select on any table and no select on any Vault view"
+      },
+      {
+        "id": "K3",
+        "rule": "only a cell with can_sign = 1 may request a signature; every other cell is refused in the request path"
+      },
+      {
+        "id": "K4",
+        "rule": "every request writes a secret_audit row: ts, cell, role, secret_name, decision, code, trace_id; append only"
+      },
+      {
+        "id": "K5",
+        "rule": "the private key never transits chat, code, a log, or an MCP response; if it does, it is burned and rotated"
+      },
+      {
+        "id": "K6",
+        "rule": "spend caps and allowlists are enforced where the signature is produced, not by the caller"
+      },
+      {
+        "id": "K7",
+        "rule": "the live Base contract and the running keeper stay untouched"
+      },
+      {
+        "id": "K8",
+        "rule": "no code in this repo reads a real key; the first signing code is a separate proposal with its own vote"
+      }
+    ],
+    "key_rows": "one cell_secrets row per secret; wallet keys sit at role = executor and kind = signing",
+    "request_log": "secret_audit rows; never key material",
+    "forbidden_in_any_store": [
+      "private key",
+      "mnemonic",
+      "signature bytes",
+      "raw transaction",
+      "service role key in a cell"
+    ]
+  },
+  "logs": {
+    "table": "cell_log",
+    "one_table": true,
+    "columns": [
+      "id",
+      "ts",
+      "iso",
+      "level",
+      "kind",
+      "source_cell",
+      "chain",
+      "trace_id",
+      "span_id",
+      "component",
+      "command",
+      "exit_code",
+      "duration_ms",
+      "message",
+      "error_type",
+      "error_detail",
+      "file",
+      "line",
+      "context",
+      "rule_id",
+      "rule_version",
+      "repro",
+      "commit_sha",
+      "artifact_hash"
+    ],
+    "level": [
+      "debug",
+      "info",
+      "warn",
+      "error",
+      "fatal"
+    ],
+    "kind": [
+      "log",
+      "error",
+      "lint",
+      "build",
+      "test",
+      "vote",
+      "key-request",
+      "rule"
+    ],
+    "chain": [
+      "base",
+      "arb",
+      "sol",
+      ""
+    ],
+    "indexes": [
+      "trace_id",
+      "source_cell + ts",
+      "level + ts",
+      "kind + chain + ts"
+    ],
+    "rebuild_a_failure": {
+      "repro_fields": [
+        "command",
+        "commit_sha",
+        "env_digest",
+        "input_hash"
+      ],
+      "env_digest": "hash of environment variable names and interpreter version, never a value",
+      "rule": "without these four a red line is a rumour"
+    },
+    "writers": "every cell, through one writer; a cell that cannot write a log row cannot claim a result",
+    "readers": {
+      "CELL MAINT": "all",
+      "CELL AUDIT": "all",
+      "CELL COUNCIL": "evidence for votes",
+      "CELL *-LOG": "own chain only"
+    },
+    "retention": {
+      "sqlite_days": 90,
+      "keep_forever": [
+        "error",
+        "fatal"
+      ],
+      "daily_digest_row": true
+    },
+    "supabase_mirror": {
+      "levels": [
+        "error",
+        "fatal"
+      ],
+      "path": "relay-agent agent_events allowlist",
+      "widens_relay_allowlist": false
+    }
+  },
+  "maintenance": {
+    "cell": "CELL MAINT",
+    "owns": [
+      "code integrity",
+      "vocabulary drift",
+      "cell health 24/7",
+      "tests",
+      "fix proposals"
+    ],
+    "strict_commands": [
+      {
+        "component": "honeycomb python",
+        "command": "python3 -X dev -W error -m unittest discover -s tests -v"
+      },
+      {
+        "component": "honeycomb syntax",
+        "command": "python3 -m compileall -q honeycomb honeycomb_mcp_server.py"
+      },
+      {
+        "component": "honeycomb chaos",
+        "command": "python3 scripts/run_chaos_suite.py"
+      },
+      {
+        "component": "relay-worker syntax",
+        "command": "node --check src/index.js"
+      },
+      {
+        "component": "relay-worker tests",
+        "command": "node test/fake-kv.test.mjs && node test/regression.test.mjs && node test/components.test.mjs"
+      },
+      {
+        "component": "keeper types",
+        "command": "npm run typecheck"
+      },
+      {
+        "component": "keeper tests",
+        "command": "npm test && npm run verify"
+      },
+      {
+        "component": "keeper secrets",
+        "command": "npm run check:secrets"
+      },
+      {
+        "component": "arbitrum",
+        "command": null,
+        "note": "declared, never reported as green"
+      },
+      {
+        "component": "solana",
+        "command": null,
+        "note": "declared, never reported as green"
+      }
+    ],
+    "failure_signals": [
+      "non-zero exit code",
+      "exit code 0 but the expected count of test rows is missing",
+      "a test row is older than its schedule",
+      "same commit and command give different results"
+    ],
+    "fix_flow": [
+      "group by source_cell, error_type, file, line",
+      "open a proposal with kind = fix and the failing log ids as evidence",
+      "attach the failing test row and the passing test row",
+      "wait for 75 percent yes and no veto",
+      "apply, then re-run the same command under one trace_id"
+    ],
+    "never": [
+      "merges without a vote",
+      "retries until green",
+      "drops a strict flag to pass"
+    ]
+  },
+  "research": {
+    "cell": "CELL RESEARCH",
+    "flow": [
+      "ingest with doc hash",
+      "extract rules",
+      "bind to cells and chains",
+      "name the enforcing check",
+      "version by new row"
+    ],
+    "no_hash_no_citation": true,
+    "rules_are_append_only": true,
+    "tables": [
+      "rules",
+      "rule_gaps"
+    ],
+    "rule_fields": [
+      "rule_id",
+      "version",
+      "doc_id",
+      "doc_hash",
+      "quote",
+      "summary",
+      "params",
+      "binds_cells",
+      "binds_chains",
+      "enforced_by",
+      "state",
+      "approved_by",
+      "created_at"
+    ],
+    "only_2_of_4_maps": {
+      "description": "each bound rule must answer four questions",
+      "questions": [
+        "which rule id and version",
+        "which cell obeys it",
+        "which check proves it",
+        "what broken looks like"
+      ]
+    },
+    "first_corpus": [
+      "canon/HONEYCOMB-v22-mindstate.md",
+      "canon/HONEYCOMB-runbook-v15.md",
+      "relay-worker/POLICY.md",
+      "relay-worker/contract.json"
+    ],
+    "gate": "a chain with no rule in rule_gaps-free state has no executor"
+  },
+  "build_order": [
+    {
+      "step": 1,
+      "build": "cell_log table and one writer",
+      "why": "nothing else can be proven without it",
+      "done_when": "one real run writes rows with a trace_id"
+    },
+    {
+      "step": 2,
+      "build": "council_proposals, council_votes, verify command",
+      "why": "the gate must exist before the first change",
+      "done_when": "a test vote passes and a tampered row fails the hash check"
+    },
+    {
+      "step": 3,
+      "build": "CELL CORE-SECRETS: cell_secrets, cell_secret_cells, secret_audit, RLS, reader, tests",
+      "why": "the executor cannot exist before this",
+      "done_when": "a refused request leaves an audit row and no key (built: schema applied, 21 tests pass)"
+    },
+    {
+      "step": 4,
+      "build": "CELL RESEARCH ingest of the four existing docs",
+      "why": "rules before hunters",
+      "done_when": "rule_gaps lists the unenforced ones honestly"
+    },
+    {
+      "step": 5,
+      "build": "CELL MAINT strict commands and failure detection",
+      "why": "health before growth",
+      "done_when": "a deliberately broken test is caught and proposed"
+    },
+    {
+      "step": 6,
+      "build": "CELL BASE-HUNT and CELL BASE-SIM",
+      "why": "Base already has the contract and the keeper",
+      "done_when": "a candidate trace ends in a real replay, not a mock fill"
+    },
+    {
+      "step": 7,
+      "build": "Arbitrum, same shape",
+      "why": "the second chain proves the shape repeats",
+      "done_when": "one rule, one hunter, one replay"
+    },
+    {
+      "step": 8,
+      "build": "Solana",
+      "why": "different model, most missing",
+      "done_when": "not before steps 6 and 7 hold"
+    }
+  ],
+  "top_risk": {
+    "name": "a fake green",
+    "why": "every gate rests on a log row a cell wrote about itself; if a cell can write exit_code 0 without running, the vote is a vote on a story",
+    "why_it_beats_key_loss": "it makes every other control worthless and it looks like health",
+    "controls": [
+      "votes need evidence log ids",
+      "hash chain makes a quiet edit visible",
+      "daily Supabase anchor catches a replaced file"
+    ],
+    "status": "none of the three is built yet"
+  },
+  "open_questions_for_owner": [
+    "which secret gets its first real value",
+    "which single Solana program to ingest first",
+    "whether the Base keeper may write cell_log rows directly or only through CELL LOGS"
+  ],
+  "not_done_on_purpose": [
+    "no signing code",
+    "no transaction code",
+    "no change to the live Base contract",
+    "no change to the running keeper",
+    "no secret value stored anywhere by this work",
+    "no tool added",
+    "no number invented"
+  ],
+  "voter_rule": "A cell may vote only if it has a written validation checkpoint: its own pass or fail test of its own work. A cell with no checkpoint is not operational and its vote is not counted.",
+  "voter_source": "config/checkpoints.json",
+  "voters": [
+    "CELL COMPLIANCE",
+    "CELL GATEWAY",
+    "CELL MAINT",
+    "CELL SUPABASE",
+    "CELL VP"
+  ],
+  "voters_note": "Seeded from the live rows that passed scripts/check_checkpoints.py on 2026-12-12. Three voters is below the four needed for a real council; the other nine live rows fail their own checkpoint in this checkout."
+}

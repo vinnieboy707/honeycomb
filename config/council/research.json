@@ -1,0 +1,21 @@
+{
+  "kind": "council-tier",
+  "tier": "research",
+  "cells": [
+    {
+      "cell": "CELL RESEARCH",
+      "tier": "research",
+      "chain": "",
+      "role": "",
+      "status": "declared",
+      "maps_from": [
+        "CELL XIV"
+      ],
+      "votable": 0,
+      "can_sign": 0,
+      "job": "ingest documents, extract rules with ids and versions, bind them to cells and chains",
+      "test_command": null,
+      "row_hash": "1cf66df5026af6a4edd5909e5a41e4dad9b6db77374aefa917c1044909ee0d3a"
+    }
+  ]
+}

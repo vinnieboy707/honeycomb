@@ -1,0 +1,75 @@
+name: verify
+
+# Runs every python check on a push, a pull request and on demand.
+# No third-party action except the checkout. Every step is a plain command.
+#
+# The strict command from docs/COUNCIL.md 10.1 is used on purpose. If a strict
+# flag turns a passing suite red, that is a finding, not a reason to drop the
+# flag. The flag comes off only by a 75% vote.
+
+on:
+  push:
+    paths:
+      - "honeycomb/**"
+      - "tests/**"
+      - "scripts/**"
+      - "supabase/**"
+      - "config/**"
+      - "docs/**"
+      - ".github/workflows/verify.yml"
+  pull_request:
+    paths:
+      - "honeycomb/**"
+      - "tests/**"
+      - "scripts/**"
+      - "docs/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  python:
+    name: python checks, queue and governance
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v4
+
+      - name: Python version
+        run: python3 --version
+
+      - name: Syntax
+        run: |
+          set -eu
+          python3 -m compileall -q honeycomb scripts tests
+          echo "ok compileall"
+
+      - name: Unit tests, strict
+        run: |
+          set -eu
+          python3 -X dev -W error -m unittest discover -s tests -v
+
+      - name: The documents match the data they came from
+        run: python3 scripts/render_docs.py --check-stale
+
+      - name: The queue keeps its rules
+        run: python3 scripts/check_queue.py
+
+      - name: The words, the sessions and the components keep their rules
+        run: python3 scripts/check_governance.py
+
+      - name: Every checkpoint says where it stands
+        run: python3 scripts/check_checkpoints.py
+
+      - name: The database snapshot is well formed
+        # A snapshot is a recording. This proves the record is whole, not that
+        # the live database is clean. That run is manual, with a real connection.
+        run: python3 scripts/supabase_audit.py --snapshot config/supabase_audit.json
+
+      - name: No secret value in the tree
+        run: python3 scripts/scan_secrets.py
+
+      - name: Nothing left running
+        run: echo "the workflow is read only, and starts no service"

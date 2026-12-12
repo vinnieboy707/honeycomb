@@ -1,0 +1,383 @@
+[
+  {
+    "id": "Q-001",
+    "title": "Settle the cell architecture as a spec",
+    "owner_cell": "CELL COUNCIL",
+    "state": "done",
+    "next_action": "—",
+    "evidence": "docs/COUNCIL.md, commit 521e39a",
+    "area": "governance",
+    "row_hash": "f49a75127a5e68cfe7c9b19e7bbf810f85a6106e4c802afb35b3e02a85cdabb5"
+  },
+  {
+    "id": "Q-002",
+    "title": "The same structure as data",
+    "owner_cell": "CELL REGISTRY",
+    "state": "done",
+    "next_action": "—",
+    "evidence": "config/council.json, commit 1d12053",
+    "area": "data",
+    "row_hash": "9d46ea2635543204b17e6cf09f293627d5b5780c3572d471bc986b9ebcbc2828"
+  },
+  {
+    "id": "Q-003",
+    "title": "Build CELL CORE-SECRETS for real: schema",
+    "owner_cell": "CELL CORE-SECRETS",
+    "state": "done",
+    "next_action": "—",
+    "evidence": "supabase/sql/secrets.sql, commit 343c6f7; 4 tables live in cgahfflzotplqsanetbb",
+    "area": "data",
+    "row_hash": "ca567e30ea4b15f1a601d1b12a2df77f0fdaa364dbbf08244fc183e389309ce6"
+  },
+  {
+    "id": "Q-004",
+    "title": "The inventory of secret names, no values",
+    "owner_cell": "CELL CORE-SECRETS",
+    "state": "done",
+    "next_action": "—",
+    "evidence": "supabase/sql/secrets_seed.sql, commit b96f842; 25 rows declared, 3 signing, 0 active",
+    "area": "data",
+    "row_hash": "16bf13b03077e5e6bbf1a168aa1ddb3b281c0d149640ef84cb9f4439c7b0728a"
+  },
+  {
+    "id": "Q-005",
+    "title": "The stdlib reader with one job",
+    "owner_cell": "CELL CORE-SECRETS",
+    "state": "done",
+    "next_action": "—",
+    "evidence": "honeycomb/secrets.py, commit 6fc02ad; byte-identical to the pushed copy",
+    "area": "data",
+    "row_hash": "0d9d7719d8b08b028ec3f02ca4e3e4b84954c395e89d79e0a2f20a15fc42eeb4"
+  },
+  {
+    "id": "Q-006",
+    "title": "Tests that prove the refusals",
+    "owner_cell": "CELL CORE-SECRETS",
+    "state": "done",
+    "next_action": "—",
+    "evidence": "tests/test_secrets.py, commit cbf9ebd; 21 tests pass from the pushed copy",
+    "area": "data",
+    "row_hash": "d89b403ccfab7a13d6b5fc8c9143a93eed0bd1dab4d74ce4873284310ef4996b"
+  },
+  {
+    "id": "Q-007",
+    "title": "A short section for the cell in the spec",
+    "owner_cell": "CELL CORE-SECRETS",
+    "state": "done",
+    "next_action": "—",
+    "evidence": "docs/COUNCIL.md §15",
+    "area": "data",
+    "row_hash": "074cf1d0c1ca6f1a782fc1c16798810b2564c392859ec807b88db2fb28a0645c"
+  },
+  {
+    "id": "Q-008",
+    "title": "The first real secret value",
+    "owner_cell": "CELL CORE-SECRETS",
+    "state": "blocked",
+    "next_action": [
+      "Chenzo sets it himself: cell_secret_register_cell('CELL BASE-EXEC', 'executor', '<token 32+ chars>',",
+      "'Base executor'), then cell_secret_set('RPC_BASE_PRIMARY', '<value>', 'base', 'hunter', 'rpc') as",
+      "the service role. The exact calls sit at the foot of supabase/sql/secrets_seed.sql. No one asks him",
+      "again."
+    ],
+    "evidence": "No value exists. Every read refuses with not_active, which is correct today",
+    "area": "data",
+    "row_hash": "2a0f97ae976520978db41fcf9b25c8857e360bda9605850a00e8c7c4aa3b5c8a"
+  },
+  {
+    "id": "Q-009",
+    "title": "One commit for the spec files plus this piece",
+    "owner_cell": "CELL MAINT",
+    "state": "open",
+    "next_action": [
+      "Decide: accept six commits, or add one commit that says so in its message. The three pair messages",
+      "cannot be amended here."
+    ],
+    "evidence": "1d12053, b96f842, 6fc02ad each describe one file more than they hold",
+    "area": "governance",
+    "row_hash": "25846c53a90ec580daa6a8cbdb0b1a6e07d1fc59b3e471182eb8b45e51cd955c"
+  },
+  {
+    "id": "Q-010",
+    "title": "The workspace and main must agree",
+    "owner_cell": "CELL MAINT",
+    "state": "done",
+    "next_action": "—",
+    "evidence": "This turn: both local files now say \"21 tests\". diff against main is empty for the spec",
+    "area": "governance",
+    "row_hash": "8d8f98d0072a863684a8d22a8194b0205be3648ae0b33be6b73494d137fe05ea"
+  },
+  {
+    "id": "Q-011",
+    "title": "One log table for every cell (cell_log)",
+    "owner_cell": "CELL LOGS",
+    "state": "done",
+    "next_action": "—",
+    "evidence": [
+      "3187a5b (sql), 7993d65 (writer), 3b819bf (reader), f078b63 (tests), bd8f46b (spec). 35 tests pass.",
+      "Live table: 0 rows, 3 triggers, 0 anon table grants"
+    ],
+    "area": "data",
+    "row_hash": "3fb4cb191522bdf6ae30fe0ae8a936d96089404b7b98406dbb3fc47a861a8a53"
+  },
+  {
+    "id": "Q-012",
+    "title": "The vote gate: proposals, votes, hash chain",
+    "owner_cell": "CELL COUNCIL",
+    "state": "done",
+    "next_action": "—",
+    "evidence": [
+      "8c89f33 (rules), 92d0dc0 (31 tests), 7464d11 (sql). Live in cgahfflzotplqsanetbb: 3 tables, 11",
+      "functions, 6 triggers, RLS on all three. 31 tests pass locally"
+    ],
+    "area": "governance",
+    "row_hash": "389c1d674a036467b13e1f94139c6a426f0437ef39a61f18268b01f3d21abf27"
+  },
+  {
+    "id": "Q-013",
+    "title": "Rules out of the four existing documents",
+    "owner_cell": "CELL RESEARCH",
+    "state": "queued",
+    "next_action": "Ingest canon/ and relay-worker/POLICY.md into rules",
+    "evidence": "Build order step 4. Not started",
+    "area": "ops",
+    "row_hash": "5021eb511f851a3bb52188f6b404268ae36b12ed824e7c0f82a828c52ce36269"
+  },
+  {
+    "id": "Q-014",
+    "title": "CELL MAINT runs strict checks on a loop",
+    "owner_cell": "CELL MAINT",
+    "state": "queued",
+    "next_action": [
+      "Wrap python -m honeycomb.maintenance check in a systemd unit on the owner's machine. The command",
+      "exists and exits 0 or 1"
+    ],
+    "evidence": "The command is built. The unit file is not, and no loop runs in this chat",
+    "area": "governance",
+    "row_hash": "be519c751efb81fe38308628052d9e13a0044b23b52f1e944512db46484db3c9"
+  },
+  {
+    "id": "Q-015",
+    "title": "The Base hunter and simulator",
+    "owner_cell": "CELL BASE-HUNT, CELL BASE-SIM",
+    "state": "queued",
+    "next_action": "Read real Aave Base pool state, then replay one candidate",
+    "evidence": "Build order step 6. Not started",
+    "area": "chains",
+    "row_hash": "67cd5c000ba7debb6b6785d04daa2387382250872a6d0913b229293fc1ca4d69"
+  },
+  {
+    "id": "Q-016",
+    "title": "Arbitrum, same shape as Base",
+    "owner_cell": "CELL ARB-DOCS",
+    "state": "queued",
+    "next_action": "Ingest Aave V3 Arbitrum docs first",
+    "evidence": "Nothing exists for Arbitrum",
+    "area": "chains",
+    "row_hash": "8822d81605e4766cd13073f7187bfe39578b04c43e66fb7d17521a52fb1c6517"
+  },
+  {
+    "id": "Q-017",
+    "title": "Solana",
+    "owner_cell": "CELL SOL-DOCS",
+    "state": "blocked",
+    "next_action": "Chenzo names one program and one opportunity type",
+    "evidence": "No Solana work can start without that choice",
+    "area": "chains",
+    "row_hash": "4b762b3ba4dad744c6ed950aa308f0ff598fbccc3d25c9a32b04df3db8bfeb4e"
+  },
+  {
+    "id": "Q-018",
+    "title": "Who writes a log row for the Base keeper",
+    "owner_cell": "CELL LOGS",
+    "state": "done",
+    "next_action": "—",
+    "evidence": [
+      "Chenzo's rule, 2026-12-12: the keeper never writes a row. It sends to CELL LOGS, and CELL LOGS makes",
+      "the only write. One writer, one schema, one place to look. Written in docs/COUNCIL.md §9.2"
+    ],
+    "area": "data",
+    "row_hash": "01de50dd94593c1cd4ccf53c68def1cd7fae46a31b9bc78d1a8b3460a118b3d9"
+  },
+  {
+    "id": "Q-019",
+    "title": "One cell that decides every non-mainnet choice and reports to me",
+    "owner_cell": "CELL COUNCIL",
+    "state": "done",
+    "next_action": "—",
+    "evidence": [
+      "honeycomb/vp.py 2230266 (four jobs), tests/test_vp.py (23 tests), checkpoint live, CELL VP now",
+      "operational and a voter"
+    ],
+    "area": "governance",
+    "row_hash": "4a950844429fb3fca5f0200fccb02684c4149d0d26a0ffbc267de139457a2dea"
+  },
+  {
+    "id": "Q-020",
+    "title": "A cell for Supabase",
+    "owner_cell": "CELL SUPABASE",
+    "state": "done",
+    "next_action": "—",
+    "evidence": [
+      "000_migrations.sql, supabase_migrate.py, supabase_audit.py, tests/test_supabase_tools.py (19 tests).",
+      "Live: schema_migrations has 5 rows, 37 tables, 0 with RLS off"
+    ],
+    "area": "governance",
+    "row_hash": "84fe448f16141fd6edc454f66d77054a31944584de58cd40b262107c6ab87d97"
+  },
+  {
+    "id": "Q-021",
+    "title": "A cell for GitHub",
+    "owner_cell": "CELL GITHUB",
+    "state": "blocked",
+    "next_action": [
+      "Chenzo decides. The write tool cannot send exact bytes, so the mirror is optional. The record is the",
+      "local data files plus the rendered documents, not GitHub"
+    ],
+    "evidence": [
+      "Mirror attempted 9 times; the closest copy was 6 bytes off. queue_rows and council_cells hold 0 rows",
+      "and are not the truth. Closed for this session"
+    ],
+    "area": "governance",
+    "row_hash": "480df34096b045c46a43b0a7f30e38996cb46d66cbc795da7479f1cf0dd58ba0"
+  },
+  {
+    "id": "Q-022",
+    "title": "One cell that watches every component",
+    "owner_cell": "CELL WATCH",
+    "state": "queued",
+    "next_action": "One command over COMPONENTS.md, one red case per surface, one report to CELL VP",
+    "evidence": "S-04. Not built",
+    "area": "governance",
+    "row_hash": "805a10fc433b7cdb9949a314b7796a5563737324596c6d1dbcca1bec9d9b5fdb"
+  },
+  {
+    "id": "Q-023",
+    "title": "Define every word and enforce it",
+    "owner_cell": "CELL COMPLIANCE",
+    "state": "done",
+    "next_action": "—",
+    "evidence": "521f137 (vocabulary), 07796e5 (checker). 3 red cases fail, real files pass",
+    "area": "governance",
+    "row_hash": "4cf0c877b9a835b873c928cf571502e84aa3000f094b0046a824739a9f3017f2"
+  },
+  {
+    "id": "Q-024",
+    "title": "One matrix of every component, end to end",
+    "owner_cell": "CELL COMPLIANCE",
+    "state": "done",
+    "next_action": "—",
+    "evidence": "32133f3; 49 rows: 10 complete, 29 partial, 8 absent, 2 live",
+    "area": "governance",
+    "row_hash": "0f5ba17694baa93b1c955800f543b120239dd04b62928171f80444f2143c24bb"
+  },
+  {
+    "id": "Q-025",
+    "title": "A session plan, one objective each",
+    "owner_cell": "CELL VP",
+    "state": "open",
+    "next_action": [
+      "On main: the 15-row table and gates S-00..S-07. Gates S-08..S-14 are in the local file and were",
+      "refused by the write path 4 times (403). No gate is weakened to fit"
+    ],
+    "evidence": "3955653, cb21c1a. Gap is real: check_governance.py will fail on main",
+    "area": "governance",
+    "row_hash": "ba811bc90a38ec18228743ee5f81d48ad1a45616f9446c6a6b56c3b41ff9c577"
+  },
+  {
+    "id": "Q-026",
+    "title": "CI for python: compile, tests, queue, governance, secret scan",
+    "owner_cell": "CELL GITHUB",
+    "state": "next",
+    "next_action": "verify.yml exists. One real run must pass; the first run is expected red because of Q-025",
+    "evidence": [
+      "Workflow file written, not run: the repo is private and this machine has no token. A snapshot is a",
+      "recording, so CI proves the snapshot is well formed. It does not prove the live database is clean.",
+      "That run stays manual, with a real connection"
+    ],
+    "area": "governance",
+    "row_hash": "7cf1f71cc97935e7e73ef7c999512bfc2c8a7b9ba8478c82b2cd5d437f5f9a14"
+  },
+  {
+    "id": "Q-027",
+    "title": "Put the four new cells in the spec",
+    "owner_cell": "CELL COUNCIL",
+    "state": "queued",
+    "next_action": [
+      "Add CELL VP, CELL SUPABASE, CELL GITHUB, CELL WATCH to docs/COUNCIL.md and raise config/council.json",
+      "to 41 rows"
+    ],
+    "evidence": "37 rows today; votable stays 13",
+    "area": "governance",
+    "row_hash": "7c9635d645a41e87275be498b1fd01f5ed2bc7463de020a3c7838f34a3c38bc3"
+  },
+  {
+    "id": "Q-028",
+    "title": "The vote gate needs a voter list before it can open a proposal",
+    "owner_cell": "CELL COUNCIL",
+    "state": "done",
+    "next_action": "—",
+    "evidence": [
+      "Rule: a cell votes only if it has a written checkpoint. config/checkpoints.json holds 12 live rows",
+      "and 1 declared. 3 pass here, so council_voters holds 3 rows. Proposal 3 passed 3-0, council_verify",
+      "returns {\"ok\": true}"
+    ],
+    "area": "governance",
+    "row_hash": "a1a28a36697391a4163ffd39890f8f1babceb7e316f61f96ca9fc3d01abd744d"
+  },
+  {
+    "id": "Q-029",
+    "title": "Nine live cells fail their own checkpoint in this checkout",
+    "owner_cell": "CELL COMPLIANCE",
+    "state": "open",
+    "next_action": [
+      "Each failing row needs a checkpoint that runs here: tests/test_honeycomb.py,",
+      "scripts/run_chaos_suite.py, pickle_rick_terminal.py and Dockerfile are not in this workspace"
+    ],
+    "evidence": "4 of 13 pass now that CELL VP is counted. The rest are not_in_checkout",
+    "area": "governance",
+    "row_hash": "60cff782d5751c7293d2d6975e33a2ccd8a8762ecac15b4a126aba02b200a0f0"
+  },
+  {
+    "id": "Q-030",
+    "title": "A real council needs the repo in the workspace",
+    "owner_cell": "CELL COMPLIANCE",
+    "state": "blocked",
+    "next_action": [
+      "Chenzo saves a read-only GitHub token as a project secret; then git clone works and the nine",
+      "not_in_checkout rows can run"
+    ],
+    "evidence": "4 of 13 pass. config/repo_files.txt proves the files exist in the repo",
+    "area": "governance",
+    "row_hash": "ac05adc5836b0cf3afa514573df5b711279c95e082bc54069c94058765efd5f1"
+  },
+  {
+    "id": "Q-031",
+    "title": "15 writing functions were executable by anon",
+    "owner_cell": "CELL SUPABASE",
+    "state": "done",
+    "next_action": "—",
+    "evidence": [
+      "— Read every definition: 4 token-gated (council_open, council_close, council_vote_cast,",
+      "cell_log_write), 12 ungated and revoked. Audit rule now needs a token check before the first write.",
+      "Green: 4 gated, 0 ungated"
+    ],
+    "area": "governance",
+    "row_hash": "7520b27035f9997da261a426165c5d8874cccb7f412a3004d9a393eaedea242f"
+  },
+  {
+    "id": "Q-032",
+    "title": "Prove the relay after the Q-031 revoke",
+    "owner_cell": "CELL GATEWAY",
+    "state": "done",
+    "next_action": "—",
+    "evidence": [
+      "Chenzo ran it from outside, after the revoke: GET /health -> 200 {\"ok\":true}; POST /note with the",
+      "bearer token -> 200, id 1797070987718-eba91f, accepted and stored; POST /note with no token -> 401;",
+      "GET /latest?token=... -> 200, returned the stored note. The 12 revoked functions did not break the",
+      "live relay"
+    ],
+    "area": "ops",
+    "row_hash": "9173ee67490d3f982d8c6bdc268666474b20fca4bd6c4bed2273b15c97403385"
+  }
+]

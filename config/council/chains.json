@@ -1,0 +1,145 @@
+{
+  "kind": "council-tier",
+  "tier": "chain",
+  "cells": [
+    {
+      "cell": "CELL BASE-HUNT",
+      "tier": "chain",
+      "chain": "base",
+      "role": "HUNT",
+      "status": "declared",
+      "maps_from": [],
+      "votable": 0,
+      "can_sign": 0,
+      "job": "read real Aave Base pool state, write candidates",
+      "test_command": null,
+      "row_hash": "a40ff3cac1df2240c53a4525b90ba980f45206aceeb02cdb66cb41c0ceb71f18"
+    },
+    {
+      "cell": "CELL BASE-SIM",
+      "tier": "chain",
+      "chain": "base",
+      "role": "SIM",
+      "status": "declared",
+      "maps_from": [],
+      "votable": 0,
+      "can_sign": 0,
+      "job": "replay a candidate against real historical state, no mock fills",
+      "test_command": null,
+      "row_hash": "93cf1bdfcff0646ea934ed2d70c7e15107c4fff4440efbd15b4fa301cb5eb16e"
+    },
+    {
+      "cell": "CELL BASE-EXEC",
+      "tier": "chain",
+      "chain": "base",
+      "role": "EXEC",
+      "status": "external",
+      "maps_from": [
+        "CELL ALPHA"
+      ],
+      "votable": 1,
+      "can_sign": 1,
+      "job": [
+        "the only Base cell that may ask for a signature; the code is the keeper and the live contract, not",
+        "this repo"
+      ],
+      "test_command": "npm run verify (in aave-keeper-base)",
+      "row_hash": "b89fac7c6399ac8b10d61ba9405b0bd149fa99708166eaf2f46ec49870cb4b3f"
+    },
+    {
+      "cell": "CELL BASE-DOCS",
+      "tier": "chain",
+      "chain": "base",
+      "role": "DOCS",
+      "status": "declared",
+      "maps_from": [],
+      "votable": 0,
+      "can_sign": 0,
+      "job": "hold the rules that bind to Base and their checks",
+      "test_command": null,
+      "row_hash": "fbf45dbe1ecc55b286c98b1f88471d46e97bb441b5c80a412fae7c022ba4d9d5"
+    },
+    {
+      "cell": "CELL BASE-LOG",
+      "tier": "chain",
+      "chain": "base",
+      "role": "LOG",
+      "status": "declared",
+      "maps_from": [],
+      "votable": 0,
+      "can_sign": 0,
+      "job": "read cell_log where chain = base",
+      "test_command": null,
+      "row_hash": "8a826e5aba87dd21922d2bd4f636bb374d1f77dba867891ed3afba15ad981973"
+    },
+    {
+      "cell": "CELL ARB-HUNT",
+      "tier": "chain",
+      "chain": "arb",
+      "role": "HUNT",
+      "status": "declared",
+      "maps_from": [
+        "CELL ALPHA"
+      ],
+      "votable": 0,
+      "can_sign": 0,
+      "job": "read real Arbitrum pool state, write candidates",
+      "test_command": null,
+      "row_hash": "b71309aaf7fd4c600fbbcb79d047727b1da488488a4cdae461970dce5b682438"
+    },
+    {
+      "cell": "CELL ARB-SIM",
+      "tier": "chain",
+      "chain": "arb",
+      "role": "SIM",
+      "status": "declared",
+      "maps_from": [],
+      "votable": 0,
+      "can_sign": 0,
+      "job": "replay against a real block number",
+      "test_command": null,
+      "row_hash": "6f35e177001a4435d9702c709c5b222d08cb2f209fb785692b98e2c64d272341"
+    },
+    {
+      "cell": "CELL ARB-EXEC",
+      "tier": "chain",
+      "chain": "arb",
+      "role": "EXEC",
+      "status": "declared",
+      "maps_from": [
+        "CELL ALPHA"
+      ],
+      "votable": 0,
+      "can_sign": 1,
+      "job": "may ask for a signature only after a simulator holds a record",
+      "test_command": null,
+      "row_hash": "6e85c32f38450b822c31b3d88574556850d94b03bd2f5212cdc04a901867b503"
+    },
+    {
+      "cell": "CELL ARB-DOCS",
+      "tier": "chain",
+      "chain": "arb",
+      "role": "DOCS",
+      "status": "declared",
+      "maps_from": [],
+      "votable": 0,
+      "can_sign": 0,
+      "job": "hold the rules that bind to Arbitrum; empty means no execution",
+      "test_command": null,
+      "row_hash": "a1ea9f438759835ea72cfd48b23ed8cdda11855bf2b9f6f93c760a18d5ad9223"
+    },
+    {
+      "cell": "CELL ARB-LOG",
+      "tier": "chain",
+      "chain": "arb",
+      "role": "LOG",
+      "status": "declared",
+      "maps_from": [],
+      "votable": 0,
+      "can_sign": 0,
+      "job": "read cell_log where chain = arb",
+      "test_command": null,
+      "row_hash": "814e13912bd3e32f35549476f23fbac3a2ec7acb864b308dc2a3453d42e90328"
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+# Paths that really exist on vinnieboy707/honeycomb-mcp-server, branch main.
+# Read from the GitHub tree on 2026-12-12, not remembered.
+# scripts/check_checkpoints.py uses this list to tell two causes apart:
+#   not_in_checkout  the path is in the repo, but not in this workspace
+#   missing_in_repo  the path is in neither
+# The list holds the paths the checkpoints point at. Add a path when a new
+# checkpoint names one.
+
+Dockerfile
+docker-compose.yml
+nginx.conf
+install.sh
+deploy_production.sh
+pickle_rick_terminal.py
+honeycomb_mcp_server.py
+requirements.txt
+README.md
+.gitignore
+
+honeycomb/secrets.py
+honeycomb/cell_log.py
+honeycomb/council.py
+honeycomb/vp.py
+honeycomb/maintenance.py
+
+tests/test_honeycomb.py
+tests/test_cell_log.py
+tests/test_secrets.py
+tests/test_council.py
+tests/test_checkpoints.py
+tests/test_vp.py
+
+scripts/_harness.py
+scripts/run_chaos_suite.py
+scripts/check_checkpoints.py
+scripts/check_governance.py
+scripts/check_queue.py
+
+config/council.json
+config/checkpoints.json

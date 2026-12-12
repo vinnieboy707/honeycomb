@@ -1,0 +1,30 @@
+{
+  "kind": "queue-group",
+  "group": "governance",
+  "rows": [
+    {
+      "id": "Q-029",
+      "ask": "Nine live cells fail their own checkpoint in this checkout",
+      "cell": "CELL COMPLIANCE",
+      "state": "open",
+      "evidence": "4 of 13 pass now that CELL VP is counted. The rest are not_in_checkout",
+      "row_hash": "45b2355ab7599a4fadcb37db6bdd3ed7263b408ecbf380cd2a2c0782f57101e3",
+      "next": [
+        "Each failing row needs a checkpoint that runs here: tests/test_honeycomb.py,",
+        "scripts/run_chaos_suite.py, pickle_rick_terminal.py and Dockerfile are not in this workspace"
+      ]
+    },
+    {
+      "id": "Q-030",
+      "ask": "A real council needs the repo in the workspace",
+      "cell": "CELL COMPLIANCE",
+      "state": "blocked",
+      "evidence": "4 of 13 pass. config/repo_files.txt proves the files exist in the repo",
+      "row_hash": "41da91b43bec276b98d5206702e7a92c1acf87602b2a591bdbb01a30e987398e",
+      "next": [
+        "Chenzo saves a read-only GitHub token as a project secret; then git clone works and the nine",
+        "not_in_checkout rows can run"
+      ]
+    }
+  ]
+}

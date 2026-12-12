@@ -1,0 +1,25 @@
+[Unit]
+Description=Honeycomb rotation snapshot, one pass
+Documentation=docs/QUEUE.md Q-027
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=%i
+WorkingDirectory=/opt/honeycomb
+Environment=HONEYCOMB_ROTATE_DB=/opt/honeycomb/rotate.db
+ExecStart=/usr/bin/python3 /opt/honeycomb/scripts/snapshot_positions.py
+TimeoutStartSec=120
+Nice=10
+
+# It reads a price and writes a row. Nothing else.
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/opt/honeycomb
+RestrictAddressFamilies=AF_INET AF_INET6
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,33 @@
+{
+  "kind": "queue-group",
+  "group": "chains",
+  "rows": [
+    {
+      "id": "Q-015",
+      "ask": "The Base hunter and simulator",
+      "cell": "CELL BASE-HUNT, CELL BASE-SIM",
+      "state": "queued",
+      "evidence": "Build order step 6. Not started",
+      "row_hash": "1e5c58c557e381789409b9dc021bc5e4a937103e6512d2032575be10a583526a",
+      "next": "Read real Aave Base pool state, then replay one candidate"
+    },
+    {
+      "id": "Q-016",
+      "ask": "Arbitrum, same shape as Base",
+      "cell": "CELL ARB-DOCS",
+      "state": "queued",
+      "evidence": "Nothing exists for Arbitrum",
+      "row_hash": "5bc0652a2bfe56cab8c8116b3b2633a331b7eea3a6f7f4ab6319e6a7282ad7fb",
+      "next": "Ingest Aave V3 Arbitrum docs first"
+    },
+    {
+      "id": "Q-017",
+      "ask": "Solana",
+      "cell": "CELL SOL-DOCS",
+      "state": "blocked",
+      "evidence": "No Solana work can start without that choice",
+      "row_hash": "bae50205c389da10ad7f582726c10d989934dbf567af9535773e1726e5562eac",
+      "next": "Chenzo names one program and one opportunity type"
+    }
+  ]
+}

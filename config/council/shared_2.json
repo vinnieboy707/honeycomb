@@ -1,0 +1,49 @@
+{
+  "kind": "council-tier",
+  "tier": "shared",
+  "cells": [
+    {
+      "cell": "CELL MANIFEST",
+      "tier": "shared",
+      "chain": "",
+      "role": "",
+      "status": "operational",
+      "maps_from": [
+        "CELL XVI"
+      ],
+      "votable": 1,
+      "can_sign": 0,
+      "job": "config/honeycomb_mcp_manifest.json, 37 rows, manifest only",
+      "test_command": "python3 -m unittest tests.test_honeycomb.TestManifest -v",
+      "row_hash": "a6386cdd5f07f32a20c31cc2b429a382756e1aff86a2c6db6f064d1cf9ba211a"
+    },
+    {
+      "cell": "CELL DEPLOY",
+      "tier": "shared",
+      "chain": "",
+      "role": "",
+      "status": "operational",
+      "maps_from": [
+        "CELL XVIII"
+      ],
+      "votable": 1,
+      "can_sign": 0,
+      "job": "Dockerfile, compose, nginx, systemd, install.sh",
+      "test_command": "python3 -m compileall -q honeycomb honeycomb_mcp_server.py",
+      "row_hash": "945f6b6609779fb4ea8fca33bfc2f66862ad7477aad25dc2647bbea79947bcc4"
+    },
+    {
+      "cell": "CELL SUPABASE",
+      "tier": "shared",
+      "chain": "",
+      "role": "",
+      "status": "operational",
+      "maps_from": [],
+      "votable": 1,
+      "can_sign": 0,
+      "job": "the schema, the migration record and the audit",
+      "test_command": "python3 -m unittest tests.test_supabase_tools",
+      "row_hash": "c5397d702e47a92081d0ec5b2b8da1e61bb82b45db5255d2d112497e216397de"
+    }
+  ]
+}

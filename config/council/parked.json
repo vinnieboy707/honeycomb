@@ -1,0 +1,84 @@
+{
+  "kind": "council-tier",
+  "tier": "parked",
+  "cells": [
+    {
+      "cell": "CELL GAMMA",
+      "tier": "parked",
+      "chain": "",
+      "role": "",
+      "status": "parked",
+      "maps_from": [],
+      "votable": 0,
+      "can_sign": 0,
+      "job": "apparel and NFC; kept as a record",
+      "test_command": null,
+      "row_hash": "c65e5dd7b2f425faab0afeb10cf509e6c28678e8b89ec855862b04c56a4fcea4"
+    },
+    {
+      "cell": "CELL DELTA",
+      "tier": "parked",
+      "chain": "",
+      "role": "",
+      "status": "parked",
+      "maps_from": [],
+      "votable": 0,
+      "can_sign": 0,
+      "job": "assistant that needs a model key we do not hold",
+      "test_command": null,
+      "row_hash": "8f5d0683fbf17af4883d5abc98309e0a9930d3f125d57c6edf007183d9fe1fe2"
+    },
+    {
+      "cell": "CELL EPSILON",
+      "tier": "parked",
+      "chain": "",
+      "role": "",
+      "status": "parked",
+      "maps_from": [],
+      "votable": 0,
+      "can_sign": 0,
+      "job": "schematic engine that needs a vision model",
+      "test_command": null,
+      "row_hash": "76fa0a3dcbd3dda31c630d8b6f52e064e40478967a1ecad801802d490af8303f"
+    },
+    {
+      "cell": "CELL IOTA",
+      "tier": "parked",
+      "chain": "",
+      "role": "",
+      "status": "parked",
+      "maps_from": [],
+      "votable": 0,
+      "can_sign": 0,
+      "job": "MCP itself is the bridge",
+      "test_command": null,
+      "row_hash": "c3b3e941bc87f0890d8762429c4dadf8114d85a8ebbe0fe8e74734adb3912c24"
+    },
+    {
+      "cell": "CELL KAPPA",
+      "tier": "parked",
+      "chain": "",
+      "role": "",
+      "status": "parked",
+      "maps_from": [],
+      "votable": 0,
+      "can_sign": 0,
+      "job": "revenue automation; no billing, no money",
+      "test_command": null,
+      "row_hash": "c257d80c2c928642216860acc6faa2789480a8bde836b92bca5f0995344d2677"
+    },
+    {
+      "cell": "CELL NU",
+      "tier": "parked",
+      "chain": "",
+      "role": "",
+      "status": "parked",
+      "maps_from": [],
+      "votable": 0,
+      "can_sign": 0,
+      "job": "underwriting that needs licensed data",
+      "test_command": null,
+      "row_hash": "5fb7195ece9252be13aec83934809db476ba1176d3fb9250981fb76228d65bfa"
+    }
+  ]
+}

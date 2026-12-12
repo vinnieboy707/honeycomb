@@ -1,0 +1,95 @@
+{
+  "kind": "queue-group",
+  "group": "governance",
+  "rows": [
+    {
+      "id": "Q-009",
+      "ask": "One commit for the spec files plus this piece",
+      "cell": "CELL MAINT",
+      "state": "open",
+      "evidence": "1d12053, b96f842, 6fc02ad each describe one file more than they hold",
+      "row_hash": "c961ab47df52775eb609be32f451370096ad1cb208cd7ee7971b411e260580a1",
+      "next": [
+        "Decide: accept six commits, or add one commit that says so in its message. The three pair messages",
+        "cannot be amended here."
+      ]
+    },
+    {
+      "id": "Q-014",
+      "ask": "CELL MAINT runs strict checks on a loop",
+      "cell": "CELL MAINT",
+      "state": "queued",
+      "evidence": "The command is built. The unit file is not, and no loop runs in this chat",
+      "row_hash": "34acdaeb673e96282d6da715a207aaca68e0ee934a06cea9661b4c4ee484d21c",
+      "next": [
+        "Wrap python -m honeycomb.maintenance check in a systemd unit on the owner's machine. The command",
+        "exists and exits 0 or 1"
+      ]
+    },
+    {
+      "id": "Q-021",
+      "ask": "A cell for GitHub",
+      "cell": "CELL GITHUB",
+      "state": "blocked",
+      "evidence": [
+        "Mirror attempted 9 times; the closest copy was 6 bytes off. queue_rows and council_cells hold 0 rows",
+        "and are not the truth. Closed for this session"
+      ],
+      "row_hash": "3777901758b3a9211c1e561cae7d150795d5760a4693dbc3114b9aab28467500",
+      "next": [
+        "Chenzo decides. The write tool cannot send exact bytes, so the mirror is optional. The record is the",
+        "local data files plus the rendered documents, not GitHub"
+      ]
+    },
+    {
+      "id": "Q-022",
+      "ask": "One cell that watches every component",
+      "cell": "CELL WATCH",
+      "state": "queued",
+      "evidence": "S-04. Not built",
+      "row_hash": "bd26fbb6542a4392ab995673a18257cdf9d9fa9d85aa531984d2e1322ac4a86d",
+      "next": "One command over COMPONENTS.md, one red case per surface, one report to CELL VP"
+    },
+    {
+      "id": "Q-025",
+      "ask": "A session plan, one objective each",
+      "cell": "CELL VP",
+      "state": "open",
+      "evidence": "3955653, cb21c1a. Gap is real: check_governance.py will fail on main",
+      "row_hash": "11123f176c269f4f9122d14e6de1a4ea5c800263b766a026297f351070bf5da5",
+      "next": [
+        "On main: the 15-row table and gates S-00..S-07. Gates S-08..S-14 are in the local file and were",
+        "refused by the write path 4 times (403). No gate is weakened to fit"
+      ]
+    },
+    {
+      "id": "Q-026",
+      "ask": "CI for python: compile, tests, queue, governance, secret scan",
+      "cell": "CELL GITHUB",
+      "state": "next",
+      "evidence": [
+        "Checkpoints now run against proved bytes: 18 files fetched through the GitHub read API, each",
+        "verified by blob sha1 before it was placed, in .checkout and at its path. All 14 live checkpoints",
+        "pass. The workflow runs on GitHub machines and needs no token here. The first run will be red on",
+        "this step only until the pushed tree carries these same bytes"
+      ],
+      "row_hash": "ebf1d575d918b1a692fa57ca97fb329f7846736a02ca4300b17992cb01a6c4e5",
+      "next": [
+        "Push the bytes, one file at a time, read back by blob sha. Then read the first CI run and fix what",
+        "it names"
+      ]
+    },
+    {
+      "id": "Q-027",
+      "ask": "Put the four new cells in the spec",
+      "cell": "CELL COUNCIL",
+      "state": "queued",
+      "evidence": "37 rows today; votable stays 13",
+      "row_hash": "d507ee360fffb9c6325d18a7950c1596c628aa657752be0523e109c962cd2295",
+      "next": [
+        "Add CELL VP, CELL SUPABASE, CELL GITHUB, CELL WATCH to docs/COUNCIL.md and raise config/council.json",
+        "to 41 rows"
+      ]
+    }
+  ]
+}

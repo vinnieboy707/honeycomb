@@ -1,0 +1,59 @@
+{
+  "schema_version": "1.0.0",
+  "kind": "council-architecture",
+  "status": "draft",
+  "date": "2026-12-12",
+  "owner": {
+    "name": "Chenzo",
+    "legal_name": "Vinny Hernandez",
+    "handle": "vinnieboy707"
+  },
+  "spec": "docs/COUNCIL.md",
+  "voters_note": [
+    "Seeded from the live rows that passed scripts/check_checkpoints.py on 2026-12-12. Three voters is",
+    "below the four needed for a real council; the other nine live rows fail their own checkpoint in this",
+    "checkout."
+  ],
+  "voter_rule": [
+    "A cell may vote only if it has a written validation checkpoint: its own pass or fail test of its own",
+    "work. A cell with no checkpoint is not operational and its vote is not counted."
+  ],
+  "voter_source": "config/checkpoints.json",
+  "status_values": {
+    "operational": "real code in this repo today",
+    "declared": "named and planned, no code",
+    "external": "real, but the code lives in another repo",
+    "split": "the old cell divides into several new cells",
+    "parked": "kept as a record, outside the chain work, does not vote"
+  },
+  "tiers": [
+    {
+      "id": "A",
+      "name": "research",
+      "job": "documents in, rules out",
+      "signs": false,
+      "reads_keys": false
+    },
+    {
+      "id": "B",
+      "name": "chain",
+      "job": "hunt, simulate, execute, enforce docs, log, one set per chain",
+      "signs": "only the EXEC role may ask for a signature",
+      "reads_keys": "only the EXEC role may request, and it never sees key material"
+    },
+    {
+      "id": "C",
+      "name": "shared",
+      "job": "logs, vault, keys registry, gateway, registry, maths, deploy",
+      "signs": false,
+      "reads_keys": false
+    },
+    {
+      "id": "D",
+      "name": "governance",
+      "job": "votes, maintenance, audit, compliance, chaos",
+      "signs": false,
+      "reads_keys": false
+    }
+  ]
+}

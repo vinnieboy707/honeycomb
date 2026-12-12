@@ -1,0 +1,197 @@
+#!/usr/bin/env python3
+"""THE DISPATCH — the first gap in the chain, closed in code.
+
+    hunter proposes  ->  council votes  ->  VP releases  ->  executor signs
+
+This file is the caller between the council and VP. Q-034 named it as missing:
+"a caller that reads a passed proposal and calls may_execute with its hash".
+
+    python3 scripts/dispatch_trade.py --proposals /tmp/proposals.json \\
+        --trades /tmp/trades.json --db dispatch.db
+
+What it does, per proposal:
+
+    1. reads the trade proposals that are open or passed
+    2. asks VP, class mainnet, with the proposal hash and the executor cell
+    3. writes one `dispatch` row: proposal id, trade hash, gate code, allowed, time
+
+What it refuses, and each refusal is a named code:
+
+    chain_not_enabled   the chain is not in --chains
+    no_trade_record     no recorded amount, route and price to check the hash against
+    price_moved         the hash at today's price is not the hash that was voted on
+    too_old             passed, but closed longer ago than the window
+    not_passed          the gate says the vote did not pass
+
+It sends nothing. It signs nothing. It holds no key. The executor is a
+separate piece and it is not this file.
+
+Standard library only.
+
+Architect: Vinny (Founder & CTO / vinnieboy707).
+"""
+
+from __future__ import annotations
+
+import argparse
+import inspect
+import json
+import os
+import sqlite3
+import sys
+import time
+from datetime import datetime, timedelta, timezone
+from typing import Any, Dict, List, Optional
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+from honeycomb.cell_log import CellLog, SqliteBackend  # noqa: E402
+from honeycomb.council import (Council, MemoryStore, StoreUnavailable,  # noqa: E402
+                               store_from_env)
+from honeycomb.hunt import trade_hash  # noqa: E402
+from honeycomb.rotate import Dexscreener, SourceError  # noqa: E402
+from honeycomb.vp import VP  # noqa: E402
+
+CELL = "CELL VP"
+
+SCHEMA = """
+CREATE TABLE IF NOT EXISTS dispatch (
+    id           INTEGER PRIMARY KEY AUTOINCREMENT,
+    proposal_id  INTEGER NOT NULL,
+    trade_hash   TEXT    NOT NULL,
+    gate_code    TEXT    NOT NULL,
+    allowed      INTEGER NOT NULL,
+    chain        TEXT    NOT NULL DEFAULT '',
+    target       TEXT    NOT NULL DEFAULT '',
+    at           TEXT    NOT NULL
+);
+CREATE TRIGGER IF NOT EXISTS dispatch_no_update BEFORE UPDATE ON dispatch
+BEGIN SELECT RAISE(ABORT, 'dispatch is append only'); END;
+CREATE TRIGGER IF NOT EXISTS dispatch_no_delete BEFORE DELETE ON dispatch
+BEGIN SELECT RAISE(ABORT, 'dispatch is append only'); END;
+"""
+
+
+def now_iso() -> str:
+    return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+
+
+def write_row(db: str, row: Dict[str, Any]) -> int:
+    with sqlite3.connect(db, timeout=10.0) as conn:
+        conn.executescript(SCHEMA)
+        cursor = conn.execute(
+            "INSERT INTO dispatch (proposal_id, trade_hash, gate_code, allowed, chain,"
+            " target, at) VALUES (?, ?, ?, ?, ?, ?, ?)",
+            (row["proposal_id"], row["trade_hash"], row["gate_code"],
+             1 if row["allowed"] else 0, row.get("chain", ""), row.get("target", ""),
+             row["at"]))
+        return int(cursor.lastrowid)
+
+
+def build_vp(council: Council, log: CellLog) -> VP:
+    """Give VP what its constructor asks for, by name, and nothing else."""
+    wanted = {"council": council, "log": log, "store": council.store}
+    names = inspect.signature(VP.__init__).parameters
+    return VP(**{key: value for key, value in wanted.items() if key in names})
+
+
+def decide(proposal: Dict[str, Any], trade: Optional[Dict[str, Any]],
+           vp: VP, price: Optional[float], chains: List[str],
+           window_minutes: int, hashes: Dict[str, Any]) -> Dict[str, Any]:
+    target = str(proposal.get("target_contract") or "")
+    chain = str(proposal.get("target_chain") or "").lower()
+    digest = str(proposal.get("change_hash") or "")
+
+    if chain not in chains:
+        return {"gate_code": "chain_not_enabled", "allowed": False}
+    if not trade:
+        return {"gate_code": "no_trade_record", "allowed": False}
+    if price is None:
+        return {"gate_code": "no_price", "allowed": False}
+    moved = trade_hash(chain, target, float(trade["amount_usd"]), str(trade["route"]), price)
+    if moved != digest:
+        return {"gate_code": "price_moved", "allowed": False}
+    if proposal.get("state") == "passed" and proposal.get("closed_at"):
+        closed = datetime.strptime(proposal["closed_at"], "%Y-%m-%dT%H:%M:%SZ").replace(
+            tzinfo=timezone.utc)
+        if datetime.now(timezone.utc) - closed > timedelta(minutes=window_minutes):
+            return {"gate_code": "too_old", "allowed": False}
+
+    outcome = vp.decide({
+        "class": "mainnet", "kind": "trade", "target": target, "hash": digest,
+        "reason": "dispatch: {}".format(proposal.get("title", "")),
+        "executor": "CELL BASE-EXEC", "chain": chain,
+    })
+    return {"gate_code": outcome.code, "allowed": bool(outcome.allowed)}
+
+
+def main(argv: argparse.Namespace) -> int:
+    # The real rows, with the database's own ids. A JSON file is only used when
+    # a caller asks for it by name, and it is not the live path.
+    if argv.proposals:
+        store = MemoryStore()
+        with open(argv.proposals, "r", encoding="utf-8") as handle:
+            rows = json.load(handle)
+        for row in rows:
+            store.append_proposal({key: value for key, value in row.items()
+                                   if key not in ("id", "prev_hash", "row_hash")})
+    else:
+        try:
+            store = store_from_env()
+        except StoreUnavailable as error:
+            print("FAIL {} cannot read council_proposals: {}".format(error.code, error.detail))
+            return 2
+
+    council = Council(store=store, cells=tuple(argv.cells))
+    log = CellLog(CELL, backend=SqliteBackend(argv.log_db))
+    vp = build_vp(council, log)
+    source = Dexscreener(timeout=argv.timeout)
+
+    trades: Dict[str, Any] = {}
+    if argv.trades and os.path.exists(argv.trades):
+        with open(argv.trades, "r", encoding="utf-8") as handle:
+            trades = {str(key): value for key, value in json.load(handle).items()}
+
+    chains = [part.strip().lower() for part in argv.chains.split(",") if part.strip()]
+    seen = 0
+    for proposal in store.proposals():
+        if proposal.get("kind") != "trade":
+            continue
+        if proposal.get("state") not in ("open", "passed"):
+            continue
+        seen += 1
+        target = str(proposal.get("target_contract") or "")
+        price = None
+        try:
+            price = source.price(target, str(proposal.get("target_chain") or "base"))["price"]
+        except SourceError as error:
+            print("FAIL {} no price: {}".format(proposal["id"], error.code))
+        answer = decide(proposal, trades.get(str(proposal["id"])), vp, price, chains,
+                        int(argv.window), {})
+        write_row(argv.db, {"proposal_id": proposal["id"],
+                            "trade_hash": proposal.get("change_hash", ""),
+                            "gate_code": answer["gate_code"], "allowed": answer["allowed"],
+                            "chain": proposal.get("target_chain", ""), "target": target,
+                            "at": now_iso()})
+        print("{:<4} {:<20} allowed={} {}".format(
+            proposal["id"], answer["gate_code"], answer["allowed"],
+            target[:12]))
+
+    print("{} proposal(s) read, dispatch rows written to {} (ids as read)".format(
+        seen, argv.db))
+    return 0
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description="hand a passed trade to VP, and stop there")
+    parser.add_argument("--proposals", default="")
+    parser.add_argument("--trades", default="")
+    parser.add_argument("--db", default="dispatch.db")
+    parser.add_argument("--log-db", default="vault_store.db")
+    parser.add_argument("--chains", default="base")
+    parser.add_argument("--cells", nargs="*", default=["CELL VP", "CELL SUPABASE",
+                                                       "CELL GATEWAY", "CELL MAINT",
+                                                       "CELL COMPLIANCE"])
+    parser.add_argument("--window", type=int, default=15)
+    parser.add_argument("--timeout", type=float, default=20.0)
+    sys.exit(main(parser.parse_args()))
