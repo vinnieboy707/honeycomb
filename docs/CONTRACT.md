@@ -289,6 +289,32 @@ It writes one instruction per project at most, and skips a project whose
 runs it as the definer. `honeycomb/loop.py` holds the same decision in Python
 so the rules can be tested without a database.
 
+## who is trusted, and why
+
+The rule is **where the code runs, not which project it claims to be**. A token
+that exists only as a hash inside the database it protects cannot be handed to
+a process outside that database: the lock would have no key. So trust follows
+the machine.
+
+- **chronos** runs on Chenzo's own machine and already holds the service key,
+  so a `service_role` caller writes its events and instructions directly, with
+  no cell token, and the row still names `chronos`.
+- **block_recovery** is the same: it runs beside the keeper with the service
+  key, so it needs no cell token either.
+- **honeycomb** is the head and runs in this workspace with the service key, so
+  it needs no cell token to write the stream or to close an instruction.
+- **relay** is the only external caller. It runs on Cloudflare, which must
+  never hold a database master key, so it keeps its own `CELL RELAY` token and
+  a `anon`-style identity. That is where a token earns its keep.
+
+The three local cells that were created for chronos, block_recovery and
+honeycomb were removed for this reason. `CELL RELAY` stays.
+
+A `service_role` write still cannot pretend: the door derives the cell from the
+project, so a relay token used for a local project is still refused
+(`bad_token`), and a local project written by a non-trusted caller still has to
+show a cell token.
+
 ## What this contract does not do
 
 - It does not call the contract, sign a transaction or send a request.

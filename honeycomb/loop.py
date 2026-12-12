@@ -33,6 +33,8 @@ __all__ = [
     "POLICY",
     "ROLES",
     "CELL_ROLES",
+    "LOCAL_PROJECTS",
+    "TRUSTED_CALLERS",
     "ACTIONS",
     "CLOSED",
     "decide",
@@ -65,6 +67,13 @@ POLICY: Dict[str, Dict[str, int]] = {
 # so each project borrows one of these. It is a mapping, not a new role: no
 # check is widened and no role is added.
 CELL_ROLES = ("executor", "hunter", "research", "maintenance", "rotator")
+
+# Trust is where the code runs, not which project it claims to be. These three
+# run on Chenzo's own machines and already hold the service key, so the service
+# key is the trust. The relay runs on Cloudflare and must never hold a master
+# key, so it keeps a cell token.
+LOCAL_PROJECTS = ("chronos", "block_recovery", "honeycomb")
+TRUSTED_CALLERS = ("service_role", "postgres", "supabase_admin")
 ROLES: Dict[str, str] = {
     "chronos": "executor",
     "block_recovery": "maintenance",

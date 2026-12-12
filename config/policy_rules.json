@@ -109,6 +109,18 @@
       "rule": "A project borrows one of the five existing cell roles; the role check is never widened",
       "tested_by": "tests/test_loop_roles.py",
       "test": "test_every_role_is_one_of_the_five_the_check_allows"
+    },
+    {
+      "id": "R19",
+      "rule": "A trusted local caller writes its project with no cell token, and the external relay still cannot",
+      "tested_by": "tests/test_loop_roles.py",
+      "test": "test_a_service_role_write_names_its_project_and_needs_no_token"
+    },
+    {
+      "id": "R20",
+      "rule": "Trust follows where the code runs: exactly chronos, block_recovery and honeycomb are local",
+      "tested_by": "tests/test_loop_roles.py",
+      "test": "test_the_local_projects_are_the_three_on_his_own_machines"
     }
   ]
 }

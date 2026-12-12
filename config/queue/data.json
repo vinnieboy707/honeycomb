@@ -29,11 +29,18 @@
         "token there, so tests/test_loop_roles.py::test_one_project_token_cannot_write_for_another",
         "holds live: a relay token writing for chronos returned bad_token. Loop beats",
         "for all four projects, one relay instruction written then closed, and a second",
-        "close returned already_closed"
+        "close returned already_closed. Later the shape was fixed: trust follows the",
+        "machine, so chronos, block_recovery and honeycomb are trusted_local and write",
+        "under the service key with no cell token, while relay, the only external",
+        "caller, keeps CELL RELAY. The three local cells CELL CHRONOS,",
+        "CELL BLOCK_RECOVERY and CELL HONEYCOMB were created and then removed on",
+        "purpose, because a token held only as a hash here can never reach a process",
+        "outside. Live after the change: a service-key chronos beat returned ok id 10,",
+        "and a relay beat with no token returned bad_token"
       ],
       "next": [
-        "A token printed nowhere cannot be reused by a client, so each project still",
-        "needs its own token registered by Chenzo outside this chat before it can beat"
+        "The relay still needs its CELL RELAY token value in the worker environment;",
+        "the local three need nothing further"
       ]
     }
   ]

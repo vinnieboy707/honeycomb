@@ -19,6 +19,7 @@ create table if not exists public.project_loop_policy (
     check (project in ('chronos', 'block_recovery', 'honeycomb', 'relay')),
   role                    text not null
     check (role in ('executor', 'hunter', 'research', 'maintenance', 'rotator')),
+  trusted_local           boolean not null default false,
   expected_seconds        integer not null check (expected_seconds > 0),
   instruction_limit_hours integer not null check (instruction_limit_hours > 0),
   updated_at              timestamptz not null default now()
@@ -27,19 +28,31 @@ create table if not exists public.project_loop_policy (
 comment on column public.project_loop_policy.role is
   'A mapping, not a new role: a project borrows one of the five existing cell roles so the token check can use the same door. chronos -> executor, block_recovery -> maintenance, honeycomb -> research, relay -> rotator.';
 
+comment on column public.project_loop_policy.trusted_local is
+  'True when the project runs on Chenzo''s own machine and already holds the service key, so a service_role caller writes without a cell token. False for relay, the only external caller: it keeps its cell token because Cloudflare must never hold a master key.';
+
 alter table public.project_loop_policy enable row level security;
 revoke all on public.project_loop_policy from anon, authenticated;
 
-insert into public.project_loop_policy (project, role, expected_seconds, instruction_limit_hours)
-values ('chronos', 'executor', 300, 2),
-       ('block_recovery', 'maintenance', 300, 2),
-       ('honeycomb', 'research', 600, 4),
-       ('relay', 'rotator', 900, 4)
+insert into public.project_loop_policy
+  (project, role, trusted_local, expected_seconds, instruction_limit_hours)
+values ('chronos', 'executor', true, 300, 2),
+       ('block_recovery', 'maintenance', true, 300, 2),
+       ('honeycomb', 'research', true, 600, 4),
+       ('relay', 'rotator', false, 900, 4)
 on conflict (project) do update
   set role = excluded.role,
+      trusted_local = excluded.trusted_local,
       expected_seconds = excluded.expected_seconds,
       instruction_limit_hours = excluded.instruction_limit_hours,
       updated_at = now();
+
+-- Three local cells were created and then removed: a token held only as a hash
+-- in this database cannot be handed to a process outside it, so the lock had
+-- no key. The local projects trust the service key instead. CELL RELAY stays,
+-- because the relay is the only caller that is not on this machine.
+delete from public.cell_secret_cells
+ where cell in ('CELL CHRONOS', 'CELL BLOCK_RECOVERY', 'CELL HONEYCOMB');
 
 -- ------------------------------------------------ the doors ------------
 
@@ -61,6 +74,8 @@ declare
   v_severity text := lower(btrim(coalesce(p_severity, 'info')));
   v_role     text;
   v_cell     text;
+  v_local    boolean;
+  v_caller   text;
   v_id       bigint;
 begin
   if v_project not in ('chronos', 'block_recovery', 'honeycomb', 'relay') then
@@ -69,16 +84,22 @@ begin
   if v_severity not in ('debug', 'info', 'warn', 'error', 'fatal') then
     return jsonb_build_object('ok', false, 'code', 'bad_severity');
   end if;
-  -- the project borrows a cell name and the role the policy maps to it. The
-  -- caller never names a cell, so one project's token cannot write for another.
-  select role into v_role from public.project_loop_policy where project = v_project;
-  v_cell := 'CELL ' || upper(v_project);
-  if public.council_gate(v_cell, p_token) is not null then
-    return jsonb_build_object('ok', false, 'code', 'bad_token');
-  end if;
-  if not exists (select 1 from public.cell_secret_cells c
-                  where c.cell = v_cell and c.role = v_role and c.enabled) then
-    return jsonb_build_object('ok', false, 'code', 'bad_role');
+  -- Trust is where the code runs, not which project it claims to be. A local
+  -- project already holds the service key, so it writes without a cell token.
+  -- The relay is external, so it always needs its own cell token.
+  select role, trusted_local into v_role, v_local
+    from public.project_loop_policy where project = v_project;
+  v_caller := coalesce(nullif(current_setting('role', true), 'none'), 'postgres');
+  if not (coalesce(v_local, false)
+          and v_caller in ('service_role', 'postgres', 'supabase_admin')) then
+    v_cell := 'CELL ' || upper(v_project);
+    if public.council_gate(v_cell, p_token) is not null then
+      return jsonb_build_object('ok', false, 'code', 'bad_token');
+    end if;
+    if not exists (select 1 from public.cell_secret_cells c
+                    where c.cell = v_cell and c.role = v_role and c.enabled) then
+      return jsonb_build_object('ok', false, 'code', 'bad_role');
+    end if;
   end if;
   insert into public.project_events (project, kind, severity, subject, detail)
   values (v_project, coalesce(p_kind, 'status'), v_severity,
@@ -104,6 +125,8 @@ declare
   v_action  text := lower(btrim(coalesce(p_action, '')));
   v_role    text;
   v_cell    text;
+  v_local   boolean;
+  v_caller  text;
   v_id      bigint;
 begin
   if v_project not in ('chronos', 'block_recovery', 'honeycomb', 'relay') then
@@ -112,17 +135,21 @@ begin
   if v_action = '' then
     return jsonb_build_object('ok', false, 'code', 'bad_action');
   end if;
-  select role into v_role from public.project_loop_policy where project = v_project;
-  v_cell := 'CELL ' || upper(v_project);
-  if public.council_gate(v_cell, p_token) is not null then
-    return jsonb_build_object('ok', false, 'code', 'bad_token');
+    select role, trusted_local into v_role, v_local
+    from public.project_loop_policy where project = v_project;
+  v_caller := coalesce(nullif(current_setting('role', true), 'none'), 'postgres');
+  if not (coalesce(v_local, false)
+          and v_caller in ('service_role', 'postgres', 'supabase_admin')) then
+    v_cell := 'CELL ' || upper(v_project);
+    if public.council_gate(v_cell, p_token) is not null then
+      return jsonb_build_object('ok', false, 'code', 'bad_token');
+    end if;
+    if not exists (select 1 from public.cell_secret_cells c
+                    where c.cell = v_cell and c.role = v_role and c.enabled) then
+      return jsonb_build_object('ok', false, 'code', 'bad_role');
+    end if;
   end if;
-  if not exists (select 1 from public.cell_secret_cells c
-                  where c.cell = v_cell and c.role = v_role and c.enabled) then
-    return jsonb_build_object('ok', false, 'code', 'bad_role');
-  end if;
-  if exists (
-    select 1 from public.project_instructions i
+  if exists (select 1 from public.project_instructions i
     where i.project = v_project and i.action = v_action
       and i.state in ('open', 'taken')
   ) then
@@ -150,6 +177,8 @@ declare
   v_row   public.project_instructions;
   v_role  text;
   v_cell  text;
+  v_local boolean;
+  v_caller text;
 begin
   if v_state not in ('done', 'failed', 'cancelled') then
     return jsonb_build_object('ok', false, 'code', 'bad_state');
@@ -162,16 +191,21 @@ begin
     return jsonb_build_object('ok', false, 'code', 'already_closed',
                               'state', v_row.state, 'closed_at', v_row.closed_at);
   end if;
-  -- the same mapping: the row names a project, the policy names the role, and
-  -- the cell is derived here, never taken from the caller.
-  select role into v_role from public.project_loop_policy where project = v_row.project;
-  v_cell := 'CELL ' || upper(v_row.project);
-  if public.council_gate(v_cell, p_token) is not null then
-    return jsonb_build_object('ok', false, 'code', 'bad_token');
-  end if;
-  if not exists (select 1 from public.cell_secret_cells c
-                  where c.cell = v_cell and c.role = v_role and c.enabled) then
-    return jsonb_build_object('ok', false, 'code', 'bad_role');
+  -- the same trust rule: the row names a project, the policy says whether that
+  -- project is local, and the cell is derived here, never taken from the caller.
+  select role, trusted_local into v_role, v_local
+    from public.project_loop_policy where project = v_row.project;
+  v_caller := coalesce(nullif(current_setting('role', true), 'none'), 'postgres');
+  if not (coalesce(v_local, false)
+          and v_caller in ('service_role', 'postgres', 'supabase_admin')) then
+    v_cell := 'CELL ' || upper(v_row.project);
+    if public.council_gate(v_cell, p_token) is not null then
+      return jsonb_build_object('ok', false, 'code', 'bad_token');
+    end if;
+    if not exists (select 1 from public.cell_secret_cells c
+                    where c.cell = v_cell and c.role = v_role and c.enabled) then
+      return jsonb_build_object('ok', false, 'code', 'bad_role');
+    end if;
   end if;
   update public.project_instructions
      set state = v_state, result = coalesce(p_result, '{}'::jsonb), closed_at = now()

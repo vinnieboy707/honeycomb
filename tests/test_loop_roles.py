@@ -14,7 +14,14 @@ import os
 import re
 import unittest
 
-from honeycomb.loop import CELL_ROLES, PROJECTS, ROLES, cell_name
+from honeycomb.loop import (
+    CELL_ROLES,
+    LOCAL_PROJECTS,
+    PROJECTS,
+    ROLES,
+    TRUSTED_CALLERS,
+    cell_name,
+)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SQL_PATH = os.path.join(ROOT, "supabase", "sql", "project_loop.sql")
@@ -116,6 +123,61 @@ class TestOneTokenCannotBeAnother(unittest.TestCase):
             gate = body.index("council_gate(v_cell, p_token)")
             write = body.index("insert into public.")
             self.assertLess(gate, write, "{} writes before the gate".format(door))
+
+
+class TestTrust(unittest.TestCase):
+    """Trust is where the code runs, not which project it claims to be."""
+
+    def test_the_local_projects_are_the_three_on_his_own_machines(self):
+        self.assertEqual(LOCAL_PROJECTS, ("chronos", "block_recovery", "honeycomb"))
+        self.assertNotIn("relay", LOCAL_PROJECTS, "the relay is the external caller")
+
+    def test_the_trusted_callers_are_the_service_key_and_its_owner(self):
+        self.assertEqual(TRUSTED_CALLERS,
+                         ("service_role", "postgres", "supabase_admin"))
+
+    def test_the_sql_marks_exactly_the_three_local_projects_as_trusted(self):
+        sql = read(SQL_PATH)
+        self.assertRegex(sql, r"trusted_local\s+boolean not null default false")
+        for project in LOCAL_PROJECTS:
+            self.assertRegex(sql, r"\('{}', '\w+', true,".format(project),
+                             "{} is not trusted local".format(project))
+        self.assertRegex(sql, r"\('relay', 'rotator', false,")
+
+    def test_a_service_role_write_names_its_project_and_needs_no_token(self):
+        """The row still names the project; only the cell check is skipped."""
+        sql = read(SQL_PATH)
+        for door in DOORS:
+            body = door_body(sql, door)
+            self.assertIn("current_setting('role'", body, door)
+            self.assertIn("trusted_local", body, door)
+            self.assertIn("coalesce(v_local, false)", body, door)
+        event = door_body(sql, "loop_event_write")
+        self.assertIn("insert into public.project_events (project,", event)
+        self.assertIn("values (v_project,", event)
+
+    def test_a_claim_of_one_project_with_another_project_token_is_still_refused(self):
+        """The refusal proven live must stay proved, for the external caller."""
+        sql = read(SQL_PATH)
+        self.assertRegex(sql, r"\('relay', 'rotator', false,")
+        for door in DOORS:
+            body = door_body(sql, door)
+            self.assertIn("'bad_token'", body, door)
+            self.assertIn("CELL ' || upper(", body, door)
+
+    def test_the_document_states_the_rule_in_one_place(self):
+        doc = read(DOC_PATH)
+        self.assertIn("who is trusted, and why", doc)
+        self.assertIn("where the code runs, not which project it claims to be", doc)
+        self.assertIn("removed", doc)
+
+    def test_the_three_local_cells_are_deleted_and_the_relay_cell_stays(self):
+        sql = read(SQL_PATH)
+        self.assertIn("delete from public.cell_secret_cells", sql)
+        self.assertRegex(
+            sql, r"cell in \('CELL CHRONOS', 'CELL BLOCK_RECOVERY', 'CELL HONEYCOMB'\)")
+        deletion = sql.split("delete from public.cell_secret_cells")[1]
+        self.assertNotIn("CELL RELAY", deletion.split(";")[0])
 
 
 if __name__ == "__main__":
