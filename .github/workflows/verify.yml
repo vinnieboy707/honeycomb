@@ -68,6 +68,9 @@ jobs:
         # the live database is clean. That run is manual, with a real connection.
         run: python3 scripts/supabase_audit.py --snapshot config/supabase_audit.json
 
+      - name: Every rule names the test that holds it
+        run: python3 scripts/check_rules.py
+
       - name: No secret value in the tree
         run: python3 scripts/scan_secrets.py
 
