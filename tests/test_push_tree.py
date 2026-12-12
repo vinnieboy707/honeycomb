@@ -76,7 +76,8 @@ class Scan(unittest.TestCase):
         # every connection is reported, so a later name is never left unread
         self.assertEqual(len(results), len(push_tree.ORDER))
         self.assertEqual(results[0].name, push_tree.ORDER[0])
-        self.assertEqual(results[0].status, 401)
+        rejected = [r for r in results if r.name == "GH_PUSH_TOKEN"][0]
+        self.assertEqual(rejected.status, 401)
 
     def test_the_line_shows_kind_and_length_never_the_value(self):
         env = {"GH_TOKEN": GOOD}
