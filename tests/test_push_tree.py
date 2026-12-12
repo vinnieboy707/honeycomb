@@ -102,7 +102,7 @@ class Refresh(unittest.TestCase):
 
     def test_a_working_token_refreshes_the_record_from_the_api(self):
         def opener(request, timeout=None):
-            return FakeReply(json.dumps({"pushed_at": "2026-12-12T13:00:00Z"}).encode())
+            return FakeReply(json.dumps({"pushed_at": "2026-12-12T12:30:00Z"}).encode())
 
         path = stale_record_file()
         try:
@@ -110,9 +110,9 @@ class Refresh(unittest.TestCase):
             answer = push_tree.refresh_record(record, path, opener, "o", "r", GOOD)
             self.assertTrue(answer["refreshed"])
             after = json.load(open(path, encoding="utf-8"))
-            self.assertEqual(after["repo_pushed_at"], "2026-12-12T13:00:00Z")
+            self.assertEqual(after["repo_pushed_at"], "2026-12-12T12:30:00Z")
             # the refreshed record no longer blocks the gate it just passed
-            latest = push_tree.parse_iso("2026-12-12T13:00:00Z")
+            latest = push_tree.parse_iso("2026-12-12T12:30:00Z")
             self.assertFalse(push_tree.staleness(after, latest)["stale"])
         finally:
             os.remove(path)
@@ -135,7 +135,7 @@ class Refresh(unittest.TestCase):
             self.assertTrue(push_tree.touch_record(record, path))
             after = json.load(open(path, encoding="utf-8"))
             self.assertFalse(push_tree.staleness(
-                after, push_tree.parse_iso("2026-12-12T12:59:00Z"))["stale"])
+                after, push_tree.parse_iso("2026-12-12T11:59:00Z"))["stale"])
         finally:
             os.remove(path)
 
@@ -192,8 +192,12 @@ class Reporting(unittest.TestCase):
                 return Done()
             return git_done("2026-12-12T11:00:00+00:00")(command)
 
-        push_tree.main([], env={"GH_TOKEN": GOOD},
-                       opener=opener_that_accepts({GOOD}), runner=runner)
+        path = stale_record_file()
+        try:
+            push_tree.main(["--connections", path], env={"GH_TOKEN": GOOD},
+                           opener=opener_that_accepts({GOOD}), runner=runner)
+        finally:
+            os.remove(path)
         self.assertNotIn(GOOD, " ".join(seen["command"]))
         self.assertEqual(seen["env"][push_tree.ENV_FOR_GIT], GOOD)
 
