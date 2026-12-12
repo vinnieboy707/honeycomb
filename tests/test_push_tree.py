@@ -60,8 +60,9 @@ class Scan(unittest.TestCase):
         env = {"GH_PUSH_TOKEN": SUPABASE, "GH_TOKEN": GOOD}
         name, results = push_tree.pick_token(env, opener=opener_that_accepts({GOOD}))
         self.assertEqual(name, "GH_TOKEN")
-        self.assertEqual(results[0].kind, "supabase")
-        self.assertIn("Supabase token", str(results[0]))
+        supabase_row = [r for r in results if r.name == "GH_PUSH_TOKEN"][0]
+        self.assertEqual(supabase_row.kind, "supabase")
+        self.assertIn("Supabase token", str(supabase_row))
 
     def test_a_fine_grained_token_is_accepted(self):
         name, _ = push_tree.pick_token({"GITHUB_PAT": FINE},
@@ -74,7 +75,7 @@ class Scan(unittest.TestCase):
         self.assertEqual(name, "GH_TOKEN")
         # every connection is reported, so a later name is never left unread
         self.assertEqual(len(results), len(push_tree.ORDER))
-        self.assertEqual(results[0].name, "GH_PUSH_TOKEN")
+        self.assertEqual(results[0].name, push_tree.ORDER[0])
         self.assertEqual(results[0].status, 401)
 
     def test_the_line_shows_kind_and_length_never_the_value(self):

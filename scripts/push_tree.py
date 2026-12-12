@@ -11,7 +11,7 @@ now one scanner, and every path uses it.
 
 What it looks at:
 
-    GH_PUSH_TOKEN, GH_TOKEN, GITHUB_TOKEN, GITHUB_PAT, GIT_TOKEN
+    GITHUB_TOKEN_PUSH, GH_PUSH_TOKEN, GH_TOKEN, GITHUB_TOKEN, GITHUB_PAT, GIT_TOKEN
 
 For each name, set or missing, what kind of value it is, and what GitHub says:
 
@@ -46,7 +46,14 @@ import urllib.error
 import urllib.request
 from typing import Callable, Dict, List, Optional, Tuple
 
-ORDER = ("GH_PUSH_TOKEN", "GH_TOKEN", "GITHUB_TOKEN", "GITHUB_PAT", "GIT_TOKEN")
+ORDER = (
+    "GITHUB_TOKEN_PUSH",
+    "GH_PUSH_TOKEN",
+    "GH_TOKEN",
+    "GITHUB_TOKEN",
+    "GITHUB_PAT",
+    "GIT_TOKEN",
+)
 API_USER = "https://api.github.com/user"
 ENV_FOR_GIT = "HONEY_PUSH_PASSWORD"
 
