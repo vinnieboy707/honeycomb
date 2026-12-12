@@ -178,8 +178,34 @@ POST /rest/v1/rpc/fee_ledger_write  {"p_row": {"kind": "gas", "native_amount": "
 
 It refused by name and wrote nothing. `public.fee_ledger` held 0 rows before
 the call and 0 rows after it. No fake fee row was inserted to make a line
-green. The migration row `fee_ledger_door.sql` records the sha256 of the file
-and `applied_by = cell-supabase`.
+green.
+
+**How it was applied, and how the next one is applied.** `psql` is not
+installed here, so `scripts/supabase_migrate.py` has a third runner:
+`--dsn http:` sends the SQL to the Supabase Management API and needs no
+driver. It reads `SUPABASE_ACCESS_TOKEN` (a Supabase personal access token)
+and `SUPABASE_PROJECT_REF`, or the ref from the host of `SUPABASE_URL`. The
+runner writes the migration row itself, so nobody inserts one by hand.
+
+Proved on 2026-12-12: the hand-written row was removed, then
+
+```
+python3 scripts/supabase_migrate.py apply --dsn http: --only fee_ledger_door.sql --by cell-supabase-http
+applied now: 1
+applied     fee_ledger_door.sql
+```
+
+The row now reads `applied_by = cell-supabase-http`, `applied_at
+2026-12-12 15:44:23Z`, with the sha256 of the file, and the stored body still
+hashes to `590e1aa8…`. `--only` exists because a blanket apply would also run
+`grants_before.sql`, which is an undo snapshot and must never run by accident.
+
+**A finding the runner exposed:** `check --dsn http:` reports 10 files, 6
+applied and 4 unapplied. Three of the four are live and have no row
+(`contract.sql`, `project_loop.sql`, `queue.sql`), because they were applied
+through the connector before the record was kept. The fourth,
+`grants_before.sql`, must never be applied. The check cannot tell those two
+cases apart yet; Q-043 holds that work.
 
 The executor's own gas and balance refusal is still outside this tree, so the
 readiness line for it stays BLOCKED-OUTSIDE-TREE.

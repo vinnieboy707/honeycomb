@@ -157,6 +157,18 @@
       "rule": "The push line passes only when the function is live and the three triggers, the topic and a fresh capture are all seen",
       "tested_by": "tests/test_readiness.py",
       "test": "test_a_missing_trigger_is_red_and_names_it"
+    },
+    {
+      "id": "R27",
+      "rule": "A migration applied over the http runner writes its own row, and a second apply writes nothing",
+      "tested_by": "tests/test_migrate_http.py",
+      "test": "test_an_apply_writes_the_row_itself"
+    },
+    {
+      "id": "R28",
+      "rule": "The merge gate is green only when every check passes and the tree merges into the target with no conflict",
+      "tested_by": "tests/test_merge_gate.py",
+      "test": "test_a_green_suite_with_a_conflict_is_not_zero"
     }
   ]
 }

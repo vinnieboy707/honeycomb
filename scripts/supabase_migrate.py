@@ -16,13 +16,26 @@ were applied. If the bytes change later, that is a finding for a person, not
 a reason to run the file again.
 
 Standard library only. No Postgres driver: the tool runs SQL through a
-runner. `sqlite:` runs sqlite3 for tests. `postgres://` runs `psql` when it
-is installed, and says so plainly when it is not.
+runner. Three runners:
+
+    sqlite:     sqlite3, for tests
+    postgres:// psql, when it is installed
+    http:       the Supabase Management API, which needs no psql and no driver
+
+The http runner reads two names from the environment, never a file:
+
+    SUPABASE_ACCESS_TOKEN   a Supabase personal access token (the sbp_ kind)
+    SUPABASE_PROJECT_REF    the project ref; when it is absent, the ref is read
+                            from the host of SUPABASE_URL
+
+A migration applied through the http runner writes its own row, so nobody has
+to insert one by hand.
 
 Usage:
     python3 scripts/supabase_migrate.py check  --dsn sqlite:/tmp/x.db
     python3 scripts/supabase_migrate.py apply  --dsn postgres://...
-    python3 scripts/supabase_migrate.py check  --json
+    python3 scripts/supabase_migrate.py apply  --dsn http: --only fee_ledger_door.sql
+    python3 scripts/supabase_migrate.py check  --dsn http: --json
 """
 
 from __future__ import annotations
@@ -107,6 +120,77 @@ class PsqlRunner:
         self._run(sql)
 
 
+class HttpRunner:
+    """Run SQL through the Supabase Management API. No psql, no driver.
+
+    One POST per statement set. The API answers with the rows of a select and
+    with an empty list for DDL. A refusal is raised with its status and its
+    body, and never with the token.
+    """
+
+    def __init__(self, project_ref: str, token: str, timeout: float = 60.0,
+                 opener: Any = None) -> None:
+        self.project_ref = project_ref
+        self.token = token
+        self.timeout = timeout
+        self.opener = opener
+        self.url = ("https://api.supabase.com/v1/projects/{}/database/query"
+                    .format(project_ref))
+
+    def _post(self, sql: str) -> str:
+        import json as _json
+        import urllib.error
+        import urllib.request
+
+        request = urllib.request.Request(
+            self.url, data=_json.dumps({"query": sql}).encode("utf-8"), method="POST")
+        request.add_header("authorization", "Bearer " + self.token)
+        request.add_header("content-type", "application/json")
+        open_it = self.opener or urllib.request.urlopen
+        try:
+            with open_it(request, timeout=self.timeout) as reply:
+                return reply.read().decode("utf-8")
+        except urllib.error.HTTPError as error:
+            body = (error.read() or b"").decode("utf-8", "replace")[:300]
+            raise RuntimeError("http_{}: {}".format(error.code, body)) from None
+        except Exception as error:  # noqa: BLE001 - no answer is no answer
+            raise RuntimeError("http_unreachable: {}".format(error)) from None
+
+    def query(self, sql: str) -> List[Dict[str, Any]]:
+        body = self._post(sql)
+        try:
+            rows = json.loads(body or "[]")
+        except ValueError:
+            return []
+        return rows if isinstance(rows, list) else []
+
+    def execute(self, sql: str) -> None:
+        self._post(sql)
+
+
+def project_ref(env: Optional[Dict[str, str]] = None) -> str:
+    """The project ref, from its own name or from the host of SUPABASE_URL."""
+    source = env if env is not None else os.environ
+    ref = str(source.get("SUPABASE_PROJECT_REF") or "").strip()
+    if ref:
+        return ref
+    url = str(source.get("SUPABASE_URL") or source.get("NEXT_PUBLIC_SUPABASE_URL") or "")
+    host = url.split("//")[-1].split("/")[0]
+    if host.endswith(".supabase.co"):
+        return host.split(".")[0]
+    return ""
+
+
+def access_token(env: Optional[Dict[str, str]] = None) -> Tuple[str, str]:
+    """The first management token name that holds a value, and that name."""
+    source = env if env is not None else os.environ
+    for name in ("SUPABASE_ACCESS_TOKEN", "SUPABASE_MANAGEMENT_TOKEN"):
+        value = str(source.get(name) or "").strip()
+        if value:
+            return name, value
+    return "", ""
+
+
 def _plain(sql: str) -> str:
     """sqlite has no schemas. Drop the public. prefix and the supabase words."""
     sql = re.sub(r"\bpublic\.", "", sql)
@@ -115,14 +199,26 @@ def _plain(sql: str) -> str:
     return sql
 
 
-def runner_from(dsn: Optional[str]) -> Any:
+def runner_from(dsn: Optional[str], env: Optional[Dict[str, str]] = None) -> Any:
     if not dsn:
         return SqliteRunner()
     if dsn.startswith("sqlite:"):
         return SqliteRunner(dsn.split(":", 1)[1] or ":memory:")
     if dsn.startswith("postgres"):
         return PsqlRunner(dsn)
-    raise ValueError("dsn must start with sqlite: or postgres")
+    if dsn.startswith("http:") or dsn.startswith("https:") or dsn.startswith("supabase:"):
+        name, token = access_token(env)
+        ref = project_ref(env)
+        if not token:
+            raise RuntimeError(
+                "no_management_token: set SUPABASE_ACCESS_TOKEN to a Supabase "
+                "personal access token, or use --dsn postgres:// with psql")
+        if not ref:
+            raise RuntimeError(
+                "no_project_ref: set SUPABASE_PROJECT_REF, or SUPABASE_URL so the "
+                "ref can be read from its host")
+        return HttpRunner(ref, token)
+    raise ValueError("dsn must start with sqlite:, postgres, http: or supabase:")
 
 
 def applied_rows(runner: Any) -> Dict[str, str]:
@@ -154,14 +250,24 @@ def check(runner: Any, directory: str = SQL_DIR) -> Dict[str, Any]:
     }
 
 
-def apply(runner: Any, directory: str = SQL_DIR, log: Any = None, by: str = "cell-supabase") -> Dict[str, Any]:
-    """Apply the unapplied files in name order. A drift stops everything."""
+def apply(runner: Any, directory: str = SQL_DIR, log: Any = None,
+          by: str = "cell-supabase", only: Optional[str] = None) -> Dict[str, Any]:
+    """Apply the unapplied files in name order. A drift stops everything.
+
+    `only` names one file. It exists because a tree can hold a file that must
+    never be run by a blanket apply, such as an undo snapshot of grants.
+    """
     state = check(runner, directory)
     if state["drifted"]:
         return {"ok": False, "code": "drift", "drifted": state["drifted"], "applied_now": []}
 
+    wanted = [entry for entry in migrations(directory)
+              if not only or entry["name"] == only]
+    if only and not wanted:
+        return {"ok": False, "code": "no_such_file", "applied_now": [], "only": only}
+
     done: List[str] = []
-    for entry in migrations(directory):
+    for entry in wanted:
         if entry["name"] in applied_rows(runner):
             continue
         with open(entry["path"], "r", encoding="utf-8") as handle:
@@ -181,6 +287,16 @@ def apply(runner: Any, directory: str = SQL_DIR, log: Any = None, by: str = "cel
                 kind="build",
                 context={"name": entry["name"], "sha256": entry["sha256"], "applied_by": by},
             )
+
+    if only:
+        # The answer is about the named file, not about the other files that
+        # may still be unapplied in this tree.
+        state = check(runner, directory)
+        state["ok"] = only in applied_rows(runner) and not state["drifted"]
+        state["only"] = only
+        state["applied_now"] = done
+        state["count"] = len(done)
+        return state
     return {"ok": True, "code": "ok", "applied_now": done, "count": len(done)}
 
 
@@ -189,12 +305,14 @@ def main(argv: Optional[List[str]] = None) -> int:
     parser.add_argument("mode", choices=("check", "apply"))
     parser.add_argument("--dsn", default=None)
     parser.add_argument("--dir", default=SQL_DIR)
+    parser.add_argument("--only", default="", help="apply one file by name")
+    parser.add_argument("--by", default="cell-supabase", help="the applied_by value")
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args(argv)
 
     try:
         runner = runner_from(args.dsn)
-    except (ValueError, OSError) as error:
+    except (ValueError, OSError, RuntimeError) as error:
         print("FAIL {}".format(error))
         return EXIT_UNUSABLE
 
@@ -202,7 +320,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         if args.mode == "check":
             state = check(runner, args.dir)
         else:
-            state = apply(runner, args.dir)
+            state = apply(runner, args.dir, by=args.by, only=args.only or None)
     except RuntimeError as error:
         print("FAIL {}".format(error))
         return EXIT_RED
@@ -227,6 +345,8 @@ def main(argv: Optional[List[str]] = None) -> int:
                     print("  drifted {}".format(row["name"]))
             else:
                 print("applied now: {}".format(len(state["applied_now"])))
+                for name in state["applied_now"]:
+                    print("applied     {}".format(name))
 
     return EXIT_OK if state["ok"] else EXIT_RED
 

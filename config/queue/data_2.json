@@ -26,6 +26,26 @@
       "next": [
         "Nothing further: the door is applied and a real refusal proved it writes nothing"
       ]
+    },
+    {
+      "id": "Q-043",
+      "ask": "The migration record is missing three files that are live, and it calls an undo file unapplied",
+      "cell": "CELL SUPABASE",
+      "state": "open",
+      "evidence": [
+        "scripts/supabase_migrate.py now has an http runner, so a migration writes",
+        "its own row: apply --dsn http: --only fee_ledger_door.sql --by",
+        "cell-supabase-http wrote the row at 2026-12-12 15:44:23Z and the stored body",
+        "still hashes to 590e1aa8. The same runner then reported 10 files, 6 applied,",
+        "4 unapplied: contract.sql, project_loop.sql and queue.sql are live and have no",
+        "row, because they were applied through the connector before the record was",
+        "kept; grants_before.sql is an undo snapshot and must never be applied"
+      ],
+      "next": [
+        "Decide per file: record the three with their real apply time, or re-apply them",
+        "through the runner since they are idempotent, and name the files that must never",
+        "be applied so check stops calling them unapplied"
+      ]
     }
   ]
 }
