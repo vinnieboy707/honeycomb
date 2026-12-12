@@ -326,6 +326,12 @@ def main(argv: Optional[List[str]] = None,
     name = report(results)
     record = load_connections(args.connections)
     report_connections(record)
+    if name is None:
+        # The token is the first thing to answer for itself. Without one there is
+        # no remote to ask, so the record cannot be blamed for that silence.
+        print("no token name answered 200, so nothing was pushed")
+        print("expected ghp_ or github_pat_ in one of: " + ", ".join(ORDER))
+        return 2
     latest, where = remote_latest_push(
         os.getcwd(), opener=opener, token=str(source.get(name) or "").strip() if name else "",
         owner=args.owner, repo=args.repo, runner=runner)
@@ -337,10 +343,6 @@ def main(argv: Optional[List[str]] = None,
         print("connections record is stale: {}".format(state["reason"]))
         print("re-read the connections, then write a new observed_at; no push was made")
         return 4
-    if name is None:
-        print("no token name answered 200, so nothing was pushed")
-        print("expected ghp_ or github_pat_ in one of: " + ", ".join(ORDER))
-        return 2
     print("using " + name)
     if args.scan or args.dry_run:
         print("{}: no push".format("scan" if args.scan else "dry run"))

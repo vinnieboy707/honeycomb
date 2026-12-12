@@ -1,8 +1,10 @@
 {
   "note": "What each connected app account may do on the repository. Written by a person after reading the connection, not guessed. `git_push` says whether that transport can push a branch at all.",
-  "observed_at": "2026-12-12T12:14:27Z",
+  "observed_at": "2026-12-12T12:35:42Z",
+  "observed_from": "GITHUB_GET_A_REPOSITORY on each of the three connections",
   "owner": "vinnieboy707",
   "repo": "honeycomb-cells",
+  "repo_pushed_at": "2026-12-12T12:14:27Z",
   "accounts": [
     {
       "account": "github_rayan-gasp",

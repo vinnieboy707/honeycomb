@@ -98,6 +98,24 @@ def fake_git(remote_time="2026-12-12T11:00:00+00:00", push_code=0, calls=None):
 
 
 class Reporting(unittest.TestCase):
+    def test_a_missing_token_is_blamed_before_a_stale_record(self):
+        # even with an old record, the reason printed must be the token
+        path = stale_record_file()
+        buffer = io.StringIO()
+        old = sys.stdout
+        sys.stdout = buffer
+        try:
+            code = push_tree.main(["--connections", path], env={},
+                                  opener=opener_that_accepts(set()),
+                                  runner=fake_git(remote_time=""))
+        finally:
+            sys.stdout = old
+            os.remove(path)
+        text = buffer.getvalue()
+        self.assertEqual(code, 2)
+        self.assertIn("no token name answered 200", text)
+        self.assertNotIn("connections record is stale", text)
+
     def test_exit_two_when_no_token_works(self):
         code = push_tree.main(["--scan"], env={"GH_PUSH_TOKEN": SUPABASE},
                               opener=opener_that_accepts(set()),
