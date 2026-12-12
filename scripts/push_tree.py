@@ -172,6 +172,48 @@ def report(results: List[ProbeResult]) -> Optional[str]:
     return None
 
 
+CONNECTIONS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                           "config", "connections.json")
+
+
+def load_connections(path: str = CONNECTIONS) -> Dict[str, object]:
+    """The recorded app connections, or an empty record when none were read yet."""
+    try:
+        with open(path, "r", encoding="utf-8") as handle:
+            data = json.load(handle)
+    except (OSError, ValueError):
+        return {"accounts": [], "observed_at": ""}
+    if not isinstance(data, dict):
+        return {"accounts": [], "observed_at": ""}
+    return data
+
+
+def connection_lines(record: Dict[str, object]) -> List[str]:
+    """One line per app account: what it may do, and whether it can push."""
+    accounts = record.get("accounts") or []
+    if not accounts:
+        return ["app connections  none recorded"]
+    lines = []
+    for entry in accounts:
+        if not isinstance(entry, dict):
+            continue
+        rights = entry.get("permissions") or {}
+        held = ",".join(sorted(k for k, v in rights.items() if v is True)) or "none"
+        lines.append("{:<20} {:<14} rights {:<38} files {}  git push {}".format(
+            str(entry.get("account", "?")), str(entry.get("login", "?")), held,
+            "yes" if entry.get("can_write_files") else "no",
+            "yes" if entry.get("git_push") else "no"))
+    return lines
+
+
+def report_connections(record: Dict[str, object]) -> None:
+    """Print the app side of the scan, so the environment is not the whole story."""
+    lines = connection_lines(record)
+    print("app connections  observed {}".format(record.get("observed_at") or "never"))
+    for line in lines:
+        print("  " + line)
+
+
 def main(argv: Optional[List[str]] = None,
          env: Optional[Dict[str, str]] = None,
          opener=urllib.request.urlopen,
@@ -181,6 +223,8 @@ def main(argv: Optional[List[str]] = None,
     parser.add_argument("--repo", default="honeycomb-cells")
     parser.add_argument("--ref", default="HEAD:main")
     parser.add_argument("--remote", default="origin")
+    parser.add_argument("--connections", default=CONNECTIONS,
+                        help="file of recorded app connections")
     parser.add_argument("--scan", action="store_true", help="list connections and stop")
     parser.add_argument("--dry-run", action="store_true", help="find a token, do not push")
     args = parser.parse_args(argv)
@@ -188,6 +232,7 @@ def main(argv: Optional[List[str]] = None,
     source = env if env is not None else os.environ
     results = scan(source, opener=opener)
     name = report(results)
+    report_connections(load_connections(args.connections))
     if name is None:
         print("no token name answered 200, so nothing was pushed")
         print("expected ghp_ or github_pat_ in one of: " + ", ".join(ORDER))

@@ -126,5 +126,46 @@ class Reporting(unittest.TestCase):
         self.assertEqual(seen["env"][push_tree.ENV_FOR_GIT], GOOD)
 
 
+class AppConnections(unittest.TestCase):
+    def test_a_missing_record_is_empty_not_an_error(self):
+        record = push_tree.load_connections("/no/such/file.json")
+        self.assertEqual(record["accounts"], [])
+        self.assertEqual(push_tree.connection_lines(record), ["app connections  none recorded"])
+
+    def test_the_repository_record_lists_every_account(self):
+        record = push_tree.load_connections()
+        self.assertEqual(len(record["accounts"]), 3)
+        self.assertTrue(record["observed_at"])
+        for entry in record["accounts"]:
+            self.assertTrue(entry["permissions"]["push"])
+            self.assertFalse(entry["git_push"])
+
+    def test_a_line_names_the_rights_and_the_push_answer(self):
+        record = {"observed_at": "t", "accounts": [
+            {"account": "a", "login": "l",
+             "permissions": {"push": True, "admin": False},
+             "can_write_files": True, "git_push": False}]}
+        line = push_tree.connection_lines(record)[0]
+        self.assertIn("a", line)
+        self.assertIn("push", line)
+        self.assertNotIn("admin", line)
+        self.assertIn("git push no", line)
+
+    def test_the_scan_prints_the_app_side_too(self):
+        buffer = io.StringIO()
+        old = sys.stdout
+        sys.stdout = buffer
+        try:
+            push_tree.main(["--scan"], env={"GH_TOKEN": GOOD},
+                           opener=opener_that_accepts({GOOD}),
+                           runner=lambda *a, **k: None)
+        finally:
+            sys.stdout = old
+        text = buffer.getvalue()
+        self.assertIn("app connections", text)
+        self.assertIn("github_rayan-gasp", text)
+        self.assertNotIn(GOOD, text)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -1,0 +1,50 @@
+{
+  "note": "What each connected app account may do on the repository. Written by a person after reading the connection, not guessed. `git_push` says whether that transport can push a branch at all.",
+  "observed_at": "2026-12-12T12:14:27Z",
+  "owner": "vinnieboy707",
+  "repo": "honeycomb-cells",
+  "accounts": [
+    {
+      "account": "github_rayan-gasp",
+      "login": "vinnieboy707",
+      "app": "github",
+      "permissions": {
+        "admin": true,
+        "maintain": true,
+        "push": true,
+        "triage": true
+      },
+      "can_write_files": true,
+      "git_push": false,
+      "note": "API only: can create and write files, cannot push a branch"
+    },
+    {
+      "account": "github_acrid-rama",
+      "login": "vinnieboy707",
+      "app": "github",
+      "permissions": {
+        "admin": true,
+        "maintain": true,
+        "push": true,
+        "triage": true
+      },
+      "can_write_files": true,
+      "git_push": false,
+      "note": "API only: can create and write files, cannot push a branch"
+    },
+    {
+      "account": "github_loll-repoll",
+      "login": "vinnieboy707",
+      "app": "github",
+      "permissions": {
+        "admin": true,
+        "maintain": true,
+        "push": true,
+        "triage": true
+      },
+      "can_write_files": true,
+      "git_push": false,
+      "note": "API only: can create and write files, cannot push a branch"
+    }
+  ]
+}
