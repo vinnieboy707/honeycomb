@@ -245,15 +245,33 @@ impossible by construction.
 | column | type | meaning |
 | --- | --- | --- |
 | `project` | `text` | primary key, one of the four |
+| `role` | `text` | the cell role the project borrows: `executor`, `hunter`, `research`, `maintenance`, `rotator` |
 | `expected_seconds` | `integer` | how long it may stay quiet |
 | `instruction_limit_hours` | `integer` | how long an open instruction may sit before it is called stuck |
 | `updated_at` | `timestamptz` | default `now()` |
 
 Seeded: `chronos` 300s / 2h, `block_recovery` 300s / 2h, `honeycomb` 600s / 4h,
 `relay` 900s / 4h. **Writes:** a human, by migration only. **Reads:**
-`loop_feedback`.
+`loop_feedback`, and every door, for the role.
 **Rule that stops two writers:** one row per project, primary key, and no door
 that writes it, so only a migration changes a number.
+
+**The role mapping is a mapping, not a new role.** The token check allows five
+roles: `executor`, `hunter`, `research`, `maintenance`, `rotator`. A project
+name is not one of them, and the check is not widened. Each project borrows a
+role:
+
+| project | role | cell the token must belong to |
+| --- | --- | --- |
+| `chronos` | `executor` | `CELL CHRONOS` |
+| `block_recovery` | `maintenance` | `CELL BLOCK_RECOVERY` |
+| `honeycomb` | `research` | `CELL HONEYCOMB` |
+| `relay` | `rotator` | `CELL RELAY` |
+
+A door takes the **project** from the caller and derives the cell itself, so a
+`chronos` token cannot write a `relay` row: it is checked against
+`CELL RELAY`, where it is unknown. The door also refuses `bad_role` when the
+cell's role is not the one the policy maps to that project.
 
 ### the feedback step
 

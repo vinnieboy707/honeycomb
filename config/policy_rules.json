@@ -97,6 +97,18 @@
       "rule": "The four project names are exactly chronos, block_recovery, honeycomb and relay",
       "tested_by": "tests/test_loop.py",
       "test": "test_the_four_project_names_are_exactly_those_four"
+    },
+    {
+      "id": "R17",
+      "rule": "One project's token cannot write for another project, because the door derives the cell from the project and never takes it from the caller",
+      "tested_by": "tests/test_loop_roles.py",
+      "test": "test_one_project_token_cannot_write_for_another"
+    },
+    {
+      "id": "R18",
+      "rule": "A project borrows one of the five existing cell roles; the role check is never widened",
+      "tested_by": "tests/test_loop_roles.py",
+      "test": "test_every_role_is_one_of_the_five_the_check_allows"
     }
   ]
 }

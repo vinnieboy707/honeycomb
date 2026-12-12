@@ -31,6 +31,8 @@ from typing import Any, Dict, Iterable, List, Optional
 __all__ = [
     "PROJECTS",
     "POLICY",
+    "ROLES",
+    "CELL_ROLES",
     "ACTIONS",
     "CLOSED",
     "decide",
@@ -57,6 +59,23 @@ POLICY: Dict[str, Dict[str, int]] = {
     "honeycomb": {"expected_seconds": 600, "instruction_limit_hours": 4},
     "relay": {"expected_seconds": 900, "instruction_limit_hours": 4},
 }
+
+
+# The five roles the token check already allows. A project name is not a role,
+# so each project borrows one of these. It is a mapping, not a new role: no
+# check is widened and no role is added.
+CELL_ROLES = ("executor", "hunter", "research", "maintenance", "rotator")
+ROLES: Dict[str, str] = {
+    "chronos": "executor",
+    "block_recovery": "maintenance",
+    "honeycomb": "research",
+    "relay": "rotator",
+}
+
+
+def cell_name(project: str) -> str:
+    """The cell a project's token must belong to. Never taken from a caller."""
+    return "CELL " + str(project or "").strip().upper()
 
 
 def _as_time(value: Any) -> Optional[datetime]:

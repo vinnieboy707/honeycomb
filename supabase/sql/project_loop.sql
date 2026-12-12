@@ -17,20 +17,29 @@
 create table if not exists public.project_loop_policy (
   project                 text primary key
     check (project in ('chronos', 'block_recovery', 'honeycomb', 'relay')),
+  role                    text not null
+    check (role in ('executor', 'hunter', 'research', 'maintenance', 'rotator')),
   expected_seconds        integer not null check (expected_seconds > 0),
   instruction_limit_hours integer not null check (instruction_limit_hours > 0),
   updated_at              timestamptz not null default now()
 );
 
+comment on column public.project_loop_policy.role is
+  'A mapping, not a new role: a project borrows one of the five existing cell roles so the token check can use the same door. chronos -> executor, block_recovery -> maintenance, honeycomb -> research, relay -> rotator.';
+
 alter table public.project_loop_policy enable row level security;
 revoke all on public.project_loop_policy from anon, authenticated;
 
-insert into public.project_loop_policy (project, expected_seconds, instruction_limit_hours)
-values ('chronos', 300, 2),
-       ('block_recovery', 300, 2),
-       ('honeycomb', 600, 4),
-       ('relay', 900, 4)
-on conflict (project) do nothing;
+insert into public.project_loop_policy (project, role, expected_seconds, instruction_limit_hours)
+values ('chronos', 'executor', 300, 2),
+       ('block_recovery', 'maintenance', 300, 2),
+       ('honeycomb', 'research', 600, 4),
+       ('relay', 'rotator', 900, 4)
+on conflict (project) do update
+  set role = excluded.role,
+      expected_seconds = excluded.expected_seconds,
+      instruction_limit_hours = excluded.instruction_limit_hours,
+      updated_at = now();
 
 -- ------------------------------------------------ the doors ------------
 
@@ -50,6 +59,8 @@ as $fn$
 declare
   v_project  text := lower(btrim(coalesce(p_project, '')));
   v_severity text := lower(btrim(coalesce(p_severity, 'info')));
+  v_role     text;
+  v_cell     text;
   v_id       bigint;
 begin
   if v_project not in ('chronos', 'block_recovery', 'honeycomb', 'relay') then
@@ -58,8 +69,16 @@ begin
   if v_severity not in ('debug', 'info', 'warn', 'error', 'fatal') then
     return jsonb_build_object('ok', false, 'code', 'bad_severity');
   end if;
-  if public.council_gate(upper(v_project), p_token) is not null then
+  -- the project borrows a cell name and the role the policy maps to it. The
+  -- caller never names a cell, so one project's token cannot write for another.
+  select role into v_role from public.project_loop_policy where project = v_project;
+  v_cell := 'CELL ' || upper(v_project);
+  if public.council_gate(v_cell, p_token) is not null then
     return jsonb_build_object('ok', false, 'code', 'bad_token');
+  end if;
+  if not exists (select 1 from public.cell_secret_cells c
+                  where c.cell = v_cell and c.role = v_role and c.enabled) then
+    return jsonb_build_object('ok', false, 'code', 'bad_role');
   end if;
   insert into public.project_events (project, kind, severity, subject, detail)
   values (v_project, coalesce(p_kind, 'status'), v_severity,
@@ -83,6 +102,8 @@ as $fn$
 declare
   v_project text := lower(btrim(coalesce(p_project, '')));
   v_action  text := lower(btrim(coalesce(p_action, '')));
+  v_role    text;
+  v_cell    text;
   v_id      bigint;
 begin
   if v_project not in ('chronos', 'block_recovery', 'honeycomb', 'relay') then
@@ -91,8 +112,14 @@ begin
   if v_action = '' then
     return jsonb_build_object('ok', false, 'code', 'bad_action');
   end if;
-  if public.council_gate(upper(v_project), p_token) is not null then
+  select role into v_role from public.project_loop_policy where project = v_project;
+  v_cell := 'CELL ' || upper(v_project);
+  if public.council_gate(v_cell, p_token) is not null then
     return jsonb_build_object('ok', false, 'code', 'bad_token');
+  end if;
+  if not exists (select 1 from public.cell_secret_cells c
+                  where c.cell = v_cell and c.role = v_role and c.enabled) then
+    return jsonb_build_object('ok', false, 'code', 'bad_role');
   end if;
   if exists (
     select 1 from public.project_instructions i
@@ -121,6 +148,8 @@ as $fn$
 declare
   v_state text := lower(btrim(coalesce(p_state, '')));
   v_row   public.project_instructions;
+  v_role  text;
+  v_cell  text;
 begin
   if v_state not in ('done', 'failed', 'cancelled') then
     return jsonb_build_object('ok', false, 'code', 'bad_state');
@@ -133,8 +162,16 @@ begin
     return jsonb_build_object('ok', false, 'code', 'already_closed',
                               'state', v_row.state, 'closed_at', v_row.closed_at);
   end if;
-  if public.council_gate(upper(v_row.project), p_token) is not null then
+  -- the same mapping: the row names a project, the policy names the role, and
+  -- the cell is derived here, never taken from the caller.
+  select role into v_role from public.project_loop_policy where project = v_row.project;
+  v_cell := 'CELL ' || upper(v_row.project);
+  if public.council_gate(v_cell, p_token) is not null then
     return jsonb_build_object('ok', false, 'code', 'bad_token');
+  end if;
+  if not exists (select 1 from public.cell_secret_cells c
+                  where c.cell = v_cell and c.role = v_role and c.enabled) then
+    return jsonb_build_object('ok', false, 'code', 'bad_role');
   end if;
   update public.project_instructions
      set state = v_state, result = coalesce(p_result, '{}'::jsonb), closed_at = now()
