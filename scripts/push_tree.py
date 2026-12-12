@@ -284,6 +284,65 @@ def remote_latest_push(repo_dir: str = "", opener=None, token: str = "",
     return ref_time, "origin/main"
 
 
+def now_iso() -> str:
+    """The time, in the same shape the record uses."""
+    return datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def write_record(record: Dict[str, object], path: str) -> bool:
+    """Write the record through a temporary file, so a reader never sees half."""
+    try:
+        os.makedirs(os.path.dirname(os.path.abspath(path)) or ".", exist_ok=True)
+        tmp = path + ".part"
+        with open(tmp, "w", encoding="utf-8") as handle:
+            json.dump(record, handle, indent=2, sort_keys=False)
+            handle.write("\n")
+        os.replace(tmp, path)
+        return True
+    except OSError:
+        return False
+
+
+def refresh_record(record: Dict[str, object], path: str, opener, owner: str,
+                   repo: str, token: str) -> Dict[str, object]:
+    """Stamp the record with the remote's own state, when a token can read it.
+
+    The rights are re-read from the repository: one API answer holds both the
+    remote's `pushed_at` and the permissions of the token's user. A record that
+    cannot be refreshed is left alone, and the gate still applies to it.
+    """
+    if not (opener and token and owner and repo):
+        return {"refreshed": False, "reason": "no token to read the repository"}
+    if not record.get("accounts"):
+        return {"refreshed": False, "reason": "no record to refresh"}
+    try:
+        pushed_at = api_pushed_at(opener, owner, repo, token)
+    except RuntimeError as error:
+        return {"refreshed": False, "reason": "api said {}".format(error)}
+    if not pushed_at:
+        return {"refreshed": False, "reason": "api gave no pushed_at"}
+    record["observed_at"] = now_iso()
+    record["repo_pushed_at"] = pushed_at
+    record["observed_from"] = "refreshed by scripts/push_tree.py from the API"
+    if not write_record(record, path):
+        return {"refreshed": False, "reason": "could not write {}".format(path)}
+    return {"refreshed": True, "reason": "observed_at={} pushed_at={}".format(
+        record["observed_at"], pushed_at)}
+
+
+def touch_record(record: Dict[str, object], path: str) -> bool:
+    """A push does not change anyone's rights, so the record stays true.
+
+    Without this, a successful push makes the record older than the push it just
+    made, and the next scan would block on the gate it had just passed.
+    """
+    if not record.get("accounts"):
+        return False
+    record["observed_at"] = now_iso()
+    record["observed_from"] = "stamped after a successful push; rights unchanged"
+    return write_record(record, path)
+
+
 def staleness(record: Dict[str, object], latest: Optional[float]) -> Dict[str, object]:
     """A record older than the repo's latest push is stale, and says so.
 
@@ -332,6 +391,11 @@ def main(argv: Optional[List[str]] = None,
         print("no token name answered 200, so nothing was pushed")
         print("expected ghp_ or github_pat_ in one of: " + ", ".join(ORDER))
         return 2
+    refreshed = refresh_record(record, args.connections, opener, args.owner,
+                              args.repo, str(source.get(name) or "").strip())
+    print("connections refresh  {}{}".format(
+        "yes" if refreshed["refreshed"] else "no", "" if refreshed["refreshed"]
+        else " (" + str(refreshed["reason"]) + ")"))
     latest, where = remote_latest_push(
         os.getcwd(), opener=opener, token=str(source.get(name) or "").strip() if name else "",
         owner=args.owner, repo=args.repo, runner=runner)
@@ -350,6 +414,10 @@ def main(argv: Optional[List[str]] = None,
     code = push(args.owner, args.repo, str(source.get(name) or "").strip(),
                 ref=args.ref, remote=args.remote, runner=runner)
     print("git push exit={}".format(code))
+    if code == 0:
+        stamped = touch_record(record, args.connections)
+        print("connections record  {}".format("stamped after the push" if stamped
+                                             else "not stamped"))
     return 0 if code == 0 else 3
 
 

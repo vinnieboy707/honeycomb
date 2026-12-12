@@ -97,6 +97,49 @@ def fake_git(remote_time="2026-12-12T11:00:00+00:00", push_code=0, calls=None):
     return runner
 
 
+class Refresh(unittest.TestCase):
+    RECORD = {"observed_at": "2026-12-12T12:00:00Z", "accounts": [{"account": "a"}]}
+
+    def test_a_working_token_refreshes_the_record_from_the_api(self):
+        def opener(request, timeout=None):
+            return FakeReply(json.dumps({"pushed_at": "2026-12-12T13:00:00Z"}).encode())
+
+        path = stale_record_file()
+        try:
+            record = json.load(open(path, encoding="utf-8"))
+            answer = push_tree.refresh_record(record, path, opener, "o", "r", GOOD)
+            self.assertTrue(answer["refreshed"])
+            after = json.load(open(path, encoding="utf-8"))
+            self.assertEqual(after["repo_pushed_at"], "2026-12-12T13:00:00Z")
+            # the refreshed record no longer blocks the gate it just passed
+            latest = push_tree.parse_iso("2026-12-12T13:00:00Z")
+            self.assertFalse(push_tree.staleness(after, latest)["stale"])
+        finally:
+            os.remove(path)
+
+    def test_without_a_token_the_record_is_left_alone(self):
+        path = stale_record_file()
+        try:
+            record = json.load(open(path, encoding="utf-8"))
+            answer = push_tree.refresh_record(record, path, None, "o", "r", "")
+            self.assertFalse(answer["refreshed"])
+            self.assertEqual(json.load(open(path, encoding="utf-8"))["observed_at"],
+                             "2026-12-12T12:00:00Z")
+        finally:
+            os.remove(path)
+
+    def test_a_successful_push_stamps_the_record_so_it_does_not_block_itself(self):
+        path = stale_record_file()
+        try:
+            record = json.load(open(path, encoding="utf-8"))
+            self.assertTrue(push_tree.touch_record(record, path))
+            after = json.load(open(path, encoding="utf-8"))
+            self.assertFalse(push_tree.staleness(
+                after, push_tree.parse_iso("2026-12-12T12:59:00Z"))["stale"])
+        finally:
+            os.remove(path)
+
+
 class Reporting(unittest.TestCase):
     def test_a_missing_token_is_blamed_before_a_stale_record(self):
         # even with an old record, the reason printed must be the token
