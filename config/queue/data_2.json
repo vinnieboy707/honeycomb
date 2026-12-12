@@ -67,12 +67,12 @@
       "cell": "CELL MAINT",
       "state": "blocked",
       "evidence": [
-        "A dispatch of verify.yml bound to workflow 451256789 and made run 49035121539",
-        "and job 150828052035, so the file parses. Push runs still land on workflow",
-        "451249753, path BuildFailed, state deleted: startup_failure, 0 jobs",
-        "The started job had 0 steps and no runner. Its annotation reads: 'The job was",
-        "not started because your account is locked due to a billing issue'",
-        "No workflow edit clears a payment lock"
+        "Push runs bind to workflow 451256789, path .github/workflows/verify.yml, and",
+        "create the job python checks, queue and governance. The BuildFailed record",
+        "451249753 took no run after 844445b, so the file and the trigger are sound",
+        "Each job ends failure with 0 steps and no runner. Its annotation reads: 'The",
+        "job was not started because your account is locked due to a billing issue'",
+        "Dispatch run 49035558685 shows the same note, so no workflow edit clears it"
       ],
       "next": [
         "Chenzo clears the failed payment or the zero spending limit in Settings, Billing",
