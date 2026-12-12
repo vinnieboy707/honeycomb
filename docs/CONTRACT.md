@@ -200,12 +200,14 @@ The row now reads `applied_by = cell-supabase-http`, `applied_at
 hashes to `590e1aa8…`. `--only` exists because a blanket apply would also run
 `grants_before.sql`, which is an undo snapshot and must never run by accident.
 
-**A finding the runner exposed:** `check --dsn http:` reports 10 files, 6
-applied and 4 unapplied. Three of the four are live and have no row
-(`contract.sql`, `project_loop.sql`, `queue.sql`), because they were applied
-through the connector before the record was kept. The fourth,
-`grants_before.sql`, must never be applied. The check cannot tell those two
-cases apart yet; Q-043 holds that work.
+**The record is whole, and the undo file is fenced off.** The runner exposed
+four files with no row. Three (`contract.sql`, `project_loop.sql`,
+`queue.sql`) were live, so `record` mode wrote their rows without running any
+SQL; `applied_by` reads `… (record only: not run by this command)` so nobody
+mistakes the row time for the apply time. The fourth, `grants_before.sql`, is
+in `NEVER_APPLY`: it puts `anon` back on twelve writers, so `check` names it
+and skips it, and `apply` refuses it even when it is named with `--only`.
+`check --dsn http:` now reads 9 files, 9 applied, 0 unapplied, 0 drifted.
 
 The executor's own gas and balance refusal is still outside this tree, so the
 readiness line for it stays BLOCKED-OUTSIDE-TREE.

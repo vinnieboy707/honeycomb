@@ -35,7 +35,11 @@ Usage:
     python3 scripts/supabase_migrate.py check  --dsn sqlite:/tmp/x.db
     python3 scripts/supabase_migrate.py apply  --dsn postgres://...
     python3 scripts/supabase_migrate.py apply  --dsn http: --only fee_ledger_door.sql
+    python3 scripts/supabase_migrate.py record --dsn http: --only queue.sql
     python3 scripts/supabase_migrate.py check  --dsn http: --json
+
+A file in NEVER_APPLY, such as the grants undo snapshot, is never applied and
+is never called unapplied; check names it and skips it.
 """
 
 from __future__ import annotations
@@ -52,6 +56,15 @@ from typing import Any, Dict, List, Optional, Tuple
 
 SQL_DIR = "supabase/sql"
 TABLE = "schema_migrations"
+
+# Files that must never be applied by this tool. `grants_before.sql` is the
+# grant list as it stood before a revoke: running it puts `anon` back on twelve
+# writers. A person pastes one line back, for one function, when that is the
+# decision. So check does not call it unapplied, and apply never runs it.
+NEVER_APPLY = {
+    "grants_before.sql": "an undo snapshot of grants; a person pastes one line back",
+}
+
 EXIT_OK = 0
 EXIT_RED = 1
 EXIT_UNUSABLE = 2
@@ -231,7 +244,9 @@ def applied_rows(runner: Any) -> Dict[str, str]:
 
 
 def check(runner: Any, directory: str = SQL_DIR) -> Dict[str, Any]:
-    files = migrations(directory)
+    every = migrations(directory)
+    held_back = [f["name"] for f in every if f["name"] in NEVER_APPLY]
+    files = [f for f in every if f["name"] not in NEVER_APPLY]
     applied = applied_rows(runner)
     unapplied = [f["name"] for f in files if f["name"] not in applied]
     drifted = [
@@ -246,6 +261,7 @@ def check(runner: Any, directory: str = SQL_DIR) -> Dict[str, Any]:
         "unapplied": unapplied,
         "drifted": drifted,
         "missing_from_disk": extra,
+        "never_apply": held_back,
         "ok": not unapplied and not drifted,
     }
 
@@ -262,7 +278,10 @@ def apply(runner: Any, directory: str = SQL_DIR, log: Any = None,
         return {"ok": False, "code": "drift", "drifted": state["drifted"], "applied_now": []}
 
     wanted = [entry for entry in migrations(directory)
-              if not only or entry["name"] == only]
+              if (not only or entry["name"] == only)
+              and entry["name"] not in NEVER_APPLY]
+    if only and only in NEVER_APPLY:
+        return {"ok": False, "code": "never_apply", "applied_now": [], "only": only}
     if only and not wanted:
         return {"ok": False, "code": "no_such_file", "applied_now": [], "only": only}
 
@@ -300,9 +319,52 @@ def apply(runner: Any, directory: str = SQL_DIR, log: Any = None,
     return {"ok": True, "code": "ok", "applied_now": done, "count": len(done)}
 
 
+def record(runner: Any, directory: str = SQL_DIR, log: Any = None,
+           by: str = "cell-supabase", only: Optional[str] = None) -> Dict[str, Any]:
+    """Write the row for a file that is live but never got one.
+
+    It runs no SQL, and it says so in applied_by: the row says when the record
+    was made, not when the file reached the database. That keeps the record
+    honest when a file was applied by a person through the SQL editor.
+    """
+    known = applied_rows(runner)
+    wanted = [entry for entry in migrations(directory)
+              if not only or entry["name"] == only]
+    if only and only in NEVER_APPLY:
+        return {"ok": False, "code": "never_apply", "recorded": [], "skipped": [only]}
+    if only and not wanted:
+        return {"ok": False, "code": "no_such_file", "recorded": [], "skipped": []}
+
+    done: List[str] = []
+    skipped: List[str] = []
+    for entry in wanted:
+        if entry["name"] in NEVER_APPLY or entry["name"] in known:
+            skipped.append(entry["name"])
+            continue
+        statement = (
+            "insert into public.{table} (name, sha256, applied_by) "
+            "values ('{name}', '{hash}', '{by}')".format(
+                table=TABLE, name=entry["name"], hash=entry["sha256"],
+                by=by + " (record only: not run by this command)")
+        )
+        runner.execute(statement)
+        done.append(entry["name"])
+        if log is not None:
+            log.log("recorded " + entry["name"], rule_id="supabase.migrate",
+                    kind="build", context={"name": entry["name"], "sha256": entry["sha256"],
+                                           "recorded_by": by})
+
+    state = check(runner, directory)
+    state["recorded"] = done
+    state["skipped"] = skipped
+    if only:
+        state["ok"] = only in applied_rows(runner)
+    return state
+
+
 def main(argv: Optional[List[str]] = None) -> int:
-    parser = argparse.ArgumentParser(description="Check or apply the SQL files.")
-    parser.add_argument("mode", choices=("check", "apply"))
+    parser = argparse.ArgumentParser(description="Check, apply or record the SQL files.")
+    parser.add_argument("mode", choices=("check", "apply", "record"))
     parser.add_argument("--dsn", default=None)
     parser.add_argument("--dir", default=SQL_DIR)
     parser.add_argument("--only", default="", help="apply one file by name")
@@ -319,6 +381,8 @@ def main(argv: Optional[List[str]] = None) -> int:
     try:
         if args.mode == "check":
             state = check(runner, args.dir)
+        elif args.mode == "record":
+            state = record(runner, args.dir, by=args.by, only=args.only or None)
         else:
             state = apply(runner, args.dir, by=args.by, only=args.only or None)
     except RuntimeError as error:
@@ -336,8 +400,18 @@ def main(argv: Optional[List[str]] = None) -> int:
             for row in state["drifted"]:
                 print("FAIL drifted    {} applied={} on_disk={}".format(
                     row["name"], row["applied"][:12], row["on_disk"][:12]))
+            for name in state.get("never_apply", []):
+                print("skip never-apply {}".format(name))
             if state["ok"]:
                 print("every file is applied and unchanged")
+        elif args.mode == "record":
+            if not state["ok"]:
+                print("FAIL {}".format(state["code"]))
+            print("recorded now: {}".format(len(state["recorded"])))
+            for name in state["recorded"]:
+                print("recorded    {}".format(name))
+            for name in state["skipped"]:
+                print("skipped     {}".format(name))
         else:
             if not state["ok"]:
                 print("FAIL {}".format(state["code"]))

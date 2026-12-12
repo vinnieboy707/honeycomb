@@ -31,20 +31,16 @@
       "id": "Q-043",
       "ask": "The migration record is missing three files that are live, and it calls an undo file unapplied",
       "cell": "CELL SUPABASE",
-      "state": "open",
+      "state": "done",
       "evidence": [
-        "scripts/supabase_migrate.py now has an http runner, so a migration writes",
-        "its own row: apply --dsn http: --only fee_ledger_door.sql --by",
-        "cell-supabase-http wrote the row at 2026-12-12 15:44:23Z and the stored body",
-        "still hashes to 590e1aa8. The same runner then reported 10 files, 6 applied,",
-        "4 unapplied: contract.sql, project_loop.sql and queue.sql are live and have no",
-        "row, because they were applied through the connector before the record was",
-        "kept; grants_before.sql is an undo snapshot and must never be applied"
+        "scripts/supabase_migrate.py gained a record mode: it writes the row for a live",
+        "file, runs no SQL, and marks applied_by 'record only: not run by this command'",
+        "record mode wrote contract.sql, project_loop.sql and queue.sql on 2026-12-12.",
+        "grants_before.sql is in NEVER_APPLY: check names and skips it, apply refuses it",
+        "check --dsn http: reads 9 files, 9 applied, 0 unapplied, 0 drifted, exit 0"
       ],
       "next": [
-        "Decide per file: record the three with their real apply time, or re-apply them",
-        "through the runner since they are idempotent, and name the files that must never",
-        "be applied so check stops calling them unapplied"
+        "Nothing further: the record is whole and the undo file is fenced off"
       ]
     },
     {
@@ -53,21 +49,34 @@
       "cell": "CELL MAINT",
       "state": "open",
       "evidence": [
-        "PATCH /repos/vinnieboy707/honeycomb set default_branch to main: 200. main and the",
-        "freebuff branch both sit at 6e47bad, the commit that carries the http runner and",
-        "scripts/merge_gate.py",
-        "PUT .../branches/main/protection: 403 'Upgrade to GitHub Pro or make this",
-        "repository public to enable this feature'. POST .../rulesets: the same 403. So no",
-        "required check and no no-force-push rule can be set on this plan",
-        "Every push still ends in startup_failure with zero jobs, so a required check would",
-        "block every merge even if the plan allowed one",
-        "python3 scripts/merge_gate.py answers 12 of 12 on 6e47bad: the chain passes and",
-        "git merge-tree reports no conflict with main"
+        "main is the default branch, both refs sat at 3b5121a, and",
+        "python3 scripts/merge_gate.py answered 12 of 12 there",
+        "PUT .../branches/main/protection and POST .../rulesets both returned 403:",
+        "'Upgrade to GitHub Pro or make this repository public'. GET says Branch not",
+        "protected, so no required check can be set yet",
+        "That leaves the local gate as the only gate until a job can run (Q-045)"
       ],
       "next": [
-        "Chenzo picks: make the repo public, upgrade to Pro, or keep the local gate as the",
-        "only gate and run it before every push. Then fix the workflow that gives",
-        "startup_failure so the required check can exist"
+        "Repo is public and the token holds admin, so the next attempt can set the rule",
+        "once the check exists. That wait is Q-045"
+      ]
+    },
+    {
+      "id": "Q-045",
+      "ask": "GitHub will not run a job: the account is locked for a billing reason",
+      "cell": "CELL MAINT",
+      "state": "blocked",
+      "evidence": [
+        "A dispatch of verify.yml bound to workflow 451256789 and made run 49035121539",
+        "and job 150828052035, so the file parses. Push runs still land on workflow",
+        "451249753, path BuildFailed, state deleted: startup_failure, 0 jobs",
+        "The started job had 0 steps and no runner. Its annotation reads: 'The job was",
+        "not started because your account is locked due to a billing issue'",
+        "No workflow edit clears a payment lock"
+      ],
+      "next": [
+        "Chenzo clears the failed payment or the zero spending limit in Settings, Billing",
+        "and plans, then re-runs. When a job starts, do Q-044"
       ]
     }
   ]

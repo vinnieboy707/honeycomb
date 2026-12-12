@@ -189,5 +189,60 @@ class TestApplyWritesItsOwnRow(unittest.TestCase):
         self.assertEqual(runner.executed, [])
 
 
+class TestNeverApplyAndRecord(unittest.TestCase):
+    """grants_before.sql must never run, and a live file can get its row."""
+
+    def setUp(self):
+        self.directory = tempfile.mkdtemp()
+        self.sql = os.path.join(self.directory, "sql")
+        os.makedirs(self.sql)
+        with open(os.path.join(self.sql, "one.sql"), "w", encoding="utf-8") as handle:
+            handle.write("create table if not exists public.one (id int);\n")
+        with open(os.path.join(self.sql, "grants_before.sql"), "w", encoding="utf-8") as handle:
+            handle.write("grant execute on function public.chronos_retention() to anon;\n")
+
+    def test_the_undo_file_is_named_and_not_called_unapplied(self):
+        runner = FakeHttp()
+        migrate.record(runner, self.sql)
+        state = migrate.check(runner, self.sql)
+        self.assertEqual(state["unapplied"], [])
+        self.assertEqual(state["never_apply"], ["grants_before.sql"])
+        self.assertTrue(state["ok"])
+
+    def test_apply_never_runs_the_undo_file(self):
+        runner = FakeHttp()
+        state = migrate.apply(runner, self.sql)
+        self.assertEqual(state["applied_now"], ["one.sql"])
+        self.assertNotIn("grant execute", " ".join(runner.executed).lower())
+
+    def test_apply_naming_the_undo_file_is_a_refusal(self):
+        state = migrate.apply(FakeHttp(), self.sql, only="grants_before.sql")
+        self.assertFalse(state["ok"])
+        self.assertEqual(state["code"], "never_apply")
+
+    def test_record_writes_a_row_that_says_it_did_not_run_the_file(self):
+        runner = FakeHttp()
+        state = migrate.record(runner, self.sql, by="cell-supabase")
+        self.assertEqual(state["recorded"], ["one.sql"])
+        self.assertIn("grants_before.sql", state["skipped"])
+        inserts = [sql for sql in runner.executed if "schema_migrations" in sql]
+        self.assertEqual(len(inserts), 1)
+        self.assertIn("not run by this command", inserts[0])
+        self.assertNotIn("grant execute", " ".join(runner.executed).lower())
+
+    def test_record_refuses_the_undo_file_by_name(self):
+        state = migrate.record(FakeHttp(), self.sql, only="grants_before.sql")
+        self.assertFalse(state["ok"])
+        self.assertEqual(state["code"], "never_apply")
+
+    def test_record_writes_nothing_for_a_file_that_has_a_row(self):
+        runner = FakeHttp()
+        migrate.record(runner, self.sql)
+        before = len(runner.executed)
+        state = migrate.record(runner, self.sql)
+        self.assertEqual(state["recorded"], [])
+        self.assertEqual(len(runner.executed), before)
+
+
 if __name__ == "__main__":
     unittest.main()
