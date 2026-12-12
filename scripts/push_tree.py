@@ -289,13 +289,16 @@ def staleness(record: Dict[str, object], latest: Optional[float]) -> Dict[str, o
 
     A record with no accounts is not stale: there is nothing to be wrong about.
     A record with accounts and no readable time is stale: it cannot prove itself.
+    A record with accounts and no remote push time is stale too: a check that
+    cannot be made is not a check that passed.
     """
     accounts = record.get("accounts") or []
     observed = parse_iso(record.get("observed_at"))
     if not accounts:
         return {"stale": False, "reason": "no record"}
     if latest is None:
-        return {"stale": False, "reason": "no push time to compare with"}
+        # Silence is not a pass. A record that cannot be compared is not trusted.
+        return {"stale": True, "reason": "the remote push time could not be read"}
     if observed is None:
         return {"stale": True, "reason": "the record has no readable observed_at"}
     if observed < latest:

@@ -86,27 +86,36 @@ class Scan(unittest.TestCase):
         self.assertNotIn(GOOD, line)
 
 
+def fake_git(remote_time="2026-12-12T11:00:00+00:00", push_code=0, calls=None):
+    """A fake git that answers the remote-time question and the push."""
+    def runner(command, **kwargs):
+        if calls is not None:
+            calls.append(command)
+        if "for-each-ref" in command:
+            return git_done(remote_time)(command)
+        return git_done(code=push_code)(command)
+    return runner
+
+
 class Reporting(unittest.TestCase):
     def test_exit_two_when_no_token_works(self):
         code = push_tree.main(["--scan"], env={"GH_PUSH_TOKEN": SUPABASE},
                               opener=opener_that_accepts(set()),
-                              runner=lambda *a, **k: None)
+                              runner=fake_git())
         self.assertEqual(code, 2)
 
     def test_scan_with_a_good_token_exits_zero_and_never_pushes(self):
         called = []
         code = push_tree.main(["--scan"], env={"GH_TOKEN": GOOD},
                               opener=opener_that_accepts({GOOD}),
-                              runner=lambda *a, **k: called.append(a))
+                              runner=fake_git(calls=called))
         self.assertEqual(code, 0)
         self.assertFalse([c for c in called if "push" in c[0]])
 
     def test_a_failed_push_exits_three(self):
-        class Done:
-            returncode = 128
         code = push_tree.main([], env={"GH_TOKEN": GOOD},
                               opener=opener_that_accepts({GOOD}),
-                              runner=lambda *a, **k: Done())
+                              runner=fake_git(push_code=128))
         self.assertEqual(code, 3)
 
     def test_the_token_never_appears_in_the_git_command(self):
@@ -119,7 +128,8 @@ class Reporting(unittest.TestCase):
             if "push" in command:
                 seen["command"] = command
                 seen["env"] = env
-            return Done()
+                return Done()
+            return git_done("2026-12-12T11:00:00+00:00")(command)
 
         push_tree.main([], env={"GH_TOKEN": GOOD},
                        opener=opener_that_accepts({GOOD}), runner=runner)
@@ -235,14 +245,23 @@ class Staleness(unittest.TestCase):
         self.assertEqual(source, "origin/main")
         self.assertTrue(push_tree.staleness(Staleness.RECORD, latest)["stale"])
 
-    def test_no_remote_ref_is_unknown_and_not_stale(self):
+    def test_no_remote_ref_is_unknown_and_stale(self):
         def runner(command, **kwargs):
             return git_done("")(command)
 
         latest, source = push_tree.remote_latest_push(os.getcwd(), runner=runner)
         self.assertIsNone(latest)
         self.assertEqual(source, "origin/main not fetched yet")
-        self.assertFalse(push_tree.staleness(Staleness.RECORD, latest)["stale"])
+        state = push_tree.staleness(Staleness.RECORD, latest)
+        self.assertTrue(state["stale"])
+        self.assertIn("could not be read", state["reason"])
+
+    def test_an_unknown_remote_time_is_stale_when_accounts_exist(self):
+        state = push_tree.staleness(Staleness.RECORD, None)
+        self.assertTrue(state["stale"])
+
+    def test_an_unknown_remote_time_is_not_stale_when_nothing_is_recorded(self):
+        self.assertFalse(push_tree.staleness({"accounts": []}, None)["stale"])
 
 
 class AppConnections(unittest.TestCase):
