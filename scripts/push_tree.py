@@ -29,6 +29,7 @@ Exit codes:
     0   pushed, or a dry run found a working token
     2   no name answered 200, so nothing was pushed
     3   a token worked but the push itself failed
+    4   the connections record is older than the repo's latest push
 
 Standard library only.
 """
@@ -36,6 +37,7 @@ Standard library only.
 from __future__ import annotations
 
 import argparse
+import datetime
 import json
 import os
 import subprocess
@@ -214,6 +216,60 @@ def report_connections(record: Dict[str, object]) -> None:
         print("  " + line)
 
 
+def parse_iso(text: object) -> Optional[float]:
+    """Read a timestamp the way git writes it. None when it cannot be read."""
+    raw = str(text or "").strip()
+    if not raw:
+        return None
+    if raw.endswith("Z"):
+        raw = raw[:-1] + "+00:00"
+    try:
+        stamp = datetime.datetime.fromisoformat(raw)
+    except ValueError:
+        return None
+    if stamp.tzinfo is None:
+        stamp = stamp.replace(tzinfo=datetime.timezone.utc)
+    return stamp.timestamp()
+
+
+def repo_latest_push(repo_dir: str = "", runner=None) -> Optional[float]:
+    """The time of the newest commit this repository knows about, in seconds."""
+    run = runner or subprocess.run
+    base = ["git"] + (["-C", repo_dir] if repo_dir else [])
+    newest: Optional[float] = None
+    for ref in ("refs/remotes/origin/main", "HEAD"):
+        try:
+            done = run(base + ["log", "-1", "--format=%cI", ref],
+                       capture_output=True, text=True)
+        except (OSError, ValueError):
+            return None
+        if int(getattr(done, "returncode", 1)) != 0:
+            continue
+        stamp = parse_iso(getattr(done, "stdout", ""))
+        if stamp is not None and (newest is None or stamp > newest):
+            newest = stamp
+    return newest
+
+
+def staleness(record: Dict[str, object], latest: Optional[float]) -> Dict[str, object]:
+    """A record older than the repo's latest push is stale, and says so.
+
+    A record with no accounts is not stale: there is nothing to be wrong about.
+    A record with accounts and no readable time is stale: it cannot prove itself.
+    """
+    accounts = record.get("accounts") or []
+    observed = parse_iso(record.get("observed_at"))
+    if not accounts:
+        return {"stale": False, "reason": "no record"}
+    if latest is None:
+        return {"stale": False, "reason": "no push time to compare with"}
+    if observed is None:
+        return {"stale": True, "reason": "the record has no readable observed_at"}
+    if observed < latest:
+        return {"stale": True, "reason": "observed before the latest push"}
+    return {"stale": False, "reason": "as new as the latest push"}
+
+
 def main(argv: Optional[List[str]] = None,
          env: Optional[Dict[str, str]] = None,
          opener=urllib.request.urlopen,
@@ -232,7 +288,13 @@ def main(argv: Optional[List[str]] = None,
     source = env if env is not None else os.environ
     results = scan(source, opener=opener)
     name = report(results)
-    report_connections(load_connections(args.connections))
+    record = load_connections(args.connections)
+    report_connections(record)
+    state = staleness(record, repo_latest_push(os.getcwd(), runner=runner))
+    if state["stale"]:
+        print("connections record is stale: {}".format(state["reason"]))
+        print("re-read the connections, then write a new observed_at; no push was made")
+        return 4
     if name is None:
         print("no token name answered 200, so nothing was pushed")
         print("expected ghp_ or github_pat_ in one of: " + ", ".join(ORDER))

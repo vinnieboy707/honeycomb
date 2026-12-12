@@ -99,7 +99,7 @@ class Reporting(unittest.TestCase):
                               opener=opener_that_accepts({GOOD}),
                               runner=lambda *a, **k: called.append(a))
         self.assertEqual(code, 0)
-        self.assertEqual(called, [])
+        self.assertFalse([c for c in called if "push" in c[0]])
 
     def test_a_failed_push_exits_three(self):
         class Done:
@@ -115,15 +115,73 @@ class Reporting(unittest.TestCase):
         class Done:
             returncode = 0
 
-        def runner(command, env=None):
-            seen["command"] = command
-            seen["env"] = env
+        def runner(command, env=None, **kwargs):
+            if "push" in command:
+                seen["command"] = command
+                seen["env"] = env
             return Done()
 
         push_tree.main([], env={"GH_TOKEN": GOOD},
                        opener=opener_that_accepts({GOOD}), runner=runner)
         self.assertNotIn(GOOD, " ".join(seen["command"]))
         self.assertEqual(seen["env"][push_tree.ENV_FOR_GIT], GOOD)
+
+
+class Staleness(unittest.TestCase):
+    RECORD = {"observed_at": "2026-12-12T12:00:00Z", "accounts": [{"account": "a"}]}
+
+    def test_older_than_the_latest_push_is_stale(self):
+        latest = push_tree.parse_iso("2026-12-12T12:30:00Z")
+        state = push_tree.staleness(self.RECORD, latest)
+        self.assertTrue(state["stale"])
+        self.assertIn("before the latest push", state["reason"])
+
+    def test_newer_than_the_latest_push_is_not_stale(self):
+        latest = push_tree.parse_iso("2026-12-12T11:00:00Z")
+        self.assertFalse(push_tree.staleness(self.RECORD, latest)["stale"])
+
+    def test_a_record_without_accounts_is_not_stale(self):
+        latest = push_tree.parse_iso("2099-01-01T00:00:00Z")
+        self.assertFalse(push_tree.staleness({"accounts": []}, latest)["stale"])
+
+    def test_an_unreadable_time_is_stale_when_accounts_exist(self):
+        state = push_tree.staleness({"observed_at": "yesterday", "accounts": [{}]}, 1.0)
+        self.assertTrue(state["stale"])
+        self.assertIn("no readable observed_at", state["reason"])
+
+    def test_git_iso_dates_are_read_both_ways(self):
+        self.assertEqual(push_tree.parse_iso("2026-12-12T12:00:00+00:00"),
+                         push_tree.parse_iso("2026-12-12T12:00:00Z"))
+
+    def test_the_scan_exits_four_when_the_record_is_old_and_does_not_push(self):
+        commands = []
+
+        class Done:
+            def __init__(self, code=0, out=""):
+                self.returncode = code
+                self.stdout = out
+                self.stderr = ""
+
+        def runner(command, **kwargs):
+            commands.append(command)
+            if command[:2] == ["git", "log"] or command[1:3] == ["-C", ""]:
+                return Done(0, "2026-12-12T12:30:00+00:00")
+            if "log" in command:
+                return Done(0, "2026-12-12T12:30:00+00:00")
+            return Done(0)
+
+        env = {"GH_TOKEN": GOOD}
+        record = Staleness.RECORD
+        path = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".stale_record.json")
+        with open(path, "w", encoding="utf-8") as handle:
+            json.dump(record, handle)
+        try:
+            code = push_tree.main(["--connections", path], env=env,
+                                  opener=opener_that_accepts({GOOD}), runner=runner)
+        finally:
+            os.remove(path)
+        self.assertEqual(code, 4)
+        self.assertFalse(any("push" in c for c in commands))
 
 
 class AppConnections(unittest.TestCase):
