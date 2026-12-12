@@ -1,0 +1,35 @@
+{
+  "_what": "The push half of the live catalog for cgahfflzotplqsanetbb, captured through the Supabase read-only SQL connector. PostgREST publishes functions and not triggers, so scripts/readiness.py reads notify_push live from the project's OpenAPI document and reads these three triggers from this file. A capture older than 48 hours is not a pass: capture it again with the same three queries.",
+  "_captured_by": "cell-supabase, through the Supabase connector read-only query, not psql",
+  "_captured_at": "2026-12-12T15:33:12Z",
+  "_queries": [
+    "select t.tgname, c.relname, pg_get_triggerdef(t.oid) from pg_trigger t join pg_class c on c.oid = t.tgrelid where not t.tgisinternal and (t.tgname like 'notify%' or t.tgname like '%fee%') order by t.tgname",
+    "select pg_get_functiondef('public.notify_push(text,text,text)'::regprocedure)"
+  ],
+  "notify_topic": "chenzo-keeper-7f3a91bd",
+  "functions": [
+    {
+      "name": "notify_push",
+      "arguments": "p_title text, p_body text, p_priority text",
+      "returns": "bigint",
+      "posts_to": "https://ntfy.sh"
+    }
+  ],
+  "triggers": [
+    {
+      "name": "notify_fee_ins",
+      "table": "fee_ledger",
+      "event": "after insert"
+    },
+    {
+      "name": "notify_trade_intent_ins",
+      "table": "chain_trade_intents",
+      "event": "after insert"
+    },
+    {
+      "name": "notify_trade_intent_upd",
+      "table": "chain_trade_intents",
+      "event": "after update of state"
+    }
+  ]
+}

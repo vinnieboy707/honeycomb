@@ -19,9 +19,16 @@ What it refuses, and each refusal is a named code:
 
     chain_not_enabled   the chain is not in --chains
     no_trade_record     no recorded amount, route and price to check the hash against
+    no_price            the price source gave nothing, so nothing is assumed
+    no_fee_estimate     the trade carries no recorded fee, so the cost is unknown
     price_moved         the hash at today's price is not the hash that was voted on
     too_old             passed, but closed longer ago than the window
     not_passed          the gate says the vote did not pass
+
+The fee is a gate input, not part of the trade hash. The hash says which
+trade was voted on: chain, target, amount, route and price. The fee says what
+the trade costs today. If the fee is not recorded, the cost is unknown, and an
+unknown cost is a refusal, never a zero.
 
 It sends nothing. It signs nothing. It holds no key. The executor is a
 separate piece and it is not this file.
@@ -108,6 +115,13 @@ def decide(proposal: Dict[str, Any], trade: Optional[Dict[str, Any]],
         return {"gate_code": "no_trade_record", "allowed": False}
     if price is None:
         return {"gate_code": "no_price", "allowed": False}
+    fee = trade.get("fee_usd")
+    try:
+        fee_value = float(fee)
+    except (TypeError, ValueError):
+        return {"gate_code": "no_fee_estimate", "allowed": False}
+    if fee_value <= 0:
+        return {"gate_code": "no_fee_estimate", "allowed": False}
     moved = trade_hash(chain, target, float(trade["amount_usd"]), str(trade["route"]), price)
     if moved != digest:
         return {"gate_code": "price_moved", "allowed": False}

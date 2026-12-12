@@ -70,6 +70,8 @@ EXPECTED_TABLES = (
     "chain_gas",
     "chain_observations",
     "chain_positions",
+    "chain_trade_intents",
+    "fee_ledger",
     "council_cells",
     "project_events",
     "project_instructions",

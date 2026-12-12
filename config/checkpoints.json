@@ -30,7 +30,7 @@
         "cmd": "python3 scripts/supabase_audit.py --snapshot config/supabase_audit.json",
         "exit": 0
       },
-      "pass": "37 tables, 0 with rls off, 0 anon table grants, every writing function anon may call shows its token gate; 4 gated, 0 ungated",
+      "pass": "55 tables and 22 views recorded from the live project, 0 with rls off, 0 anon table grants, every writing function anon may call shows its token gate before the write; 11 gated, 0 ungated",
       "state": "live"
     },
     {

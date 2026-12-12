@@ -45,7 +45,8 @@ def created_tables():
 # Created by Chenzo directly in the live database, before this tree had a
 # contract. They are real, they are audited, and no SQL file here creates
 # them; the document is their record.
-LIVE_ELSEWHERE = ("project_events", "project_instructions", "project_loop_health")
+LIVE_ELSEWHERE = ("project_events", "project_instructions", "project_loop_health",
+                  "chain_trade_intents", "fee_ledger")
 
 
 class TestExpectedTables(unittest.TestCase):

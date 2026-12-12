@@ -242,9 +242,14 @@ class TestAuditRules(unittest.TestCase):
             facts = json.load(handle)
         self.assertEqual(audit_mod.audit(facts), [])
         self.assertEqual(audit_mod.counts(facts)["ungated"], 0)
+        # The eleven anon-executable writers, each with its gate before the write.
+        # A new writer, or a gate removed from one, changes this list and fails here.
         self.assertEqual(
             audit_mod.gated_list(facts),
-            ["cell_log_write", "council_close", "council_open", "council_vote_cast"],
+            ["cell_log_write", "chain_alert_write", "chain_candidate_write",
+             "chain_fill_write", "chain_gas_write", "chain_observation_write",
+             "chain_position_write", "council_close", "council_open",
+             "council_vote_cast", "trade_dispatch_write"],
         )
 
 

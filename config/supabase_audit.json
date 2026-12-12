@@ -1,71 +1,571 @@
 {
-  "_what": "The audit answer for cgahfflzotplqsanetbb, captured 2026-12-12 after the Q-031 revoke. scripts/supabase_audit.py --snapshot replays it, so CELL SUPABASE's checkpoint runs where psql is absent. `gated` here came from the SQL check at capture time; a live --dsn run re-derives gate order in Python.",
-  "_captured_by": "cell-supabase, through the Supabase connector, not psql",
-  "tables": [
-    "agent_events", "ai_findings", "approvals", "balances_verified", "cell_log",
-    "cell_secret_cells", "cell_secret_history", "cell_secrets", "chain_trades",
-    "council_proposals", "council_voters", "council_votes", "devices", "email_log",
-    "executions", "genie_messages", "genie_threads", "heartbeats", "instruments",
-    "mode_events", "opportunities", "owner_device_sessions", "owner_email_allowlist",
-    "owner_login_attempts", "payouts", "pool_moves", "relay_devices",
-    "relay_policy_rules", "relay_report_queue", "releases", "reports",
-    "revenue_entries", "route_stats", "schema_migrations", "secret_audit",
-    "shadow_runs", "watchdog_state"
+  "_captured_by": "cell-supabase, through the Supabase connector read-only query, not psql",
+  "_what": "The audit answer for cgahfflzotplqsanetbb, captured 2026-12-12 through the Supabase read-only SQL connector, not psql. scripts/supabase_audit.py --snapshot replays it, so CELL SUPABASE's checkpoint runs where psql is absent. `gated` is true for the eleven anon-executable writers whose bodies were read in full: each puts council_gate( or cell_token_hash( before its first write. The other functions are recorded with their anon flag only, because the audit reads neither their arguments nor their bodies. This capture replaces the earlier one, which predated the contract, loop and queue tables.",
+  "functions": [
+    {
+      "anon": false,
+      "arguments": "",
+      "gated": false,
+      "name": "cell_log_is_append_only",
+      "writes": false
+    },
+    {
+      "anon": true,
+      "arguments": "p_cell text, p_token text, p_limit integer, p_since timestamp with time zone, p_failing boolean",
+      "gated": false,
+      "name": "cell_log_read",
+      "writes": false
+    },
+    {
+      "anon": true,
+      "arguments": "p_cell text, p_token text, p_row jsonb",
+      "gated": true,
+      "name": "cell_log_write",
+      "writes": true
+    },
+    {
+      "anon": true,
+      "arguments": "p_name text, p_cell text, p_token text, p_trace text, p_master_key text",
+      "gated": false,
+      "name": "cell_secret_get",
+      "writes": false
+    },
+    {
+      "anon": false,
+      "arguments": "p_cell text, p_role text, p_token text, p_note text",
+      "gated": false,
+      "name": "cell_secret_register_cell",
+      "writes": false
+    },
+    {
+      "anon": false,
+      "arguments": "p_name text, p_value text, p_scope text, p_role text, p_kind text, p_owner text, p_note text",
+      "gated": false,
+      "name": "cell_secret_set",
+      "writes": false
+    },
+    {
+      "anon": false,
+      "arguments": "p_token text",
+      "gated": false,
+      "name": "cell_token_hash",
+      "writes": false
+    },
+    {
+      "anon": true,
+      "arguments": "p_cell text, p_token text, p_row jsonb",
+      "gated": true,
+      "name": "chain_alert_write",
+      "writes": true
+    },
+    {
+      "anon": true,
+      "arguments": "p_cell text, p_token text, p_row jsonb",
+      "gated": true,
+      "name": "chain_candidate_write",
+      "writes": true
+    },
+    {
+      "anon": true,
+      "arguments": "p_cell text, p_token text, p_row jsonb",
+      "gated": true,
+      "name": "chain_fill_write",
+      "writes": true
+    },
+    {
+      "anon": true,
+      "arguments": "p_cell text, p_token text, p_row jsonb",
+      "gated": true,
+      "name": "chain_gas_write",
+      "writes": true
+    },
+    {
+      "anon": true,
+      "arguments": "p_cell text, p_token text, p_row jsonb",
+      "gated": true,
+      "name": "chain_observation_write",
+      "writes": true
+    },
+    {
+      "anon": true,
+      "arguments": "p_cell text, p_token text, p_row jsonb",
+      "gated": true,
+      "name": "chain_position_write",
+      "writes": true
+    },
+    {
+      "anon": false,
+      "arguments": "p_id uuid",
+      "gated": false,
+      "name": "chronos_ai_mark_applied",
+      "writes": false
+    },
+    {
+      "anon": false,
+      "arguments": "p_days integer",
+      "gated": false,
+      "name": "chronos_ai_prune",
+      "writes": false
+    },
+    {
+      "anon": false,
+      "arguments": "p_pubkey text",
+      "gated": false,
+      "name": "chronos_approve_device",
+      "writes": false
+    },
+    {
+      "anon": false,
+      "arguments": "subject text, body text, html text",
+      "gated": false,
+      "name": "chronos_email",
+      "writes": false
+    },
+    {
+      "anon": true,
+      "arguments": "",
+      "gated": false,
+      "name": "chronos_email_report",
+      "writes": false
+    },
+    {
+      "anon": false,
+      "arguments": "p_email text, p_device text, p_code text, p_ok boolean",
+      "gated": false,
+      "name": "chronos_login_note",
+      "writes": false
+    },
+    {
+      "anon": false,
+      "arguments": "p_minutes integer",
+      "gated": false,
+      "name": "chronos_login_prune",
+      "writes": false
+    },
+    {
+      "anon": false,
+      "arguments": "p_device text, p_session uuid",
+      "gated": false,
+      "name": "chronos_login_session",
+      "writes": false
+    },
+    {
+      "anon": true,
+      "arguments": "p_email text, p_minutes integer",
+      "gated": false,
+      "name": "chronos_login_window",
+      "writes": false
+    },
+    {
+      "anon": true,
+      "arguments": "",
+      "gated": false,
+      "name": "chronos_pool_moves_broadcast",
+      "writes": false
+    },
+    {
+      "anon": false,
+      "arguments": "",
+      "gated": false,
+      "name": "chronos_prune_moves",
+      "writes": false
+    },
+    {
+      "anon": false,
+      "arguments": "",
+      "gated": false,
+      "name": "chronos_retention",
+      "writes": false
+    },
+    {
+      "anon": false,
+      "arguments": "p_pubkey text",
+      "gated": false,
+      "name": "chronos_revoke_device",
+      "writes": false
+    },
+    {
+      "anon": false,
+      "arguments": "p_name text, p_secret text",
+      "gated": false,
+      "name": "chronos_set_secret",
+      "writes": false
+    },
+    {
+      "anon": false,
+      "arguments": "",
+      "gated": false,
+      "name": "chronos_watchdog",
+      "writes": false
+    },
+    {
+      "anon": true,
+      "arguments": "",
+      "gated": false,
+      "name": "contract_append_only",
+      "writes": false
+    },
+    {
+      "anon": true,
+      "arguments": "p_cell text, p_token text, p_proposal_id bigint, p_veto_owner text, p_veto_governance text",
+      "gated": true,
+      "name": "council_close",
+      "writes": true
+    },
+    {
+      "anon": false,
+      "arguments": "p_cell text, p_token text",
+      "gated": false,
+      "name": "council_gate",
+      "writes": false
+    },
+    {
+      "anon": true,
+      "arguments": "",
+      "gated": false,
+      "name": "council_is_append_only",
+      "writes": false
+    },
+    {
+      "anon": false,
+      "arguments": "p_cell text, p_token text, p_cells jsonb",
+      "gated": false,
+      "name": "council_load",
+      "writes": false
+    },
+    {
+      "anon": true,
+      "arguments": "p_cell text, p_token text, p_kind text, p_title text, p_change_hash text, p_detail text, p_target_cell text, p_target_chain text, p_target_path text, p_target_contract text, p_ttl_minutes integer",
+      "gated": true,
+      "name": "council_open",
+      "writes": true
+    },
+    {
+      "anon": true,
+      "arguments": "",
+      "gated": false,
+      "name": "council_prop_chain",
+      "writes": false
+    },
+    {
+      "anon": true,
+      "arguments": "",
+      "gated": false,
+      "name": "council_prop_frozen",
+      "writes": false
+    },
+    {
+      "anon": true,
+      "arguments": "p_prev text, p jsonb",
+      "gated": false,
+      "name": "council_prop_hash",
+      "writes": false
+    },
+    {
+      "anon": true,
+      "arguments": "p council_proposals",
+      "gated": false,
+      "name": "council_prop_payload",
+      "writes": false
+    },
+    {
+      "anon": true,
+      "arguments": "p_cell text, p_token text",
+      "gated": false,
+      "name": "council_verify",
+      "writes": false
+    },
+    {
+      "anon": true,
+      "arguments": "p_cell text, p_token text, p_proposal_id bigint, p_vote text, p_reason text",
+      "gated": true,
+      "name": "council_vote_cast",
+      "writes": true
+    },
+    {
+      "anon": true,
+      "arguments": "",
+      "gated": false,
+      "name": "council_vote_chain",
+      "writes": false
+    },
+    {
+      "anon": true,
+      "arguments": "p_prev text, p jsonb",
+      "gated": false,
+      "name": "council_vote_hash",
+      "writes": false
+    },
+    {
+      "anon": true,
+      "arguments": "p council_votes",
+      "gated": false,
+      "name": "council_vote_payload",
+      "writes": false
+    },
+    {
+      "anon": true,
+      "arguments": "",
+      "gated": false,
+      "name": "grant_owner_role",
+      "writes": false
+    },
+    {
+      "anon": true,
+      "arguments": "",
+      "gated": false,
+      "name": "is_owner",
+      "writes": false
+    },
+    {
+      "anon": false,
+      "arguments": "p_project text, p_kind text, p_severity text, p_subject text, p_detail jsonb, p_token text",
+      "gated": false,
+      "name": "loop_event_write",
+      "writes": false
+    },
+    {
+      "anon": false,
+      "arguments": "",
+      "gated": false,
+      "name": "loop_feedback",
+      "writes": false
+    },
+    {
+      "anon": false,
+      "arguments": "p_id bigint, p_state text, p_result jsonb, p_token text",
+      "gated": false,
+      "name": "loop_instruction_close",
+      "writes": false
+    },
+    {
+      "anon": false,
+      "arguments": "p_project text, p_action text, p_reason text, p_payload jsonb, p_token text",
+      "gated": false,
+      "name": "loop_instruction_write",
+      "writes": false
+    },
+    {
+      "anon": true,
+      "arguments": "p_title text, p_body text, p_priority text",
+      "gated": false,
+      "name": "notify_push",
+      "writes": false
+    },
+    {
+      "anon": true,
+      "arguments": "",
+      "gated": false,
+      "name": "queue_events_no_delete",
+      "writes": false
+    },
+    {
+      "anon": true,
+      "arguments": "",
+      "gated": false,
+      "name": "queue_events_no_update",
+      "writes": false
+    },
+    {
+      "anon": false,
+      "arguments": "p_cell text, p_token text, p_rows jsonb",
+      "gated": false,
+      "name": "queue_load",
+      "writes": false
+    },
+    {
+      "anon": true,
+      "arguments": "",
+      "gated": false,
+      "name": "rls_auto_enable",
+      "writes": false
+    },
+    {
+      "anon": true,
+      "arguments": "",
+      "gated": false,
+      "name": "secret_audit_is_append_only",
+      "writes": false
+    },
+    {
+      "anon": false,
+      "arguments": "p_secret text, p_cell text, p_role text, p_decision text, p_code text, p_trace text, p_source text",
+      "gated": false,
+      "name": "secret_audit_write",
+      "writes": false
+    },
+    {
+      "anon": true,
+      "arguments": "",
+      "gated": false,
+      "name": "tg_notify_fee",
+      "writes": false
+    },
+    {
+      "anon": true,
+      "arguments": "",
+      "gated": false,
+      "name": "tg_notify_trade_intent",
+      "writes": false
+    },
+    {
+      "anon": true,
+      "arguments": "p_cell text, p_token text, p_row jsonb",
+      "gated": true,
+      "name": "trade_dispatch_write",
+      "writes": true
+    }
+  ],
+  "grants": [],
+  "policies": [
+    "agent_events.owner_read",
+    "ai_findings.owner_decide",
+    "ai_findings.owner_insert",
+    "ai_findings.owner_read",
+    "approvals.owner_decide",
+    "approvals.owner_read",
+    "balances_verified.owner_read",
+    "chain_trades.owner_read",
+    "devices.owner_decide",
+    "devices.owner_read",
+    "email_log.owner_read",
+    "executions.owner_read",
+    "genie_messages.owner_read",
+    "genie_messages.owner_write",
+    "genie_threads.owner_read",
+    "genie_threads.owner_refresh",
+    "genie_threads.owner_write",
+    "heartbeats.owner_read",
+    "instruments.public_can_read_instruments",
+    "mode_events.owner_read",
+    "opportunities.owner_read",
+    "owner_device_sessions.owner_read",
+    "owner_email_allowlist.owner_read",
+    "owner_login_attempts.owner_read",
+    "payouts.owner_read",
+    "pool_moves.owner_read",
+    "releases.owner_read",
+    "reports.owner_read",
+    "revenue_entries.owner_all",
+    "route_stats.owner_read",
+    "shadow_runs.owner_read",
+    "watchdog_state.owner_read"
   ],
   "rls_off": [],
-  "grants": [],
+  "tables": [
+    "agent_events",
+    "ai_findings",
+    "approvals",
+    "balances_verified",
+    "cell_log",
+    "cell_secret_cells",
+    "cell_secret_history",
+    "cell_secrets",
+    "chain_alerts",
+    "chain_candidates",
+    "chain_fills",
+    "chain_gas",
+    "chain_observations",
+    "chain_positions",
+    "chain_trade_intents",
+    "chain_trades",
+    "council_cells",
+    "council_proposals",
+    "council_superseded",
+    "council_voters",
+    "council_votes",
+    "devices",
+    "email_log",
+    "executions",
+    "fee_ledger",
+    "genie_messages",
+    "genie_threads",
+    "heartbeats",
+    "instruments",
+    "milestone_rotate_2026_12_12",
+    "mode_events",
+    "opportunities",
+    "owner_device_sessions",
+    "owner_email_allowlist",
+    "owner_login_attempts",
+    "payouts",
+    "pool_moves",
+    "project_events",
+    "project_instructions",
+    "project_loop_policy",
+    "queue_events",
+    "queue_rows",
+    "relay_devices",
+    "relay_label_expected",
+    "relay_policy_rules",
+    "relay_report_queue",
+    "releases",
+    "reports",
+    "revenue_entries",
+    "route_stats",
+    "schema_migrations",
+    "secret_audit",
+    "shadow_runs",
+    "trade_dispatch",
+    "watchdog_state"
+  ],
   "triggers": [
-    "buckets.enforce_bucket_name_length_trigger", "buckets.enforce_versioning_status_transition",
-    "buckets.protect_active_lifecycle_states", "buckets.protect_bucket_control_insert",
-    "buckets.protect_bucket_control_update", "buckets.protect_bucket_control_update_role",
-    "buckets.protect_buckets_delete", "buckets.wake_lifecycle_on_policy_write",
-    "buckets.wake_lifecycle_on_versioning_enable", "cell_log.cell_log_no_delete",
-    "cell_log.cell_log_no_truncate", "cell_log.cell_log_no_update",
-    "council_proposals.council_proposals_chain", "council_proposals.council_proposals_frozen",
-    "council_votes.council_votes_chain", "council_votes.council_votes_no_delete",
-    "council_votes.council_votes_no_truncate", "council_votes.council_votes_no_update",
-    "job.cron_job_cache_invalidate", "objects.protect_objects_delete",
-    "objects.update_objects_updated_at", "pool_moves.pool_moves_broadcast_trg",
-    "reports.chronos_email_report", "secret_audit.secret_audit_no_delete",
-    "secret_audit.secret_audit_no_truncate", "secret_audit.secret_audit_no_update",
-    "subscription.tr_check_filters", "users.grant_owner_role_trg"
+    "buckets.enforce_bucket_name_length_trigger",
+    "buckets.enforce_versioning_status_transition",
+    "buckets.protect_active_lifecycle_states",
+    "buckets.protect_bucket_control_insert",
+    "buckets.protect_bucket_control_update",
+    "buckets.protect_bucket_control_update_role",
+    "buckets.protect_buckets_delete",
+    "buckets.wake_lifecycle_on_policy_write",
+    "buckets.wake_lifecycle_on_versioning_enable",
+    "cell_log.cell_log_no_delete",
+    "cell_log.cell_log_no_truncate",
+    "cell_log.cell_log_no_update",
+    "chain_fills.chain_fills_append_only",
+    "chain_gas.chain_gas_append_only",
+    "chain_observations.chain_observations_append_only",
+    "council_proposals.council_proposals_chain",
+    "council_proposals.council_proposals_frozen",
+    "council_votes.council_votes_chain",
+    "council_votes.council_votes_no_delete",
+    "council_votes.council_votes_no_truncate",
+    "council_votes.council_votes_no_update",
+    "job.cron_job_cache_invalidate",
+    "objects.protect_objects_delete",
+    "objects.update_objects_updated_at",
+    "pool_moves.pool_moves_broadcast_trg",
+    "queue_events.queue_events_no_delete",
+    "queue_events.queue_events_no_update",
+    "reports.chronos_email_report",
+    "secret_audit.secret_audit_no_delete",
+    "secret_audit.secret_audit_no_truncate",
+    "secret_audit.secret_audit_no_update",
+    "subscription.tr_check_filters",
+    "users.grant_owner_role_trg"
   ],
-  "policies": [
-    "agent_events.owner_read", "ai_findings.owner_decide", "ai_findings.owner_insert",
-    "ai_findings.owner_read", "approvals.owner_decide", "approvals.owner_read",
-    "balances_verified.owner_read", "chain_trades.owner_read", "devices.owner_decide",
-    "devices.owner_read", "email_log.owner_read", "executions.owner_read",
-    "genie_messages.owner_read", "genie_messages.owner_write", "genie_threads.owner_read",
-    "genie_threads.owner_refresh", "genie_threads.owner_write", "heartbeats.owner_read",
-    "instruments.public can read instruments", "mode_events.owner_read",
-    "opportunities.owner_read", "owner_device_sessions.owner_read",
-    "owner_email_allowlist.owner_read", "owner_login_attempts.owner_read",
-    "payouts.owner_read", "pool_moves.owner_read", "releases.owner_read",
-    "reports.owner_read", "revenue_entries.owner_all", "route_stats.owner_read",
-    "shadow_runs.owner_read", "watchdog_state.owner_read"
-  ],
-  "functions": [
-    {"name": "cell_log_read", "arguments": "p_cell text, p_token text, p_limit integer, p_since timestamp with time zone, p_failing boolean", "anon": true, "writes": false, "gated": true},
-    {"name": "cell_log_write", "arguments": "p_cell text, p_token text, p_row jsonb", "anon": true, "writes": true, "gated": true},
-    {"name": "cell_secret_get", "arguments": "p_name text, p_cell text, p_token text, p_trace text, p_master_key text", "anon": true, "writes": false, "gated": true},
-    {"name": "chronos_email_report", "arguments": "", "anon": true, "writes": false, "gated": false},
-    {"name": "chronos_login_window", "arguments": "p_email text, p_minutes integer", "anon": true, "writes": false, "gated": false},
-    {"name": "chronos_pool_moves_broadcast", "arguments": "", "anon": true, "writes": false, "gated": false},
-    {"name": "council_close", "arguments": "p_cell text, p_token text, p_proposal_id bigint, p_veto_owner text, p_veto_governance text", "anon": true, "writes": true, "gated": true},
-    {"name": "council_is_append_only", "arguments": "", "anon": true, "writes": false, "gated": false},
-    {"name": "council_open", "arguments": "p_cell text, p_token text, p_kind text, p_title text, p_change_hash text, p_detail text, p_target_cell text, p_target_chain text, p_target_path text, p_target_contract text, p_ttl_minutes integer", "anon": true, "writes": true, "gated": true},
-    {"name": "council_prop_chain", "arguments": "", "anon": true, "writes": false, "gated": false},
-    {"name": "council_prop_frozen", "arguments": "", "anon": true, "writes": false, "gated": false},
-    {"name": "council_prop_hash", "arguments": "p_prev text, p jsonb", "anon": true, "writes": false, "gated": false},
-    {"name": "council_prop_payload", "arguments": "p council_proposals", "anon": true, "writes": false, "gated": false},
-    {"name": "council_verify", "arguments": "p_cell text, p_token text", "anon": true, "writes": false, "gated": true},
-    {"name": "council_vote_cast", "arguments": "p_cell text, p_token text, p_proposal_id bigint, p_vote text, p_reason text", "anon": true, "writes": true, "gated": true},
-    {"name": "council_vote_chain", "arguments": "", "anon": true, "writes": false, "gated": false},
-    {"name": "council_vote_hash", "arguments": "p_prev text, p jsonb", "anon": true, "writes": false, "gated": false},
-    {"name": "council_vote_payload", "arguments": "p council_votes", "anon": true, "writes": false, "gated": false},
-    {"name": "grant_owner_role", "arguments": "", "anon": true, "writes": false, "gated": false},
-    {"name": "is_owner", "arguments": "", "anon": true, "writes": false, "gated": false},
-    {"name": "rls_auto_enable", "arguments": "", "anon": true, "writes": false, "gated": false},
-    {"name": "secret_audit_is_append_only", "arguments": "", "anon": true, "writes": false, "gated": false}
+  "views": [
+    "ai_open_findings",
+    "cell_log_daily",
+    "cell_log_failures",
+    "chain_indicators",
+    "chain_numbers",
+    "chain_policies",
+    "competitors",
+    "fee_summary",
+    "label_drift",
+    "label_health",
+    "mainnet_progress",
+    "owner_open_devices",
+    "profit_gap",
+    "project_loop_health",
+    "relay_devices_quiet",
+    "relay_policy_gaps",
+    "relay_reports_late",
+    "route_insights",
+    "secret_audit_recent",
+    "secret_gaps",
+    "table_labels",
+    "venue_usage"
   ]
 }

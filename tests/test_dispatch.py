@@ -22,6 +22,7 @@ TARGET = "0xB2000000000000000000008501b13360000cb2EC"
 AMOUNT = 45.0
 ROUTE = "cbBTC>cbZEC"
 PRICE = 739.54
+FEE = 0.35
 
 
 @dataclass
@@ -57,8 +58,9 @@ def proposal(state="passed", closed=None, chain=CHAIN, digest=None):
     }
 
 
-def trade(amount=AMOUNT, route=ROUTE):
-    return {"amount_usd": amount, "route": route, "price_at_decision": PRICE}
+def trade(amount=AMOUNT, route=ROUTE, fee=FEE):
+    return {"amount_usd": amount, "route": route, "price_at_decision": PRICE,
+            "fee_usd": fee}
 
 
 class TestDecide(unittest.TestCase):
@@ -113,6 +115,24 @@ class TestDecide(unittest.TestCase):
         answer, gate = self.ask(prop, trade_row=trade(amount=46.0))
         self.assertEqual(answer["gate_code"], "price_moved")
         self.assertEqual(gate.asked, [])
+
+    def test_no_fee_estimate_is_refused_and_named(self):
+        """An unknown cost is a refusal, never a zero."""
+        row = trade()
+        del row["fee_usd"]
+        gate = Gate()
+        answer = dispatch_trade.decide(proposal(), row, gate, PRICE, ["base"], 15, {})
+        self.assertEqual(answer["gate_code"], "no_fee_estimate")
+        self.assertFalse(answer["allowed"])
+        self.assertEqual(gate.asked, [], "VP was asked about a trade with no cost")
+
+    def test_a_fee_of_zero_is_not_a_recorded_estimate(self):
+        for fee in (0, 0.0, -1, "", "none"):
+            gate = Gate()
+            answer = dispatch_trade.decide(proposal(), trade(fee=fee), gate, PRICE,
+                                           ["base"], 15, {})
+            self.assertEqual(answer["gate_code"], "no_fee_estimate", repr(fee))
+            self.assertEqual(gate.asked, [], repr(fee))
 
 
 class TestNoKey(unittest.TestCase):

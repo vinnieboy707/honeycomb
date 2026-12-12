@@ -112,6 +112,73 @@ reads these rows; it never writes them.
 
 ---
 
+## two live money tables
+
+Both are live in the database and neither is created by a SQL file in this
+tree. They are listed here because a number about money with no owner is the
+first place a record stops being true.
+
+`chain_trade_intents` — the trade as it was proposed, before it happened. One
+row per trade hash, primary key `trade_hash`, with a foreign key
+`proposal_id -> council_proposals.id`.
+
+| column | meaning |
+| --- | --- |
+| `trade_hash` | the exact trade, the same hash the vote and the dispatch use |
+| `chain`, `target`, `amount_usd`, `route` | the four inputs of that hash |
+| `price_at_proposal` | the price the hash was taken at |
+| `candle_ts` | the candle the price came from, when there was one |
+| `state` | `open`, `dispatched`, `filled`, `dropped` |
+| `proposal_id` | the vote that released it, null until there is one |
+| `written_at` | when the row was written |
+
+`fee_ledger` — what a move cost, in native units and in dollars, with the tax
+year and whether it is deductible. 14 columns, `id` primary key, RLS on, 0
+rows.
+
+**The writer:** `fee_ledger_write(row jsonb)`, in
+`supabase/sql/fee_ledger_door.sql`. Chenzo's decision is to keep the table and
+add the door, because a trade that spends money must record what it spent or
+the profit is a guess. The door keeps these rules:
+
+| rule | refusal code |
+| --- | --- |
+| no `tx_hash` | `missing_tx_hash` |
+| `tx_hash` is not 0x and 64 hex | `bad_tx_hash` |
+| no `kind` | `missing_kind` |
+| a kind the table's check does not allow | `bad_kind` |
+| no `native_amount` | `missing_amount` |
+| the amount is not a number | `bad_amount` |
+| a negative amount | `negative_amount` |
+| no `native_symbol` | `missing_symbol` |
+| a project outside the four | `bad_project` |
+| a caller that is not the service role | `not_service_role` |
+
+One row per `(tx_hash, kind)`: the table already holds
+`fee_ledger_tx_hash_kind_key`, and the insert is `on conflict do nothing`, so
+a retry writes nothing the second time and a cost cannot be counted twice. The
+execute grant is revoked from `public`, `anon` and `authenticated` and granted
+to `service_role` only. The door has no token parameter: a token belongs to the
+external relay, and the executor is not the relay. `honeycomb/fees.py` is the
+caller on this side, and it repeats every check before the row goes on the
+wire.
+
+**Applied?** No. The file is written and tested, and the live catalog does not
+show `/rpc/fee_ledger_write` yet, so `scripts/readiness.py` stays red on that
+line and says "written and not applied".
+
+**The cost record agrees with itself.** `scripts/fee_consistency.py` is
+read-only: every intent in a `sent` or `filled` state must have at least one
+fee row with the same `trade_hash`, and every fee row must carry `0x` and 64
+hex characters in `tx_hash`. `scripts/readiness.py` runs it against the live
+tables and prints the counts and the findings.
+
+`scripts/readiness.py` also compares the columns of `chain_trade_intents` with
+the fields `hunt.trade_hash` puts into a trade. Rename a column or a hash field
+and the readiness gate goes red.
+
+---
+
 ## honeycomb (3aef35b8)
 
 The head. It reads, scores, proposes, votes and dispatches. It must never be
@@ -136,6 +203,12 @@ the only place a fact exists, and it must never write to a contract by itself.
 | `trade_dispatch` | `trade_dispatch_write` | honeycomb: `proposal_id`, `trade_hash`, `gate_code`, `dispatched_at` |
 | `chain_alerts` | `chain_alert_write` | honeycomb: `level`, `subject`, `body`, `sent_at`, `raised_at` |
 | `chain_positions` | `chain_position_write` | honeycomb, only as a placeholder with `verified = false` |
+
+**The cost is a gate, not a default.** `scripts/dispatch_trade.py` refuses a
+trade with `no_fee_estimate` when the trade record carries no fee in dollars,
+and also when the fee is zero or not a number. An unknown cost is never read
+as zero. The fee is not part of the trade hash: the hash says which trade was
+voted on, the fee says what it costs today.
 
 **The rule that stops a double write:** honeycomb writes no fill, no gas and
 no observation. It reads them and it may refuse on them, but a number it did
@@ -314,6 +387,29 @@ A `service_role` write still cannot pretend: the door derives the cell from the
 project, so a relay token used for a local project is still refused
 (`bad_token`), and a local project written by a non-trusted caller still has to
 show a cell token.
+
+## push alerts, which are live
+
+Chenzo's phone is told when a trade leaves the head and when money is spent.
+The push path is live in the database and is not rebuilt here.
+
+| object | what it is |
+| --- | --- |
+| `public.notify_push(title, body, priority)` | posts one message to ntfy, topic `chenzo-keeper-7f3a91bd`, and returns the request id |
+| `notify_trade_intent_ins` on `chain_trade_intents` | fires after every insert, so a new intent is a push |
+| `notify_trade_intent_upd` on `chain_trade_intents` | fires after a change of `state`, when the old and new state differ |
+| `notify_fee_ins` on `fee_ledger` | fires after every fee row, so a spent cost is a push |
+
+The topic is Chenzo's and no code here changes it. A push is a copy of a row,
+never the record: if the push fails, the row stays and the miss is visible in
+the table.
+
+The readiness gate reads the live catalog for these four objects. PostgREST
+publishes functions and not triggers, so the function is read live from the
+project's OpenAPI document (`/rpc/notify_push`) and the three triggers are read
+from `config/live_catalog.json`, a capture the read-only SQL connector wrote.
+The line passes only when all four are present, the topic is the one named
+above, and the capture is younger than 48 hours.
 
 ## What this contract does not do
 

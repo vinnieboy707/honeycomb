@@ -1,0 +1,30 @@
+{
+  "kind": "queue-group",
+  "group": "data",
+  "rows": [
+    {
+      "id": "Q-042",
+      "ask": "Keep the fee ledger and give it the one writer it needs, with the push alerts named in the docs",
+      "cell": "CELL SUPABASE",
+      "state": "open",
+      "evidence": [
+        "supabase/sql/fee_ledger_door.sql writes public.fee_ledger_write(row jsonb):",
+        "service role only, ten named refusals, one row per (tx_hash, kind) with",
+        "on conflict do nothing, so a retry writes nothing twice. honeycomb/fees.py is",
+        "the caller and repeats every check before the row goes on the wire.",
+        "scripts/fee_consistency.py is read-only: a sent or filled intent needs a fee",
+        "row with the same trade_hash, and every fee row needs 0x and 64 hex. The push",
+        "path is documented as live and is not rebuilt: notify_push and the three",
+        "triggers notify_trade_intent_ins, notify_trade_intent_upd and notify_fee_ins",
+        "on the topic Chenzo named. readiness reads the function live from the OpenAPI",
+        "document and the triggers from config/live_catalog.json, which the read-only",
+        "connector captured"
+      ],
+      "next": [
+        "The door is written and not applied, so the live catalog has no",
+        "/rpc/fee_ledger_write and the readiness line stays red until Chenzo applies",
+        "supabase/sql/fee_ledger_door.sql with scripts/supabase_migrate.py apply"
+      ]
+    }
+  ]
+}

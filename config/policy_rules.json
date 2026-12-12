@@ -121,6 +121,42 @@
       "rule": "Trust follows where the code runs: exactly chronos, block_recovery and honeycomb are local",
       "tested_by": "tests/test_loop_roles.py",
       "test": "test_the_local_projects_are_the_three_on_his_own_machines"
+    },
+    {
+      "id": "R21",
+      "rule": "The dispatch refuses a trade whose fee estimate is not recorded, and a fee of zero is not an estimate",
+      "tested_by": "tests/test_dispatch.py",
+      "test": "test_no_fee_estimate_is_refused_and_named"
+    },
+    {
+      "id": "R22",
+      "rule": "The readiness gate is not ready when one line is not a pass, and a secret value never leaves it",
+      "tested_by": "tests/test_readiness.py",
+      "test": "test_one_failing_line_makes_the_exit_non_zero"
+    },
+    {
+      "id": "R23",
+      "rule": "A drift row that did not fail on drift is a red line, and a missing secret is blocked by name, never a pass",
+      "tested_by": "tests/test_readiness.py",
+      "test": "test_a_row_that_did_not_fail_turns_the_line_red"
+    },
+    {
+      "id": "R24",
+      "rule": "The fee ledger door is service role only, refuses a bad row by name, and a retry writes nothing the second time",
+      "tested_by": "tests/test_fees.py",
+      "test": "test_only_the_service_role_may_execute_it"
+    },
+    {
+      "id": "R25",
+      "rule": "A sent or filled intent with no fee row is a finding, and a fee row must point at 0x and 64 hex",
+      "tested_by": "tests/test_fee_consistency.py",
+      "test": "test_a_sent_intent_with_no_fee_is_a_finding"
+    },
+    {
+      "id": "R26",
+      "rule": "The push line passes only when the function is live and the three triggers, the topic and a fresh capture are all seen",
+      "tested_by": "tests/test_readiness.py",
+      "test": "test_a_missing_trigger_is_red_and_names_it"
     }
   ]
 }

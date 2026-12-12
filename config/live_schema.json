@@ -1,0 +1,62 @@
+{
+  "_what": "The columns of the three live money-path tables, captured from cgahfflzotplqsanetbb on 2026-12-12 through the Supabase table-schema connector. scripts/readiness.py compares this with the fields trade_hash puts in a trade, so a renamed column or a renamed hash field turns the readiness gate red. This is a recording: if a migration changes a column, capture it again in the same change.",
+  "_captured_by": "cell-supabase, through the Supabase connector, not psql",
+  "_captured_at": "2026-12-12T15:20:00Z",
+  "tables": {
+    "chain_trade_intents": {
+      "rls": true,
+      "row_count_at_capture": 1,
+      "primary_key": ["trade_hash"],
+      "foreign_keys": [
+        "proposal_id -> council_proposals.id"
+      ],
+      "columns": [
+        {"name": "trade_hash", "type": "text", "null": false},
+        {"name": "chain", "type": "text", "null": false},
+        {"name": "target", "type": "text", "null": false},
+        {"name": "amount_usd", "type": "numeric", "null": false},
+        {"name": "route", "type": "text", "null": false},
+        {"name": "price_at_proposal", "type": "numeric", "null": false},
+        {"name": "candle_ts", "type": "timestamp with time zone", "null": true},
+        {"name": "state", "type": "text", "null": false},
+        {"name": "proposal_id", "type": "bigint", "null": true},
+        {"name": "written_at", "type": "timestamp with time zone", "null": false}
+      ]
+    },
+    "fee_ledger": {
+      "rls": true,
+      "row_count_at_capture": 0,
+      "primary_key": ["id"],
+      "writer_door": null,
+      "columns": [
+        {"name": "id", "type": "bigint", "null": false},
+        {"name": "project", "type": "text", "null": false},
+        {"name": "chain", "type": "text", "null": false},
+        {"name": "kind", "type": "text", "null": false},
+        {"name": "tx_hash", "type": "text", "null": true},
+        {"name": "trade_hash", "type": "text", "null": true},
+        {"name": "native_amount", "type": "numeric", "null": false},
+        {"name": "native_symbol", "type": "text", "null": false},
+        {"name": "usd_at_time", "type": "numeric", "null": true},
+        {"name": "price_source", "type": "text", "null": true},
+        {"name": "tax_year", "type": "integer", "null": true},
+        {"name": "deductible", "type": "boolean", "null": false},
+        {"name": "detail", "type": "jsonb", "null": false},
+        {"name": "ts", "type": "timestamp with time zone", "null": false}
+      ]
+    },
+    "trade_dispatch": {
+      "rls": true,
+      "row_count_at_capture": 0,
+      "primary_key": ["id"],
+      "columns": [
+        {"name": "id", "type": "bigint", "null": false},
+        {"name": "proposal_id", "type": "bigint", "null": false},
+        {"name": "trade_hash", "type": "text", "null": false},
+        {"name": "gate_code", "type": "text", "null": false},
+        {"name": "dispatched_at", "type": "timestamp with time zone", "null": false},
+        {"name": "source_project", "type": "text", "null": false}
+      ]
+    }
+  }
+}

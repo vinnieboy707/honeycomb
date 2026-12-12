@@ -42,6 +42,28 @@
         "The relay still needs its CELL RELAY token value in the worker environment;",
         "the local three need nothing further"
       ]
+    },
+    {
+      "id": "Q-041",
+      "ask": "A drift proof for every enforcement test, and one readiness gate that cannot print a false PASS",
+      "cell": "CELL SUPABASE",
+      "state": "open",
+      "evidence": [
+        "scripts/mutation_proof.py breaks 19 enforcement values in a scratch copy of",
+        "the tree and records that the named test failed: 19 of 19 failed. It wrote",
+        "docs/AUDIT-MISMATCHES.md, so the table is a run, not a claim. scripts/readiness.py",
+        "prints 12 lines, each from a check on a real file, function or command. It also",
+        "found the gaps: dispatch_trade.py released a trade whose fee was not recorded,",
+        "which is now refused as no_fee_estimate; the audit recording was older than the",
+        "contract tables, so CELL SUPABASE's checkpoint was red on live tables and is now",
+        "re-captured at 55 tables and 0 findings; chain_trade_intents and fee_ledger are",
+        "named in the contract and audited"
+      ],
+      "next": [
+        "Two readiness lines are still red: fee_ledger is live with 0 rows and no door",
+        "writes it, so Chenzo decides between a writer and dropping the table; the",
+        "executor gas/balance refusal lives in ../aave-keeper-base and cannot be proved here"
+      ]
     }
   ]
 }
