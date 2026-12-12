@@ -127,6 +127,27 @@ class Reporting(unittest.TestCase):
         self.assertEqual(seen["env"][push_tree.ENV_FOR_GIT], GOOD)
 
 
+def git_done(out="", code=0):
+    """A fake git result, so a test never runs the real git."""
+    class Done:
+        returncode = code
+        stdout = out
+        stderr = ""
+
+    def make(command, **kwargs):
+        return Done()
+    return make
+
+
+def stale_record_file():
+    """Write a record that is older than the fake remote push, and return its path."""
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".stale_record.json")
+    with open(path, "w", encoding="utf-8") as handle:
+        json.dump({"observed_at": "2026-12-12T12:00:00Z",
+                   "accounts": [{"account": "a"}]}, handle)
+    return path
+
+
 class Staleness(unittest.TestCase):
     RECORD = {"observed_at": "2026-12-12T12:00:00Z", "accounts": [{"account": "a"}]}
 
@@ -153,35 +174,75 @@ class Staleness(unittest.TestCase):
         self.assertEqual(push_tree.parse_iso("2026-12-12T12:00:00+00:00"),
                          push_tree.parse_iso("2026-12-12T12:00:00Z"))
 
-    def test_the_scan_exits_four_when_the_record_is_old_and_does_not_push(self):
+    def test_the_scan_exits_four_when_the_remote_is_newer_and_does_not_push(self):
         commands = []
-
-        class Done:
-            def __init__(self, code=0, out=""):
-                self.returncode = code
-                self.stdout = out
-                self.stderr = ""
 
         def runner(command, **kwargs):
             commands.append(command)
-            if command[:2] == ["git", "log"] or command[1:3] == ["-C", ""]:
-                return Done(0, "2026-12-12T12:30:00+00:00")
-            if "log" in command:
-                return Done(0, "2026-12-12T12:30:00+00:00")
-            return Done(0)
+            if "for-each-ref" in command:
+                return git_done("2026-12-12T12:30:00+00:00")(command)
+            return git_done()(command)
 
-        env = {"GH_TOKEN": GOOD}
-        record = Staleness.RECORD
-        path = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".stale_record.json")
-        with open(path, "w", encoding="utf-8") as handle:
-            json.dump(record, handle)
+        path = stale_record_file()
         try:
-            code = push_tree.main(["--connections", path], env=env,
+            code = push_tree.main(["--connections", path], env={"GH_TOKEN": GOOD},
                                   opener=opener_that_accepts({GOOD}), runner=runner)
         finally:
             os.remove(path)
         self.assertEqual(code, 4)
         self.assertFalse(any("push" in c for c in commands))
+
+    def test_a_local_commit_that_was_never_pushed_does_not_make_it_stale(self):
+        # origin/main is older than the record, HEAD is newer: only origin/main counts
+        def runner(command, **kwargs):
+            if "for-each-ref" in command:
+                return git_done("2026-12-12T11:00:00+00:00")(command)
+            return git_done("2026-12-12T23:00:00+00:00")(command)
+
+        latest, source = push_tree.remote_latest_push(os.getcwd(), runner=runner)
+        self.assertEqual(source, "origin/main")
+        self.assertFalse(push_tree.staleness(Staleness.RECORD, latest)["stale"])
+
+    def test_a_remote_push_newer_than_the_record_is_stale(self):
+        def runner(command, **kwargs):
+            return git_done("2026-12-12T12:30:00+00:00")(command)
+
+        latest, source = push_tree.remote_latest_push(os.getcwd(), runner=runner)
+        self.assertEqual(source, "origin/main")
+        self.assertTrue(push_tree.staleness(Staleness.RECORD, latest)["stale"])
+
+    def test_the_api_pushed_at_wins_over_the_local_ref(self):
+        def opener(request, timeout=None):
+            return FakeReply(json.dumps({"pushed_at": "2026-12-12T13:00:00Z"}).encode())
+
+        def runner(command, **kwargs):
+            return git_done("2026-12-12T11:00:00+00:00")(command)
+
+        latest, source = push_tree.remote_latest_push(
+            os.getcwd(), opener=opener, token=GOOD, owner="o", repo="r", runner=runner)
+        self.assertEqual(source, "api pushed_at")
+        self.assertTrue(push_tree.staleness(Staleness.RECORD, latest)["stale"])
+
+    def test_an_api_error_falls_back_to_the_local_ref(self):
+        def opener(request, timeout=None):
+            raise urllib.error.HTTPError(request.full_url, 403, "no", {}, None)
+
+        def runner(command, **kwargs):
+            return git_done("2026-12-12T12:30:00+00:00")(command)
+
+        latest, source = push_tree.remote_latest_push(
+            os.getcwd(), opener=opener, token=GOOD, owner="o", repo="r", runner=runner)
+        self.assertEqual(source, "origin/main")
+        self.assertTrue(push_tree.staleness(Staleness.RECORD, latest)["stale"])
+
+    def test_no_remote_ref_is_unknown_and_not_stale(self):
+        def runner(command, **kwargs):
+            return git_done("")(command)
+
+        latest, source = push_tree.remote_latest_push(os.getcwd(), runner=runner)
+        self.assertIsNone(latest)
+        self.assertEqual(source, "origin/main not fetched yet")
+        self.assertFalse(push_tree.staleness(Staleness.RECORD, latest)["stale"])
 
 
 class AppConnections(unittest.TestCase):

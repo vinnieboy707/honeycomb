@@ -232,23 +232,56 @@ def parse_iso(text: object) -> Optional[float]:
     return stamp.timestamp()
 
 
-def repo_latest_push(repo_dir: str = "", runner=None) -> Optional[float]:
-    """The time of the newest commit this repository knows about, in seconds."""
+def api_pushed_at(opener, owner: str, repo: str, token: str) -> Optional[str]:
+    """The remote's own `pushed_at`, straight from GitHub. None when unreadable."""
+    if not (opener and token and owner and repo):
+        return None
+    request = urllib.request.Request(
+        "https://api.github.com/repos/{}/{}".format(owner, repo),
+        headers={"accept": "application/vnd.github+json",
+                 "authorization": "Bearer " + token,
+                 "user-agent": "honeycomb-cells/1.0"})
+    try:
+        with opener(request, timeout=20.0) as reply:
+            body = json.loads(reply.read().decode("utf-8"))
+    except urllib.error.HTTPError as error:
+        raise RuntimeError("http_{}".format(error.code))
+    except (urllib.error.URLError, OSError, ValueError) as error:
+        raise RuntimeError(type(error).__name__)
+    if not isinstance(body, dict):
+        return None
+    return str(body.get("pushed_at") or "") or None
+
+
+def remote_latest_push(repo_dir: str = "", opener=None, token: str = "",
+                       owner: str = "", repo: str = "", runner=None):
+    """The remote's latest push time in seconds, and where that time came from.
+
+    A local commit that was never pushed is not a push, so local HEAD is never
+    used. The order is: GitHub's own `pushed_at`, then the origin/main ref as the
+    last fetch left it, then nothing.
+    """
+    try:
+        stamp = parse_iso(api_pushed_at(opener, owner, repo, token))
+        if stamp is not None:
+            return stamp, "api pushed_at"
+    except RuntimeError:
+        pass
+
     run = runner or subprocess.run
     base = ["git"] + (["-C", repo_dir] if repo_dir else [])
-    newest: Optional[float] = None
-    for ref in ("refs/remotes/origin/main", "HEAD"):
-        try:
-            done = run(base + ["log", "-1", "--format=%cI", ref],
-                       capture_output=True, text=True)
-        except (OSError, ValueError):
-            return None
-        if int(getattr(done, "returncode", 1)) != 0:
-            continue
-        stamp = parse_iso(getattr(done, "stdout", ""))
-        if stamp is not None and (newest is None or stamp > newest):
-            newest = stamp
-    return newest
+    try:
+        done = run(base + ["for-each-ref", "--format=%(committerdate:iso-strict)",
+                           "refs/remotes/origin/main"],
+                   capture_output=True, text=True)
+    except (OSError, ValueError):
+        return None, "git did not answer"
+    if int(getattr(done, "returncode", 1)) != 0:
+        return None, "git did not answer"
+    ref_time = parse_iso(getattr(done, "stdout", ""))
+    if ref_time is None:
+        return None, "origin/main not fetched yet"
+    return ref_time, "origin/main"
 
 
 def staleness(record: Dict[str, object], latest: Optional[float]) -> Dict[str, object]:
@@ -290,7 +323,13 @@ def main(argv: Optional[List[str]] = None,
     name = report(results)
     record = load_connections(args.connections)
     report_connections(record)
-    state = staleness(record, repo_latest_push(os.getcwd(), runner=runner))
+    latest, where = remote_latest_push(
+        os.getcwd(), opener=opener, token=str(source.get(name) or "").strip() if name else "",
+        owner=args.owner, repo=args.repo, runner=runner)
+    print("remote push time  {} ({})".format(
+        "unknown" if latest is None else datetime.datetime.fromtimestamp(
+            latest, datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), where))
+    state = staleness(record, latest)
     if state["stale"]:
         print("connections record is stale: {}".format(state["reason"]))
         print("re-read the connections, then write a new observed_at; no push was made")
