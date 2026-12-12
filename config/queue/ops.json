@@ -41,10 +41,15 @@
       "cell": "CELL BASE-HUNT",
       "state": "blocked",
       "next": [
-        "Chenzo sets SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY in the environment of",
-        "the machine that runs the chain, and the same values as project secrets. Until",
-        "then hunt.propose answers db_unavailable and dispatch_trade.py exits 2: the",
-        "code is written, the connection is not"
+        "Chenzo sets SUPABASE_URL (or NEXT_PUBLIC_SUPABASE_URL) and",
+        "SUPABASE_SECRET_KEY in the environment of the machine that runs the chain,",
+        "and the same values as project secrets. Supabase changed its key names, so",
+        "the code reads SUPABASE_SECRET_KEY, then SUPABASE_SERVICE_ROLE_KEY, then",
+        "SUPABASE_KEY, and prints the name it used, never the value. A new",
+        "sb_secret_ key works the same as a legacy service_role key: the key goes on",
+        "the apikey header, and on Authorization: Bearer only when it starts with",
+        "eyJ (a legacy JWT). Until then hunt.propose answers db_unavailable and",
+        "dispatch_trade.py exits 2: the code is written, the connection is not"
       ],
       "evidence": [
         "SupabaseStore in honeycomb/council.py calls council_open, council_vote_cast",

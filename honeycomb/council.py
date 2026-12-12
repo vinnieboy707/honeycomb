@@ -45,13 +45,15 @@ import os
 import re
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
-from typing import Any, Callable, Dict, List, Optional, Tuple
+from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple
 
 __all__ = [
     "KINDS",
     "VOTES",
     "STATES",
     "EXECUTOR_CELLS",
+    "KEY_NAMES",
+    "URL_NAMES",
     "CouncilRefused",
     "Decision",
     "votes_needed",
@@ -61,6 +63,11 @@ __all__ = [
     "MemoryStore",
     "Council",
 ]
+
+# Supabase has used more than one name for the same key and the same URL.
+# Every name is accepted, in this fixed order, so the choice is reproducible.
+KEY_NAMES = ("SUPABASE_SECRET_KEY", "SUPABASE_SERVICE_ROLE_KEY", "SUPABASE_KEY")
+URL_NAMES = ("SUPABASE_URL", "NEXT_PUBLIC_SUPABASE_URL")
 
 KINDS = ("code_change", "trade")
 VOTES = ("yes", "no", "abstain")
@@ -271,18 +278,25 @@ class HttpTransport:
 
     rpc(name, args) calls a Postgres function; select(table) reads rows back.
     The key comes from the environment and is never written anywhere.
+
+    Header rule: the key always goes on `apikey`. It goes on
+    `Authorization: Bearer` only when it is a legacy JWT, because a new key
+    starts with `sb_secret_` and is an opaque string, not a JWT.
     """
 
     def __init__(self, url: str, key: str, timeout: float = 20.0) -> None:
         self.url = str(url).rstrip("/")
         self.key = key
+        self.key_name = ""
         self.timeout = timeout
 
     def _open(self, request: Any) -> Any:
         import urllib.request
 
         request.add_header("apikey", self.key)
-        request.add_header("authorization", "Bearer " + self.key)
+        if str(self.key).startswith("eyJ"):
+            # a legacy JWT is a signed token, so Bearer is correct for it
+            request.add_header("authorization", "Bearer " + self.key)
         request.add_header("content-type", "application/json")
         try:
             with urllib.request.urlopen(request, timeout=self.timeout) as reply:
@@ -407,18 +421,42 @@ class SupabaseStore:
         return [row for row in rows if int(row["proposal_id"]) == int(proposal_id)]
 
 
+def _first_set(source: Dict[str, str], names: Sequence[str]) -> Tuple[str, str]:
+    """The first name that holds a value, and that name. Never the value."""
+    for name in names:
+        value = str(source.get(name) or "").strip()
+        if value:
+            return name, value
+    return "", ""
+
+
 def store_from_env(env: Optional[Dict[str, str]] = None,
                    tokens: Optional[Dict[str, str]] = None) -> SupabaseStore:
-    """The database store, or a named failure. Never a silent memory store."""
+    """The database store, or a named failure. Never a silent memory store.
+
+    Supabase has used more than one name for the same key and the same URL, so
+    every name is accepted. The order is fixed, so the choice is reproducible:
+
+        key  SUPABASE_SECRET_KEY, SUPABASE_SERVICE_ROLE_KEY, SUPABASE_KEY
+        url  SUPABASE_URL, NEXT_PUBLIC_SUPABASE_URL
+    """
     import os as _os
 
     source = env if env is not None else _os.environ
-    url = str(source.get("SUPABASE_URL") or "").strip()
-    key = str(source.get("SUPABASE_SERVICE_ROLE_KEY") or source.get("SUPABASE_KEY") or "").strip()
+    url_name, url = _first_set(source, URL_NAMES)
+    key_name, key = _first_set(source, KEY_NAMES)
     if not url or not key:
-        raise StoreUnavailable("db_unavailable",
-                               "SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are not set")
-    return SupabaseStore(HttpTransport(url, key), tokens=tokens)
+        raise StoreUnavailable(
+            "db_unavailable",
+            "one of {} and one of {} are not set".format(
+                ", ".join(URL_NAMES), ", ".join(KEY_NAMES)),
+        )
+    transport = HttpTransport(url, key)
+    transport.key_name = key_name
+    store = SupabaseStore(transport, tokens=tokens)
+    store.key_name = key_name
+    print("db key name: {} (the value is not printed)".format(key_name))
+    return store
 
 
 def tokens_from_env(env: Optional[Dict[str, str]] = None) -> Dict[str, str]:

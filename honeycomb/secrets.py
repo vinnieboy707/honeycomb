@@ -31,7 +31,10 @@ it can never widen what the database allows.
 
 Environment (names only, values are never read into a message):
 
-    SUPABASE_URL                 project URL
+    SUPABASE_URL                 project URL (NEXT_PUBLIC_SUPABASE_URL is read if this is unset)
+    SUPABASE_SECRET_KEY          the server key: set this name first. A new `sb_secret_` key
+                                 works the same as a legacy `service_role` key. The older
+                                 names SUPABASE_SERVICE_ROLE_KEY and SUPABASE_KEY are still read
     SUPABASE_ANON_KEY            public client key; the bot never holds the service role key
     HONEYCOMB_TOKEN_<CELL>       the cell's own token, e.g. HONEYCOMB_TOKEN_CELL_BASE_EXEC
     HONEYCOMB_SECRETS_MASTER_KEY only for the pgp fallback; the Vault path ignores it

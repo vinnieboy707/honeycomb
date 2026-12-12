@@ -15,8 +15,11 @@ from honeycomb.council import (
     EXECUTOR_CELLS,
     Council,
     CouncilRefused,
+    HttpTransport,
     MemoryStore,
+    StoreUnavailable,
     chain_hash,
+    store_from_env,
     votes_needed,
 )
 
@@ -344,6 +347,77 @@ class TestExecutorList(unittest.TestCase):
         for cell in EXECUTOR_CELLS:
             self.assertTrue(cell.startswith("CELL "))
             self.assertIn("-EXEC", cell)
+
+
+LEGACY_JWT = "eyJhbGciOiJIUzI1NiJ9.legacy.signature"
+NEW_KEY = "sb_secret_" + "x" * 24
+
+
+def sent_headers(key):
+    """Headers that one select() puts on the wire. No network: urlopen is stubbed."""
+    from unittest.mock import patch
+
+    seen = {}
+
+    class Reply:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *exc):
+            return False
+
+        def read(self):
+            return b"[]"
+
+    def stub(request, timeout=None):
+        seen.update(request.headers)
+        return Reply()
+
+    transport = HttpTransport("https://example.supabase.co", key)
+    with patch("urllib.request.urlopen", stub):
+        transport.select("council_proposals")
+    return {str(name).lower(): value for name, value in seen.items()}
+
+
+class TestKeyHeader(unittest.TestCase):
+    def test_a_legacy_jwt_goes_on_apikey_and_on_bearer(self):
+        headers = sent_headers(LEGACY_JWT)
+        self.assertEqual(headers["apikey"], LEGACY_JWT)
+        self.assertEqual(headers["authorization"], "Bearer " + LEGACY_JWT)
+
+    def test_a_new_sb_secret_key_goes_on_apikey_only(self):
+        headers = sent_headers(NEW_KEY)
+        self.assertEqual(headers["apikey"], NEW_KEY)
+        self.assertNotIn("authorization", headers)
+
+
+class TestKeyNames(unittest.TestCase):
+    def test_the_key_name_order_is_fixed_and_the_first_set_wins(self):
+        from honeycomb.council import KEY_NAMES, URL_NAMES
+
+        self.assertEqual(KEY_NAMES, ("SUPABASE_SECRET_KEY",
+                                     "SUPABASE_SERVICE_ROLE_KEY",
+                                     "SUPABASE_KEY"))
+        self.assertEqual(URL_NAMES, ("SUPABASE_URL", "NEXT_PUBLIC_SUPABASE_URL"))
+        env = {"SUPABASE_URL": "https://a.example",
+               "SUPABASE_KEY": "k-last",
+               "SUPABASE_SERVICE_ROLE_KEY": "k-middle",
+               "SUPABASE_SECRET_KEY": "k-first"}
+        store = store_from_env(env)
+        self.assertEqual(store.key_name, "SUPABASE_SECRET_KEY")
+        self.assertEqual(store.transport.url, "https://a.example")
+
+    def test_the_next_public_url_is_read_when_supabase_url_is_missing(self):
+        env = {"NEXT_PUBLIC_SUPABASE_URL": "https://b.example",
+               "SUPABASE_KEY": NEW_KEY}
+        store = store_from_env(env)
+        self.assertEqual(store.transport.url, "https://b.example")
+        self.assertEqual(store.key_name, "SUPABASE_KEY")
+
+    def test_no_key_and_no_url_still_says_db_unavailable(self):
+        with self.assertRaises(StoreUnavailable) as caught:
+            store_from_env({})
+        self.assertEqual(caught.exception.code, "db_unavailable")
 
 
 if __name__ == "__main__":
