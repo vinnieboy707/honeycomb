@@ -56,6 +56,31 @@ WRITES = re.compile(
 # A token check, in the words the gates use.
 GATE = re.compile(r"\b(council_gate\s*\(|cell_token_hash\s*\()", re.I)
 
+# Every table the contract names (docs/CONTRACT.md). The contract promises a
+# place for a fact, so a missing table is a failure, not a surprise. A new
+# table must be added here and to the contract in the same change.
+EXPECTED_TABLES = (
+    "cell_log",
+    "cell_secret_cells",
+    "cell_secret_history",
+    "cell_secrets",
+    "chain_alerts",
+    "chain_candidates",
+    "chain_fills",
+    "chain_gas",
+    "chain_observations",
+    "chain_positions",
+    "council_cells",
+    "council_proposals",
+    "council_voters",
+    "council_votes",
+    "queue_events",
+    "queue_rows",
+    "schema_migrations",
+    "secret_audit",
+    "trade_dispatch",
+)
+
 TABLES = """
 select jsonb_agg(c.relname order by c.relname) as all_tables,
        jsonb_agg(c.relname order by c.relname) filter (where not c.relrowsecurity) as off
@@ -142,6 +167,20 @@ def snapshot(runner: Any) -> Dict[str, Any]:
 def audit(facts: Dict[str, Any]) -> List[Dict[str, str]]:
     """The three rules. A finding is a failure, not a warning."""
     findings: List[Dict[str, str]] = []
+
+    # A read that returned no table at all is no answer, and the caller says so
+    # already. When there is an answer, every expected table must be in it.
+    present = set(facts.get("tables") or [])
+    if present:
+        for name in EXPECTED_TABLES:
+            if name not in present:
+                findings.append(
+                    {
+                        "code": "table_missing",
+                        "target": name,
+                        "why": "the contract names this table and the database does not have it",
+                    }
+                )
 
     for name in facts.get("rls_off", []):
         findings.append({"code": "rls_off", "target": name, "why": "row level security is off"})

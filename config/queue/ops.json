@@ -60,6 +60,29 @@
         "because the frozen trigger refused the update; the gate on proposal 5",
         "returned price_moved at live 747.77 against 746.68"
       ]
+    },
+    {
+      "id": "Q-039",
+      "ask": "Wire the three projects through one contract, so a fact lives in one table and one project writes it",
+      "cell": "CELL SUPABASE",
+      "state": "open",
+      "next": [
+        "docs/CONTRACT.md and supabase/sql/contract.sql are written: seven tables added",
+        "(chain_observations, chain_candidates, chain_positions, chain_fills, chain_gas,",
+        "trade_dispatch, chain_alerts), RLS on, one gated writer per table, append only",
+        "where the fact must not change, and source_project on every row. Still missing:",
+        "the file is not applied to the live database, chronos and block recovery call",
+        "no writer yet, and the cbZEC row stays verified = false until Chenzo gives the",
+        "real numbers"
+      ],
+      "evidence": [
+        "scripts/supabase_audit.py now carries EXPECTED_TABLES, the 19 tables the",
+        "contract names, and a missing one is a table_missing finding, so the audit",
+        "turns red on its own; tests/test_contract.py holds 16 tests, including one",
+        "that every expected table is created by SQL in this tree and one that every",
+        "writer checks the token before it writes; the seed row is cbZEC at 45.00 USD,",
+        "source honeycomb, verified false, inserted with on conflict do nothing"
+      ]
     }
   ]
 }

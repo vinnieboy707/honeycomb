@@ -61,6 +61,18 @@
       "rule": "A connections record with no readable observed_at is stale when rights are recorded",
       "tested_by": "tests/test_push_tree.py",
       "test": "test_an_unreadable_time_is_stale_when_accounts_exist"
+    },
+    {
+      "id": "R11",
+      "rule": "A table the contract names and the database lacks fails the audit",
+      "tested_by": "tests/test_contract.py",
+      "test": "test_a_missing_contract_table_fails_the_audit"
+    },
+    {
+      "id": "R12",
+      "rule": "Each contract table has exactly one gated writer, and the write comes after the token check",
+      "tested_by": "tests/test_contract.py",
+      "test": "test_every_writer_checks_the_token_before_it_writes"
     }
   ]
 }
