@@ -1,27 +1,34 @@
 #!/usr/bin/env python3
-"""Push the tree, after proving which token name actually works.
+"""One probe for every connection, before a single push.
 
-A wrong token must never block a push in silence. This script puts the same
-question to GitHub for each name in turn, and uses the first one that answers
-200:
+The push used to ask three names. That was too narrow: a token can arrive under
+any of several names, and a value can be a token of the wrong kind. So there is
+now one scanner, and every path uses it.
 
-    GH_PUSH_TOKEN, GH_TOKEN, GITHUB_TOKEN
+    python3 scripts/push_tree.py --scan     # show every connection and its state
+    python3 scripts/push_tree.py --dry-run  # scan, stop at the first good name
+    python3 scripts/push_tree.py            # scan, then push once
 
-It prints the name that worked and the login it belongs to. A name that fails
-is printed with its status, so a Supabase token under a GitHub name shows
-itself instead of turning into "Bad credentials" three steps later.
+What it looks at:
 
-    python3 scripts/push_tree.py --owner vinnieboy707 --repo honeycomb-cells
-    python3 scripts/push_tree.py --dry-run
+    GH_PUSH_TOKEN, GH_TOKEN, GITHUB_TOKEN, GITHUB_PAT, GIT_TOKEN
+
+For each name, set or missing, what kind of value it is, and what GitHub says:
+
+    github-classic     ghp_ …
+    github-finegrained github_pat_ …
+    github-oauth       gho_ …
+    github-app         ghs_ …
+    supabase           sbp_ …   (a Supabase token cannot push to GitHub)
+    unknown            anything else
+
+The value is never printed. Only the kind, a length and the status.
 
 Exit codes:
 
     0   pushed, or a dry run found a working token
     2   no name answered 200, so nothing was pushed
     3   a token worked but the push itself failed
-
-The token value is never printed, never written to a file, and never placed in
-a command line. The git credential helper reads it from the environment.
 
 Standard library only.
 """
@@ -37,29 +44,60 @@ import urllib.error
 import urllib.request
 from typing import Callable, Dict, List, Optional, Tuple
 
-ORDER = ("GH_PUSH_TOKEN", "GH_TOKEN", "GITHUB_TOKEN")
+ORDER = ("GH_PUSH_TOKEN", "GH_TOKEN", "GITHUB_TOKEN", "GITHUB_PAT", "GIT_TOKEN")
 API_USER = "https://api.github.com/user"
 ENV_FOR_GIT = "HONEY_PUSH_PASSWORD"
 
+KINDS = (
+    ("github_pat_", "github-finegrained"),
+    ("ghp_", "github-classic"),
+    ("gho_", "github-oauth"),
+    ("ghu_", "github-user"),
+    ("ghs_", "github-app"),
+    ("sbp_", "supabase"),
+)
+
+FIX_BY_KIND = {
+    "supabase": "this is a Supabase token, not a GitHub token",
+    "unknown": "this value is not a GitHub token shape",
+}
+
+
+def classify(token: str) -> str:
+    """Name the kind of a value without revealing it."""
+    for prefix, kind in KINDS:
+        if token.startswith(prefix):
+            return kind
+    return "unknown"
+
 
 class ProbeResult:
-    """What GitHub said about one token."""
+    """What was found under one name."""
 
-    def __init__(self, name: str, status: int, login: str = "", note: str = "") -> None:
+    def __init__(self, name: str, status: int, login: str = "", note: str = "",
+                 kind: str = "", length: int = 0) -> None:
         self.name = name
         self.status = status
         self.login = login
         self.note = note
+        self.kind = kind
+        self.length = length
 
     @property
     def ok(self) -> bool:
         return self.status == 200
 
-    def __str__(self) -> str:
+    def line(self) -> str:
+        if not self.kind:
+            return "{:<14} missing".format(self.name)
+        head = "{:<14} {:<18} len {:<4}".format(self.name, self.kind, self.length)
         if self.ok:
-            return "{} -> 200 (login {})".format(self.name, self.login or "unknown")
-        detail = self.note or ("-> {}".format(self.status) if self.status else "missing")
-        return "{} {}".format(self.name, detail)
+            return "{} 200  login {}".format(head, self.login or "unknown")
+        detail = self.note or ("-> {}".format(self.status) if self.status else "-> no answer")
+        return "{} {}".format(head, detail)
+
+    def __str__(self) -> str:
+        return self.line()
 
 
 def probe(opener, token: str) -> Tuple[int, str]:
@@ -80,23 +118,34 @@ def probe(opener, token: str) -> Tuple[int, str]:
         return 0, ""
 
 
-def pick_token(env: Dict[str, str], opener=urllib.request.urlopen,
-               order: Tuple[str, ...] = ORDER) -> Tuple[Optional[str], List[ProbeResult]]:
-    """Return (name, results). Name is None when no token answered 200."""
+def scan(env: Dict[str, str], opener=urllib.request.urlopen,
+         order: Tuple[str, ...] = ORDER) -> List[ProbeResult]:
+    """Every name, every connection, one pass. Nothing is pushed here."""
     results: List[ProbeResult] = []
     for name in order:
         token = str(env.get(name) or "").strip()
         if not token:
-            results.append(ProbeResult(name, 0, note="missing"))
+            results.append(ProbeResult(name, 0))
             continue
+        kind = classify(token)
         status, login = probe(opener, token)
-        if status == 200:
-            results.append(ProbeResult(name, 200, login))
-            return name, results
-        note = "-> {}".format(status) if status else "-> no answer"
-        if token.startswith("sbp_"):
-            note += " (this is a Supabase token, not a GitHub token)"
-        results.append(ProbeResult(name, status, note=note))
+        note = ""
+        if status != 200:
+            note = "-> {}".format(status) if status else "-> no answer"
+            if kind in FIX_BY_KIND:
+                note += " ({})".format(FIX_BY_KIND[kind])
+        results.append(ProbeResult(name, status, login, note=note, kind=kind,
+                                   length=len(token)))
+    return results
+
+
+def pick_token(env: Dict[str, str], opener=urllib.request.urlopen,
+               order: Tuple[str, ...] = ORDER) -> Tuple[Optional[str], List[ProbeResult]]:
+    """Return (name, results). Name is None when no name answered 200."""
+    results = scan(env, opener=opener, order=order)
+    for result in results:
+        if result.ok:
+            return result.name, results
     return None, results
 
 
@@ -113,29 +162,39 @@ def push(owner: str, repo: str, token: str, ref: str = "HEAD:main",
     return int(getattr(result, "returncode", 1))
 
 
+def report(results: List[ProbeResult]) -> Optional[str]:
+    """Print every result once and return the first working name."""
+    for result in results:
+        print(result.line())
+    for result in results:
+        if result.ok:
+            return result.name
+    return None
+
+
 def main(argv: Optional[List[str]] = None,
          env: Optional[Dict[str, str]] = None,
          opener=urllib.request.urlopen,
          runner: Optional[Callable[..., object]] = None) -> int:
-    parser = argparse.ArgumentParser(description="prove a token works, then push once")
+    parser = argparse.ArgumentParser(description="scan every connection, then push once")
     parser.add_argument("--owner", default="vinnieboy707")
     parser.add_argument("--repo", default="honeycomb-cells")
     parser.add_argument("--ref", default="HEAD:main")
     parser.add_argument("--remote", default="origin")
-    parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument("--scan", action="store_true", help="list connections and stop")
+    parser.add_argument("--dry-run", action="store_true", help="find a token, do not push")
     args = parser.parse_args(argv)
 
     source = env if env is not None else os.environ
-    name, results = pick_token(source, opener=opener)
-    for result in results:
-        print(str(result))
+    results = scan(source, opener=opener)
+    name = report(results)
     if name is None:
         print("no token name answered 200, so nothing was pushed")
-        print("expected a value starting ghp_ or github_pat_ in one of: " + ", ".join(ORDER))
+        print("expected ghp_ or github_pat_ in one of: " + ", ".join(ORDER))
         return 2
     print("using " + name)
-    if args.dry_run:
-        print("dry run: token works, push skipped")
+    if args.scan or args.dry_run:
+        print("{}: no push".format("scan" if args.scan else "dry run"))
         return 0
     code = push(args.owner, args.repo, str(source.get(name) or "").strip(),
                 ref=args.ref, remote=args.remote, runner=runner)
