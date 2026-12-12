@@ -73,6 +73,30 @@
       "rule": "Each contract table has exactly one gated writer, and the write comes after the token check",
       "tested_by": "tests/test_contract.py",
       "test": "test_every_writer_checks_the_token_before_it_writes"
+    },
+    {
+      "id": "R13",
+      "rule": "A closed instruction cannot be closed twice or reopened, and only a terminal state closes one",
+      "tested_by": "tests/test_loop.py",
+      "test": "test_the_close_door_refuses_a_row_that_is_already_closed"
+    },
+    {
+      "id": "R14",
+      "rule": "A silent project produces exactly one open instruction, and a quiet project produces none",
+      "tested_by": "tests/test_loop.py",
+      "test": "test_a_silent_project_produces_exactly_one_open_instruction"
+    },
+    {
+      "id": "R15",
+      "rule": "An instruction is never written twice for the same project and action while one is open",
+      "tested_by": "tests/test_loop.py",
+      "test": "test_a_second_instruction_is_refused_while_one_is_open"
+    },
+    {
+      "id": "R16",
+      "rule": "The four project names are exactly chronos, block_recovery, honeycomb and relay",
+      "tested_by": "tests/test_loop.py",
+      "test": "test_the_four_project_names_are_exactly_those_four"
     }
   ]
 }

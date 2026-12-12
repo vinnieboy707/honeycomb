@@ -42,11 +42,23 @@ def created_tables():
     return names
 
 
+# Created by Chenzo directly in the live database, before this tree had a
+# contract. They are real, they are audited, and no SQL file here creates
+# them; the document is their record.
+LIVE_ELSEWHERE = ("project_events", "project_instructions", "project_loop_health")
+
+
 class TestExpectedTables(unittest.TestCase):
-    def test_every_expected_table_is_created_by_sql_in_this_tree(self):
+    def test_every_expected_table_is_created_here_or_documented_as_live(self):
         missing = sorted(t for t in supabase_audit.EXPECTED_TABLES
-                         if t not in created_tables())
+                         if t not in created_tables() and t not in LIVE_ELSEWHERE)
         self.assertEqual(missing, [], "no SQL file creates these tables")
+
+    def test_the_three_live_objects_are_in_the_list_and_in_the_document(self):
+        doc = read(CONTRACT_MD)
+        for name in LIVE_ELSEWHERE:
+            self.assertIn(name, supabase_audit.EXPECTED_TABLES)
+            self.assertIn(name, doc)
 
     def test_every_table_the_contract_names_is_on_the_expected_list(self):
         doc = read(CONTRACT_MD)

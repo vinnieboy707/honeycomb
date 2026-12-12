@@ -15,6 +15,22 @@
         "the service role. The exact calls sit at the foot of supabase/sql/secrets_seed.sql. No one asks him",
         "again."
       ]
+    },
+    {
+      "id": "Q-040",
+      "ask": "The event loop is part of the spine: events, instructions, health",
+      "cell": "CELL SUPABASE",
+      "state": "open",
+      "evidence": [
+        "project_loop_policy, loop_event_write, loop_instruction_write,",
+        "loop_instruction_close and loop_feedback are live; loop_feedback wrote 2 then 1",
+        "instruction from the real health rows and never a duplicate; 19 tests in",
+        "tests/test_loop.py; the three objects are in EXPECTED_TABLES"
+      ],
+      "next": [
+        "No project has a cell row yet, so every door answers bad_token until chronos,",
+        "block_recovery, honeycomb and relay each register a token in cell_secret_cells"
+      ]
     }
   ]
 }

@@ -71,6 +71,10 @@ EXPECTED_TABLES = (
     "chain_observations",
     "chain_positions",
     "council_cells",
+    "project_events",
+    "project_instructions",
+    "project_loop_health",
+    "project_loop_policy",
     "council_proposals",
     "council_voters",
     "council_votes",
@@ -80,6 +84,15 @@ EXPECTED_TABLES = (
     "secret_audit",
     "trade_dispatch",
 )
+
+# The contract names a view as well as tables, so one list holds both and a
+# name is satisfied by a table or by a view. A view has no row level security
+# of its own, which is why it is not counted in the rls_off rule.
+VIEWS = """
+select coalesce(jsonb_agg(c.relname order by c.relname), '[]'::jsonb) as all_views
+from pg_class c join pg_namespace n on n.oid = c.relnamespace
+where n.nspname = 'public' and c.relkind = 'v'
+"""
 
 TABLES = """
 select jsonb_agg(c.relname order by c.relname) as all_tables,
@@ -137,13 +150,16 @@ def classify(source: str) -> Dict[str, bool]:
 def snapshot(runner: Any) -> Dict[str, Any]:
     """Ask the five questions. One dict, easy to write down."""
     facts: Dict[str, Any] = {
-        "tables": [], "rls_off": [], "grants": [], "functions": [],
+        "tables": [], "views": [], "rls_off": [], "grants": [], "functions": [],
         "triggers": [], "policies": [],
     }
     tables = runner.query(TABLES)
     if tables:
         facts["tables"] = list(tables[0].get("all_tables") or [])
         facts["rls_off"] = list(tables[0].get("off") or [])
+    views = runner.query(VIEWS)
+    if views:
+        facts["views"] = list(views[0].get("all_views") or [])
     for key, sql in (("grants", GRANTS), ("triggers", TRIGGERS), ("policies", POLICIES)):
         rows = runner.query(sql)
         facts[key] = list(rows[0].get("rows") or []) if rows else []
@@ -176,7 +192,7 @@ def audit(facts: Dict[str, Any],
 
     # A read that returned no table at all is no answer, and the caller says so
     # already. When there is an answer, every expected table must be in it.
-    present = set(facts.get("tables") or [])
+    present = set(facts.get("tables") or []) | set(facts.get("views") or [])
     if present and expected:
         for name in expected:
             if name not in present:

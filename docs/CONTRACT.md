@@ -170,6 +170,107 @@ dispatched.
 record; the relay call is the copy. If the relay fails, the row stays and the
 `sent_at` stays null, so the miss is visible.
 
+## the event loop, which is part of the spine
+
+The loop is not a fourth stream beside the spine: it **is** how each project
+hears the other three. One table of events, one table of instructions, one
+view that joins them, and one feedback step that reads the view and writes
+instructions. The schema is `supabase/sql/project_loop.sql`.
+
+### `project_events` — what a project saw
+
+| column | type | meaning |
+| --- | --- | --- |
+| `id` | `bigserial` | the row |
+| `project` | `text` | one of `chronos`, `block_recovery`, `honeycomb`, `relay` |
+| `kind` | `text` | `heartbeat`, `status`, `fill`, `error` … free text, lower case |
+| `severity` | `text` | `debug`, `info`, `warn`, `error`, `fatal` |
+| `subject` | `text` | one line a human reads |
+| `detail` | `jsonb` | the numbers behind the line, default `{}` |
+| `ts` | `timestamptz` | when it happened, default `now()` |
+
+**Reads:** `project_loop_health`, and the feedback step.
+**Writes:** `loop_event_write(project, kind, severity, subject, detail, token)`,
+which calls `council_gate(upper(project), token)` before the first insert.
+`anon` and `authenticated` are revoked; `service_role` may select and insert
+only.
+**Rule that stops two writers:** a project writes its own rows only. The door
+takes the project name from the caller, and the token must belong to a cell
+with that same name, so `chronos` cannot write a `relay` beat.
+
+### `project_instructions` — what a project must do next
+
+| column | type | meaning |
+| --- | --- | --- |
+| `id` | `bigserial` | the row |
+| `project` | `text` | the project told to act |
+| `action` | `text` | the condition: `errors_present`, `instruction_stuck`, `heartbeat_missing` |
+| `reason` | `text` | why, in one line, with the numbers |
+| `payload` | `jsonb` | the numbers the decision used, default `{}` |
+| `state` | `text` | `open`, `taken`, `done`, `failed`, `cancelled` |
+| `created_by` | `text` | who wrote it, `honeycomb` today |
+| `created_at` | `timestamptz` | default `now()` |
+| `taken_at` | `timestamptz` | when a project picked it up |
+| `closed_at` | `timestamptz` | when it ended, set once |
+| `result` | `jsonb` | what happened, set once |
+
+**Reads:** every project, filtered by its own name.
+**Writes:** `loop_instruction_write(...)` and `loop_feedback()`, both through
+`council_gate`; `loop_instruction_close(id, state, result, token)` is the only
+way to end a row.
+**Rule that stops two writers:** `action` is the key. A writer refuses a
+second instruction while one with the same `project` and `action` is `open` or
+`taken` (`already_open`). A closed row is final: `loop_instruction_close`
+answers `already_closed` and the update touches only a live row, so nothing is
+reopened and no history table is needed.
+
+### `project_loop_health` — a view, one row per project
+
+| column | meaning |
+| --- | --- |
+| `project` | the project name |
+| `last_event` | the newest `ts` in `project_events` for it |
+| `errors_1h` | how many rows with severity `error` or `fatal` in the last hour |
+| `open_instructions` | how many rows in `project_instructions` that are `open` or `taken` |
+
+**Reads:** the feedback step and any human.
+**Writes:** nobody. A view has no writer, so it can never disagree with the
+two tables under it.
+**Rule that stops two writers:** there is nothing to write. The numbers are
+counted from the tables every time it is read, so a second writer is
+impossible by construction.
+
+### `project_loop_policy` — the interval each project is allowed
+
+| column | type | meaning |
+| --- | --- | --- |
+| `project` | `text` | primary key, one of the four |
+| `expected_seconds` | `integer` | how long it may stay quiet |
+| `instruction_limit_hours` | `integer` | how long an open instruction may sit before it is called stuck |
+| `updated_at` | `timestamptz` | default `now()` |
+
+Seeded: `chronos` 300s / 2h, `block_recovery` 300s / 2h, `honeycomb` 600s / 4h,
+`relay` 900s / 4h. **Writes:** a human, by migration only. **Reads:**
+`loop_feedback`.
+**Rule that stops two writers:** one row per project, primary key, and no door
+that writes it, so only a migration changes a number.
+
+### the feedback step
+
+`loop_feedback()` reads `project_loop_health`, and for each project decides
+**one** thing, first match wins:
+
+1. `errors_1h > 0` → `errors_present`, reason names the count.
+2. the oldest open instruction is older than `instruction_limit_hours` →
+   `instruction_stuck`, reason names the row id.
+3. no event at all, or the last event older than `expected_seconds` →
+   `heartbeat_missing`, reason names the age and the interval.
+
+It writes one instruction per project at most, and skips a project whose
+`project, action` pair is already open. It is not `anon`-executable: the head
+runs it as the definer. `honeycomb/loop.py` holds the same decision in Python
+so the rules can be tested without a database.
+
 ## What this contract does not do
 
 - It does not call the contract, sign a transaction or send a request.
