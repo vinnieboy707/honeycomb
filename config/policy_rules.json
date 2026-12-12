@@ -1,0 +1,66 @@
+{
+  "note": "Every rule this gate promises to keep, and the test that proves it. scripts/check_rules.py fails when a named test is gone.",
+  "checked_by": "scripts/check_rules.py",
+  "rules": [
+    {
+      "id": "R1",
+      "rule": "Every token name is probed and reported; the first good one is used",
+      "tested_by": "tests/test_push_tree.py",
+      "test": "test_the_first_working_name_wins_and_the_scan_does_not_stop_early"
+    },
+    {
+      "id": "R2",
+      "rule": "A Supabase token under a GitHub name is labelled and does not block a good one",
+      "tested_by": "tests/test_push_tree.py",
+      "test": "test_a_supabase_token_is_labelled_and_does_not_block"
+    },
+    {
+      "id": "R3",
+      "rule": "With no working token the scan exits 2 and does not blame the connections record",
+      "tested_by": "tests/test_push_tree.py",
+      "test": "test_a_missing_token_is_blamed_before_a_stale_record"
+    },
+    {
+      "id": "R4",
+      "rule": "The token value never appears in the git command line",
+      "tested_by": "tests/test_push_tree.py",
+      "test": "test_the_token_never_appears_in_the_git_command"
+    },
+    {
+      "id": "R5",
+      "rule": "A remote push time that cannot be read counts as stale, not as a pass",
+      "tested_by": "tests/test_push_tree.py",
+      "test": "test_an_unknown_remote_time_is_stale_when_accounts_exist"
+    },
+    {
+      "id": "R6",
+      "rule": "A working token refreshes the connections record from the API before the gate",
+      "tested_by": "tests/test_push_tree.py",
+      "test": "test_a_working_token_refreshes_the_record_from_the_api"
+    },
+    {
+      "id": "R7",
+      "rule": "A successful push stamps the record, so the gate cannot block the next push",
+      "tested_by": "tests/test_push_tree.py",
+      "test": "test_a_successful_push_stamps_the_record_so_it_does_not_block_itself"
+    },
+    {
+      "id": "R8",
+      "rule": "A workflow run that ended in startup_failure never counts as a pass",
+      "tested_by": "tests/test_check_actions.py",
+      "test": "test_startup_failure_fails"
+    },
+    {
+      "id": "R9",
+      "rule": "No workflow run at all is a failure to look, not a green run",
+      "tested_by": "tests/test_check_actions.py",
+      "test": "test_no_run_is_not_a_pass"
+    },
+    {
+      "id": "R10",
+      "rule": "A connections record with no readable observed_at is stale when rights are recorded",
+      "tested_by": "tests/test_push_tree.py",
+      "test": "test_an_unreadable_time_is_stale_when_accounts_exist"
+    }
+  ]
+}
