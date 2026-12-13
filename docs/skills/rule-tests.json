@@ -1,0 +1,182 @@
+{
+  "schema": 1,
+  "note": "One entry per rule this repo carries. covers is copied verbatim from the rule file; scripts/check-rule-tests.mjs refuses a quote it cannot find. Sub-cases with no code in this repo are listed in untested[] with the reason, never given a passing test.",
+  "rules": [
+    {
+      "id": "R1",
+      "ruleFile": "docs/skills/R1-money-safe-coding.md",
+      "covers": "- No code that signs a transaction or moves funds ships without the bank-level checks: chain id, checksummed address, amount, destination, sender balance, gas, nonce, and a proven refusal path. Prove the refusal with a test, not with a comment.",
+      "tests": [
+        {
+          "file": "tests/test_rule_contracts.py",
+          "name": "test_a_trade_with_no_vote_is_refused_by_name",
+          "command": "python3 -m unittest tests.test_rule_contracts.TestR1MoneySafeCoding.test_a_trade_with_no_vote_is_refused_by_name",
+          "fails": "AssertionError: the decision is allowed or its code is not not_passed, when the vote gate stops refusing an unvoted trade"
+        },
+        {
+          "file": "tests/test_rule_contracts.py",
+          "name": "test_a_secret_shaped_string_in_a_tracked_file_is_found",
+          "command": "python3 -m unittest tests.test_rule_contracts.TestR1MoneySafeCoding.test_a_secret_shaped_string_in_a_tracked_file_is_found",
+          "fails": "AssertionError: 0 != 1, when the private-key pattern is removed from scripts/scan_secrets.py"
+        },
+        {
+          "file": "tests/test_rule_contracts.py",
+          "name": "test_a_secret_value_never_reaches_the_log_or_the_error",
+          "command": "python3 -m unittest tests.test_rule_contracts.TestR1MoneySafeCoding.test_a_secret_value_never_reaches_the_log_or_the_error",
+          "fails": "AssertionError: the 0x key value is found in the audit trail or in the refusal text"
+        },
+        {
+          "file": "tests/test_rule_contracts.py",
+          "name": "test_no_page_gives_chenzo_a_multi_line_command",
+          "command": "python3 -m unittest tests.test_rule_contracts.TestR1MoneySafeCoding.test_no_page_gives_chenzo_a_multi_line_command",
+          "fails": "AssertionError: ['PAGE.md:LINE: ...'] is not equal to [], when a doc gains a heredoc, a trailing backslash or a ! in a command"
+        }
+      ]
+    },
+    {
+      "id": "R2",
+      "ruleFile": "docs/skills/R2-honeycomb-ops.md",
+      "covers": "- Real news is only one of three: a new intent row, an intent leaving `proposed`, or a new `fee_ledger` row. Say plainly whether money moved: `sent` plus a fee row is yes; anything else is no.",
+      "tests": [
+        {
+          "file": "tests/test_rule_contracts.py",
+          "name": "test_a_trade_below_majority_is_refused",
+          "command": "python3 -m unittest tests.test_rule_contracts.TestR2HoneycombOps.test_a_trade_below_majority_is_refused",
+          "fails": "AssertionError: 3 != 4 or 'blocked' != 'passed', when the trade rule drops from majority to half"
+        },
+        {
+          "file": "tests/test_rule_contracts.py",
+          "name": "test_a_code_change_below_75_percent_is_refused",
+          "command": "python3 -m unittest tests.test_rule_contracts.TestR2HoneycombOps.test_a_code_change_below_75_percent_is_refused",
+          "fails": "AssertionError: 3 != 4 or the proposal passes on three of five, when the 75% rule is lowered"
+        },
+        {
+          "file": "tests/test_rule_contracts.py",
+          "name": "test_a_live_cell_with_no_checkpoint_is_a_defect",
+          "command": "python3 -m unittest tests.test_rule_contracts.TestR2HoneycombOps.test_a_live_cell_with_no_checkpoint_is_a_defect",
+          "fails": "AssertionError: True is not false, when scripts/check_checkpoints.py lets a live row pass with no checkpoint or with a command that does not exist"
+        },
+        {
+          "file": "tests/test_rule_contracts.py",
+          "name": "test_a_fee_row_needs_a_transaction_and_an_amount",
+          "command": "python3 -m unittest tests.test_rule_contracts.TestR2HoneycombOps.test_a_fee_row_needs_a_transaction_and_an_amount",
+          "fails": "AssertionError: FeeRefused not raised, when the tx hash or the amount check is removed from honeycomb/fees.py"
+        }
+      ]
+    },
+    {
+      "id": "R4",
+      "ruleFile": "docs/skills/R4-measured-edge.md",
+      "covers": "- Every number carries n (how many samples), window (over what time), source (where it came from) and bound (its limit). No four, no number.",
+      "tests": [
+        {
+          "file": "tests/test_rule_contracts.py",
+          "name": "test_a_number_without_its_window_is_refused",
+          "command": "python3 -m unittest tests.test_rule_contracts.TestR4MeasuredEdge.test_a_number_without_its_window_is_refused",
+          "fails": "AssertionError: True is not false, when compare_window answers for an unknown window"
+        },
+        {
+          "file": "tests/test_rule_contracts.py",
+          "name": "test_a_comparison_without_a_reference_is_refused",
+          "command": "python3 -m unittest tests.test_rule_contracts.TestR4MeasuredEdge.test_a_comparison_without_a_reference_is_refused",
+          "fails": "AssertionError: True is not false, when compare_window answers with nothing held against it"
+        },
+        {
+          "file": "tests/test_rule_contracts.py",
+          "name": "test_a_failed_source_is_a_refusal_not_a_number",
+          "command": "python3 -m unittest tests.test_rule_contracts.TestR4MeasuredEdge.test_a_failed_source_is_a_refusal_not_a_number",
+          "fails": "AssertionError: True is not false, when a source error is smoothed into a number"
+        }
+      ]
+    },
+    {
+      "id": "R5",
+      "ruleFile": "docs/skills/R5-doc-to-policy.md",
+      "covers": "- Never invent a value. A claim without a source is removed, not softened.",
+      "tests": [
+        {
+          "file": "tests/test_rule_contracts.py",
+          "name": "test_every_claim_row_has_a_source_and_a_date",
+          "command": "python3 -m unittest tests.test_rule_contracts.TestR5DocToPolicy.test_every_claim_row_has_a_source_and_a_date",
+          "fails": "AssertionError: claims.md:N has a number but no source URL, when a numeric claim loses its URL or its date"
+        },
+        {
+          "file": "tests/test_rule_contracts.py",
+          "name": "test_a_claim_row_is_never_empty",
+          "command": "python3 -m unittest tests.test_rule_contracts.TestR5DocToPolicy.test_a_claim_row_is_never_empty",
+          "fails": "AssertionError: claims.md:N has no value, when a claim cell is blanked or the no-number rule leaves the preamble"
+        },
+        {
+          "file": "tests/test_rule_contracts.py",
+          "name": "test_a_failed_page_is_named_in_not_fetched",
+          "command": "python3 -m unittest tests.test_rule_contracts.TestR5DocToPolicy.test_a_failed_page_is_named_in_not_fetched",
+          "fails": "AssertionError: True is not false or FileNotFoundError, when a blocked page loses its not-fetched.md entry"
+        }
+      ]
+    },
+    {
+      "id": "R6",
+      "ruleFile": "docs/skills/R6-chain-onboarding.md",
+      "covers": "- The scanner reads and reports. It never signs and never reads a wallet.",
+      "tests": [
+        {
+          "file": "tests/test_rule_contracts.py",
+          "name": "test_the_scanner_never_imports_a_signing_module",
+          "command": "python3 -m unittest tests.test_rule_contracts.TestR6ChainOnboarding.test_the_scanner_never_imports_a_signing_module",
+          "fails": "AssertionError: honeycomb/scanner.py imports ... the scanner reads, it never signs, when a signing module is imported there"
+        },
+        {
+          "file": "tests/test_rule_contracts.py",
+          "name": "test_a_chain_with_no_cleared_route_is_not_marked_live",
+          "command": "python3 -m unittest tests.test_rule_contracts.TestR6ChainOnboarding.test_a_chain_with_no_cleared_route_is_not_marked_live",
+          "fails": "AssertionError: QB is live with no cleared route, when a queue row is set to live with no route evidence"
+        }
+      ]
+    },
+    {
+      "id": "R7",
+      "ruleFile": "docs/skills/R7-profit-and-positions.md",
+      "covers": "- Break-even includes the token swap cost, not only gas.",
+      "tests": [
+        {
+          "file": "tests/test_rule_contracts.py",
+          "name": "test_break_even_includes_the_token_swap_cost",
+          "command": "python3 -m unittest tests.test_rule_contracts.TestR7ProfitAndPositions.test_break_even_includes_the_token_swap_cost",
+          "fails": "AssertionError: 2.01 != 2.03, when honeycomb/rotate.py drops swap_cost from the break-even price"
+        }
+      ]
+    }
+  ],
+  "untested": [
+    {
+      "id": "R1",
+      "subCase": "the eleven bank-level refusals with reason codes CHAIN_ID, CHECKSUM, AMOUNT_CAP, DEST, GAS, NONCE, SIM_REVERT, NO_CAP, STALE_QUOTE",
+      "why": "This repo holds no signer and no transaction builder, so it has no chain id, checksum, gas, nonce or simulation to refuse. The R1 test here covers the refusal this repo does own: a dispatch with no vote.",
+      "wouldMakeItTestable": "A signing or simulation module landing in this repo, or a shared refusal helper that a fake provider can drive."
+    },
+    {
+      "id": "R2",
+      "subCase": "a sent intent with no fee row reports money moved: no",
+      "why": "No function in this repo composes that sentence. The reporter lives outside it, so a test here would test a copy, not the code.",
+      "wouldMakeItTestable": "A honeycomb function that turns intent rows and fee rows into the money-moved answer, with the reader injected."
+    },
+    {
+      "id": "R4",
+      "subCase": "a validator that rejects any number missing n, window, source or bound",
+      "why": "No such validator exists. The four fields appear in results but nothing enforces them on a reported number.",
+      "wouldMakeItTestable": "A validate_number() that takes a reported number and the four fields and raises on a gap."
+    },
+    {
+      "id": "R4",
+      "subCase": "a replay that stops on the floor, on the cap and after two reverts",
+      "why": "This repo holds no replay loop. The replay lives in the keeper and the simulator repos.",
+      "wouldMakeItTestable": "A replay loop here that takes floor, cap and a revert counter, or the test moving to the repo that owns the loop."
+    },
+    {
+      "id": "R7",
+      "subCase": "a quote cannot be booked as profit, and a paper run cannot be added into a real total",
+      "why": "This repo books no profit at all: there is no booking function and no paper/real flag, so there is nothing to refuse. Break-even is the one R7 number the code computes.",
+      "wouldMakeItTestable": "A book_profit(row) that demands a fill hash, and a paper flag on the position row that a total must exclude."
+    }
+  ]
+}

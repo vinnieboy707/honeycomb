@@ -23,6 +23,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import subprocess
 import sys
 from typing import Any, Dict, List, Optional
 
@@ -92,6 +93,22 @@ def main(argv: Optional[List[str]] = None, root: str = ROOT) -> int:
         print("{} of {} rules have no test that exists".format(len(untested), len(verdicts)))
         return 1
     print("{} rules, every one names a test that exists".format(len(verdicts)))
+
+    # The second half of the standing rule: a named test is not enough if it
+    # cannot fail. Only the real rules file asks for it, so a test that hands
+    # this function a scratch file stays a test of this function alone.
+    if os.path.abspath(args.rules) == os.path.abspath(DEFAULT_RULES):
+        gate = os.path.join(ROOT, "scripts", "check-rule-tests.mjs")
+        try:
+            done = subprocess.run(["node", gate], cwd=ROOT, capture_output=True,
+                                  text=True, timeout=120)
+        except (OSError, subprocess.TimeoutExpired) as error:
+            print("cannot run the rule-test gate: {}".format(error))
+            return 1
+        if done.returncode != 0:
+            print((done.stderr or done.stdout or "").strip())
+            return 1
+        print((done.stdout or "").strip())
     return 0
 
 

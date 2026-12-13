@@ -28,6 +28,7 @@ from __future__ import annotations
 import hashlib
 import os
 import re
+import subprocess
 import sys
 
 CONFIG = {"moneyFolders": ["honeycomb","scripts","canon"], "authority": ["config/council.json","config/council/chains.json","honeycomb/candles.py"]}
@@ -190,6 +191,23 @@ if exists(TRIGGERS):
 if shared:
     line = " · ".join(f"{os.path.basename(p)} {s[:12]}" for p, s in shared.items())
     print(f"shared: {line} ({compared} sibling repo(s) compared)")
+
+# 8. every rule this repo carries has a test that can fail
+# Chenzo's standing rule: a rule with no test is a defect. The map and its
+# canary live in scripts/check-rule-tests.mjs, so this file asks that one, and
+# reports its lines here rather than printing two different answers.
+RULE_TESTS = "scripts/check-rule-tests.mjs"
+if not exists(RULE_TESTS):
+    fail(RULE_TESTS, 1, "missing: the rule-test gate that proves every rule has a test")
+else:
+    try:
+        done = subprocess.run(["node", RULE_TESTS], cwd=ROOT, capture_output=True, text=True, timeout=120)
+    except (OSError, subprocess.TimeoutExpired) as error:
+        fail(RULE_TESTS, 1, "could not run: {}".format(error))
+    else:
+        if done.returncode != 0:
+            for line in (done.stderr or done.stdout or "").strip().splitlines():
+                fail(RULE_TESTS, 1, line.strip())
 
 # report
 if failures:
