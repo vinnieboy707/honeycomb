@@ -24,7 +24,7 @@ import threading
 import unittest
 import urllib.error
 import urllib.request
-from http.server import ThreadingHTTPServer
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -347,6 +347,180 @@ class TestBrokenFile(Fixture):
         self.assertTrue(body["ok"], body)
         os.remove(os.path.join(self.where, "config", "live_catalog.json"))
         self.assertRefused("catalog")
+
+
+#
+# The four chain-weather readers. Every upstream is a local stub, so these
+# checks need no network and a refusal cannot be mistaken for a quiet internet.
+#
+
+NUMBERS = ("slot", "epoch", "slotInEpoch", "slotsInEpoch", "absoluteSlot",
+           "p50_sol", "p95_sol", "p99_sol", "inAmount", "outAmount",
+           "priceImpactPct", "slippageBps", "routePlan", "block")
+
+
+def stub(answers=None, default=(200, b"{}")):
+    """A local HTTP server that answers from a table, keyed by JSON-RPC method."""
+    table = answers or {}
+
+    class Stub(BaseHTTPRequestHandler):
+        def _reply(self):
+            method = ""
+            if self.command == "POST":
+                length = int(self.headers.get("Content-Length") or 0)
+                raw = self.rfile.read(length) if length else b""
+                try:
+                    method = json.loads(raw.decode("utf-8") or "{}").get("method") or ""
+                except ValueError:
+                    method = ""
+            status, body = table.get(method, default)
+            self.send_response(status)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+
+        do_GET = _reply
+        do_POST = _reply
+
+        def log_message(self, *args):
+            pass
+
+    server = ThreadingHTTPServer(("127.0.0.1", 0), Stub)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    return server
+
+
+def url_of(server) -> str:
+    return "http://127.0.0.1:{}/".format(server.server_address[1])
+
+
+class Weather(unittest.TestCase):
+    """Serves the map endpoints, with every upstream pointed at a stub."""
+
+    NAMES = ("solana", "jito", "jupiter", "base")
+    KEYS = {"solana": "SOLANA_RPC", "jito": "JITO_TIPS",
+            "jupiter": "JUPITER", "base": "BASE_RPC"}
+
+    def setUp(self):
+        self.saved = {key: getattr(system_map, key) for key in self.KEYS.values()}
+        self.stubs = []
+        self.server = start(ROOT)
+
+    def tearDown(self):
+        for key, value in self.saved.items():
+            setattr(system_map, key, value)
+        self.server.shutdown()
+        self.server.server_close()
+        for server in self.stubs:
+            server.shutdown()
+            server.server_close()
+
+    def point_at(self, names, answers=None, default=(200, b"{}")):
+        """Give `names` a stub to talk to, and return that stub."""
+        server = stub(answers, default)
+        self.stubs.append(server)
+        for name in names:
+            setattr(system_map, self.KEYS[name], url_of(server))
+        return server
+
+    def assertRefused(self, name, expect):
+        """ok:false, the error text, and no number anywhere in the answer."""
+        status, body = fetch(self.server, "/live/" + name)
+        self.assertEqual(status, 200, name)
+        self.assertFalse(body["ok"], body)
+        self.assertIn(expect, body.get("error") or "", body)
+        self.assertNotIn("data", body, name)
+        for number in NUMBERS:
+            self.assertNotIn(number, body, name)
+        return body
+
+
+class TestWeatherRefusesABadUpstream(Weather):
+
+    def test_upstream_error_status_is_refused(self):
+        for name in self.NAMES:
+            with self.subTest(endpoint=name):
+                self.point_at([name], default=(503, b"the upstream is down"))
+                body = self.assertRefused(name, "HTTP 503")
+                self.assertIn("the upstream is down", body["error"])
+
+    def test_bad_json_is_refused(self):
+        for name in self.NAMES:
+            with self.subTest(endpoint=name):
+                self.point_at([name], default=(200, b"<html>not json</html>"))
+                self.assertRefused(name, "JSON")
+
+    def test_an_answer_without_the_fields_is_refused(self):
+        cases = {
+            "solana": (b'{"jsonrpc":"2.0","id":1,"result":{}}', "no slot or epoch"),
+            "jito": (b"[]", "no tip floor rows"),
+            "jupiter": (b'{"slippageBps":50}', "no route"),
+            "base": (b'{"jsonrpc":"2.0","id":1,"result":"nope"}', "no block number"),
+        }
+        for name, (body, expect) in cases.items():
+            with self.subTest(endpoint=name):
+                self.point_at([name], default=(200, body))
+                self.assertRefused(name, expect)
+
+    def test_a_closed_port_is_refused(self):
+        for name in self.NAMES:
+            with self.subTest(endpoint=name):
+                setattr(system_map, self.KEYS[name], "http://127.0.0.1:1/")
+                self.assertRefused(name, "Error")
+
+    def test_one_failed_read_does_not_poison_the_others(self):
+        # The page reads all four at once, so a stopped upstream must leave the
+        # other three answering from their own sources.
+        self.point_at(["jito"], default=(500, b"boom"))
+        ok_stub = self.point_at(["base"], {"eth_blockNumber": (
+            200, b'{"jsonrpc":"2.0","id":1,"result":"0x2a"}')})
+        status, body = fetch(self.server, "/live/base")
+        self.assertTrue(body["ok"], body)
+        self.assertEqual(body["data"]["block"], 42)
+        self.assertEqual(ok_stub.server_address[1], self.stubs[-1].server_address[1])
+        self.assertRefused("jito", "HTTP 500")
+
+
+class TestWeatherReadsItsStub(Weather):
+    """The counter-check: a stub that answers well gives its own numbers."""
+
+    def test_solana(self):
+        self.point_at(["solana"], {
+            "getSlot": (200, b'{"jsonrpc":"2.0","id":1,"result":42}'),
+            "getEpochInfo": (200, b'{"jsonrpc":"2.0","id":2,"result":'
+                                  b'{"epoch":7,"slotIndex":5,"slotsInEpoch":100,'
+                                  b'"absoluteSlot":42}}')})
+        status, body = fetch(self.server, "/live/solana")
+        self.assertTrue(body["ok"], body)
+        self.assertEqual(body["data"]["slot"], 42)
+        self.assertEqual(body["data"]["epoch"], 7)
+        self.assertEqual(body["data"]["slotsInEpoch"], 100)
+
+    def test_jito(self):
+        self.point_at(["jito"], {"": (200, b'[{"time":"2026-01-01T00:00:00Z",'
+                                             b'"landed_tips_50th_percentile":0.00001,'
+                                             b'"landed_tips_95th_percentile":0.0002}]')})
+        status, body = fetch(self.server, "/live/jito")
+        self.assertTrue(body["ok"], body)
+        self.assertEqual(body["data"]["p50_sol"], 0.00001)
+        self.assertEqual(body["data"]["time"], "2026-01-01T00:00:00Z")
+
+    def test_jupiter(self):
+        self.point_at(["jupiter"], {"": (200, b'{"inAmount":"100000000",'
+                                               b'"outAmount":"5800000","priceImpactPct":"0",'
+                                               b'"slippageBps":50,"routePlan":[1]}')})
+        status, body = fetch(self.server, "/live/jupiter")
+        self.assertTrue(body["ok"], body)
+        self.assertEqual(body["data"]["outAmount"], "5800000")
+        self.assertEqual(body["data"]["routePlan"], 1)
+
+    def test_base(self):
+        self.point_at(["base"], {"eth_blockNumber": (
+            200, b'{"jsonrpc":"2.0","id":1,"result":"0x2a"}')})
+        status, body = fetch(self.server, "/live/base")
+        self.assertTrue(body["ok"], body)
+        self.assertEqual(body["data"]["block"], 42)
 
 
 if __name__ == "__main__":

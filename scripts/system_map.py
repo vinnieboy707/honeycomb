@@ -82,16 +82,25 @@ def read_solana() -> dict:
                               "params": [{"commitment": "finalized"}]})
     epoch = _post(SOLANA_RPC, {"jsonrpc": "2.0", "id": 2, "method": "getEpochInfo",
                                "params": [{"commitment": "finalized"}]})
-    return {"slot": slot["result"],
-            "epoch": epoch["result"]["epoch"],
-            "slotInEpoch": epoch["result"]["slotIndex"],
-            "slotsInEpoch": epoch["result"]["slotsInEpoch"],
-            "absoluteSlot": epoch["result"]["absoluteSlot"]}
+    number = slot.get("result") if isinstance(slot, dict) else None
+    info = epoch.get("result") if isinstance(epoch, dict) else None
+    needed = ("epoch", "slotIndex", "slotsInEpoch", "absoluteSlot")
+    if not isinstance(number, int) or not isinstance(info, dict) \
+            or any(key not in info for key in needed):
+        raise ValueError("the Solana answer carries no slot or epoch")
+    return {"slot": number,
+            "epoch": info["epoch"],
+            "slotInEpoch": info["slotIndex"],
+            "slotsInEpoch": info["slotsInEpoch"],
+            "absoluteSlot": info["absoluteSlot"]}
 
 
 def read_jito() -> dict:
     body = _get(JITO_TIPS)
-    latest = body[0] if isinstance(body, list) and body else {}
+    if not isinstance(body, list) or not body:
+        # An answer with no rows is a failed read, not a tip floor of nothing.
+        raise ValueError("no tip floor rows in the Jito answer")
+    latest = body[0]
     return {"time": latest.get("time"),
             "p50_sol": latest.get("landed_tips_50th_percentile"),
             "p95_sol": latest.get("landed_tips_95th_percentile"),
@@ -100,6 +109,9 @@ def read_jito() -> dict:
 
 def read_jupiter() -> dict:
     body = _get(JUPITER)
+    if not isinstance(body, dict) or not body.get("outAmount"):
+        # No route means no price. It must not read as a quote of nought.
+        raise ValueError("no route in the Jupiter answer")
     return {"inAmount": body.get("inAmount"),
             "outAmount": body.get("outAmount"),
             "priceImpactPct": body.get("priceImpactPct"),
@@ -110,7 +122,10 @@ def read_jupiter() -> dict:
 def read_base() -> dict:
     body = _post(BASE_RPC, {"jsonrpc": "2.0", "id": 1,
                             "method": "eth_blockNumber", "params": []})
-    return {"block": int(body["result"], 16)}
+    number = body.get("result") if isinstance(body, dict) else None
+    if not isinstance(number, str) or not number.startswith("0x"):
+        raise ValueError("the Base answer carries no block number")
+    return {"block": int(number, 16)}
 
 
 def _repo_file(relative: str) -> dict:
