@@ -149,34 +149,34 @@
   ],
   "untested": [
     {
-      "id": "R1",
-      "subCase": "the eleven bank-level refusals with reason codes CHAIN_ID, CHECKSUM, AMOUNT_CAP, DEST, GAS, NONCE, SIM_REVERT, NO_CAP, STALE_QUOTE",
-      "why": "This repo holds no signer and no transaction builder, so it has no chain id, checksum, gas, nonce or simulation to refuse. The R1 test here covers the refusal this repo does own: a dispatch with no vote.",
-      "wouldMakeItTestable": "A signing or simulation module landing in this repo, or a shared refusal helper that a fake provider can drive."
+      "rule": "R1",
+      "part": "the eleven bank-level refusals with reason codes CHAIN_ID, CHECKSUM, AMOUNT_CAP, DEST, GAS, NONCE, SIM_REVERT, NO_CAP, STALE_QUOTE, NO_VOTE",
+      "reason": "This repo holds no signer and no transaction builder, so there is no chain id, checksum, gas, nonce or simulation to refuse. The R1 test here covers the refusal this repo owns: a dispatch with no vote.",
+      "would_make_it_testable": "A signing or simulation module in this repo, or a shared refusal helper that takes a fake provider."
     },
     {
-      "id": "R2",
-      "subCase": "a sent intent with no fee row reports money moved: no",
-      "why": "No function in this repo composes that sentence. The reporter lives outside it, so a test here would test a copy, not the code.",
-      "wouldMakeItTestable": "A honeycomb function that turns intent rows and fee rows into the money-moved answer, with the reader injected."
+      "rule": "R2",
+      "part": "a sent intent with no fee row reports money moved: no",
+      "reason": "No function here composes that answer; the ledger reader lives in another repo.",
+      "would_make_it_testable": "A money-moved reporter over chain_trade_intents and fee_ledger with an injected reader."
     },
     {
-      "id": "R4",
-      "subCase": "a validator that rejects any number missing n, window, source or bound",
-      "why": "No such validator exists. The four fields appear in results but nothing enforces them on a reported number.",
-      "wouldMakeItTestable": "A validate_number() that takes a reported number and the four fields and raises on a gap."
+      "rule": "R4",
+      "part": "a validator that rejects any number missing n, window, source or bound",
+      "reason": "No validator exists. The fields appear in results, but nothing enforces them.",
+      "would_make_it_testable": "A validate_number() that takes the four fields and refuses a missing one."
     },
     {
-      "id": "R4",
-      "subCase": "a replay that stops on the floor, on the cap and after two reverts",
-      "why": "This repo holds no replay loop. The replay lives in the keeper and the simulator repos.",
-      "wouldMakeItTestable": "A replay loop here that takes floor, cap and a revert counter, or the test moving to the repo that owns the loop."
+      "rule": "R4",
+      "part": "a replay that stops on the floor, on the cap and after two reverts",
+      "reason": "No replay loop here; the keeper and simulator repos hold it.",
+      "would_make_it_testable": "The replay loop moving here, or the test moving to its owner."
     },
     {
-      "id": "R7",
-      "subCase": "a quote cannot be booked as profit, and a paper run cannot be added into a real total",
-      "why": "This repo books no profit at all: there is no booking function and no paper/real flag, so there is nothing to refuse. Break-even is the one R7 number the code computes.",
-      "wouldMakeItTestable": "A book_profit(row) that demands a fill hash, and a paper flag on the position row that a total must exclude."
+      "rule": "R7",
+      "part": "a quote cannot be booked as profit, and a paper run cannot be added into a real total",
+      "reason": "No booking function and no paper flag, so there is nothing to refuse. Break-even is the one R7 number the code computes.",
+      "would_make_it_testable": "A book_profit(row) that demands a fill hash, and a paper flag that a real total must exclude."
     }
   ]
 }
