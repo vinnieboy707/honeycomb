@@ -36,3 +36,10 @@ the ledger and the queue, and refuses or dispatches. Python 3.12, standard libra
   (dispatch, fee checks), `canon/AGENTS.md` (doc ingest).
 - Trigger table: `docs/skills/TRIGGERS.md`. Read the row before you start.
 - Guard: `python3 scripts/check_agent_rules.py`. Run it before you commit.
+
+## Cloud resources (free tier)
+
+The workspace, the chain reads, the database and the relay are shared by all six repos.
+Each resource, what it is for and its limit, is in `docs/skills/CLOUD-RESOURCES.md`.
+Read that limit before you plan work around a service. Never write a token, a key or a
+secret URL into a file, a commit or a report; say where it lives.

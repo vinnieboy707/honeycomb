@@ -16,12 +16,16 @@ It fails when:
   4. a rule id in docs/skills/TRIGGERS.md has no file under docs/skills/;
   5. an AGENTS.md states a chain id or a contract address that the repo's own
      config, catalog or code does not contain.
+  6. the shared skill blocks (STRICT-MODE.md, CLOUD-RESOURCES.md) are not
+     byte-identical across the six repos;
+  7. a skill file named in a link in TRIGGERS.md does not exist.
 
 Standard library only. It reads. It writes nothing.
 """
 
 from __future__ import annotations
 
+import hashlib
 import os
 import re
 import sys
@@ -140,6 +144,52 @@ for path in files:
     for match in re.finditer(r"chain id\s+`?(\d+)`?", text, re.I):
         if match.group(1) in CHAIN_IDS and match.group(1) not in chains:
             fail(path, line_of(text, match.start()), f"chain id {match.group(1)} is not in {authority}")
+
+# 6. the shared skill blocks are the same in all six repos
+SHARED = ["docs/skills/STRICT-MODE.md", "docs/skills/CLOUD-RESOURCES.md"]
+SIBLINGS = ["honeycomb", "honeycomb-cells", "honeycomb-mcp-server",
+            "chronos-console", "chronos-arb-contracts", "aave-keeper-base"]
+
+
+def digest(path):
+    with open(os.path.join(ROOT, path), "rb") as handle:
+        return hashlib.sha256(handle.read()).hexdigest()
+
+
+shared = {}
+for shared_path in SHARED:
+    if not exists(shared_path):
+        fail(shared_path, 1, "missing: the shared block every repo carries")
+    else:
+        shared[shared_path] = digest(shared_path)
+
+compared = 0
+for sibling in SIBLINGS:
+    folder = os.path.join(ROOT, "..", sibling)
+    if not os.path.isdir(folder) or os.path.basename(ROOT) == sibling:
+        continue
+    for shared_path, sha in shared.items():
+        other = os.path.join(folder, shared_path)
+        if not os.path.exists(other):
+            fail(shared_path, 1, f"missing in the sibling repo {sibling}")
+            continue
+        with open(other, "rb") as handle:
+            other_sha = hashlib.sha256(handle.read()).hexdigest()
+        if other_sha != sha:
+            fail(shared_path, 1, f"differs from {sibling}/{shared_path}: {sha[:12]} here, {other_sha[:12]} there")
+    compared += 1
+
+# 7. every skill file named in the trigger table exists
+if exists(TRIGGERS):
+    text = read(TRIGGERS)
+    for match in re.finditer(r"\]\(([^)#\s]+\.md)(?:#[^)]*)?\)", text):
+        target = os.path.normpath(os.path.join(SKILLS, match.group(1))).replace(os.sep, "/")
+        if not exists(target):
+            fail(TRIGGERS, line_of(text, match.start()), f"points at {target}, which does not exist")
+
+if shared:
+    line = " · ".join(f"{os.path.basename(p)} {s[:12]}" for p, s in shared.items())
+    print(f"shared: {line} ({compared} sibling repo(s) compared)")
 
 # report
 if failures:

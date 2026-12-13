@@ -22,3 +22,22 @@ files carry the local paths.
 - Live contract: `0xb157626af1AFC4438222895540Fad665D97C807d`. Read only here.
 - RPC: `https://base-rpc.publicnode.com` first.
 - Secrets: Supabase `cgahfflzotplqsanetbb`, `public.cell_secret_cells`, `cell_secret_get()`.
+
+## Auto-triggers
+
+The skill this repo needs most is `docs/skills/R2-honeycomb-ops.md`: the council, the
+vote count and the ledger live here. The table routes every one of these words to the
+skill that must be read before the first edit, and to its one hard stop.
+
+| Trigger word or phrase | Skill file it activates | The one hard stop |
+| --- | --- | --- |
+| transaction, send, sign, deploy, approve, allowance, wallet, key, mainnet, real money, gas, nonce, Termux | `docs/skills/R1-money-safe-coding.md` | This repo holds no signer. A dispatch is a row and a check, never a signature. |
+| cap, floor, pause | `docs/skills/R1-money-safe-coding.md` | No cap raise, floor cut or pause removal without a human word. |
+| keeper, liquidation, bot | `docs/skills/R2-honeycomb-ops.md` | A keeper state is read from its row; a stale heartbeat is a refusal, not a green. |
+| ingest, docs, canon, cite | `docs/skills/R5-doc-to-policy.md` | A claim without its URL and date is removed, not softened. |
+| fee, limit, parameter, policy | `docs/skills/R5-doc-to-policy.md` | A hard number that a policy depends on is re-read from its source before it is used. |
+| profit, edge, spread, gap, arbitrage, route, venue, bps, slippage, net, ROI | `docs/skills/R4-measured-edge.md` | Never book profit from a quote; the chain read and the ledger row must agree. |
+| a new chain, bring it live, widen the scanner, how far has it got | `docs/skills/R6-chain-onboarding.md` | A chain that is not in `config/queue/chains.json` is not a fact. |
+
+`docs/skills/doc-to-policy.md` and `docs/skills/profit-and-positions.md` are the working
+checklists beside these rule files. The rule file stays the authority.
