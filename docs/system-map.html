@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Honeycomb — the map, and the pulse of the money</title>
+<style>
+  :root{
+    --bg:#0b0d10; --panel:#12161b; --panel2:#171d24; --line:#26303a;
+    --ink:#e8eef5; --dim:#8b98a6; --accent:#6ee7a8; --money:#f5c451;
+    --warn:#ff7b6b; --chain:#7cc4ff;
+    --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:var(--mono);font-size:13px;line-height:1.5;
+    background-image:radial-gradient(circle at 20% -10%,#16202a 0,transparent 45%),
+                     radial-gradient(circle at 90% 0,#1a1724 0,transparent 40%);}
+  a{color:var(--chain);text-decoration:none}
+  a:hover{text-decoration:underline}
+  header{padding:28px 28px 12px;border-bottom:1px solid var(--line)}
+  h1{margin:0;font-size:20px;letter-spacing:.02em}
+  h1 span{color:var(--accent)}
+  .sub{color:var(--dim);margin-top:8px;max-width:980px}
+  main{padding:20px 28px 60px;max-width:1500px}
+  h2{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim);
+     margin:34px 0 12px;font-weight:600}
+  h2 b{color:var(--ink);font-weight:600}
+
+  /* live strip */
+  .live{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px}
+  .card .k{color:var(--dim);font-size:11px;letter-spacing:.06em;text-transform:uppercase}
+  .card .v{font-size:22px;margin-top:6px;font-variant-numeric:tabular-nums;color:var(--accent)}
+  .card .v.money{color:var(--money)}
+  .card .n{color:var(--dim);font-size:11px;margin-top:6px;min-height:2.6em;word-break:break-word}
+  .card.fail .v{color:var(--warn);font-size:14px}
+  .card.fail{border-color:#4a2a2a;background:#1a1214}
+  .btn{margin-top:12px;background:var(--panel2);color:var(--ink);border:1px solid var(--line);
+    border-radius:7px;padding:7px 12px;font-family:var(--mono);font-size:12px;cursor:pointer}
+  .btn:hover{border-color:var(--accent);color:var(--accent)}
+
+  /* money path */
+  .path{display:grid;grid-template-columns:repeat(8,1fr);gap:10px;align-items:stretch}
+  .step{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px;position:relative}
+  .step .num{color:var(--dim);font-size:10px;letter-spacing:.1em}
+  .step .name{color:var(--ink);font-weight:600;margin:4px 0 6px}
+  .step .what{color:var(--dim);font-size:11px}
+  .step .gate{color:var(--money);font-size:11px;margin-top:8px;border-top:1px dashed var(--line);padding-top:8px}
+  .step::after{content:"";position:absolute;right:-7px;top:50%;width:6px;height:6px;
+    border-radius:50%;background:var(--money);opacity:.8;animation:pulse 2.4s infinite}
+  .step:last-child::after{display:none}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(245,196,81,.55)}
+    70%{box-shadow:0 0 0 9px rgba(245,196,81,0)}100%{box-shadow:0 0 0 0 rgba(245,196,81,0)}}
+
+  /* graph */
+  #mapwrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;padding:12px;background:#0d1116}
+  #map{position:relative;display:grid;grid-template-columns:230px 1fr 300px;
+    gap:26px;padding:6px 2px;min-width:880px}
+  #edges{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:0}
+  .col{display:flex;flex-direction:column;gap:9px;position:relative;z-index:1}
+  .col h3{margin:0 0 4px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+  .node{background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:9px 11px}
+  .node .t{font-weight:600}
+  .node .d{color:var(--dim);font-size:11px;margin-top:2px}
+  .node.proj{border-left:3px solid var(--chain)}
+  .node.writes{border-left:3px solid var(--accent)}
+  .node.cash{border-left:3px solid var(--money)}
+  .node.out{border-left:3px solid #c9a2ff}
+  .node.sol{border-left:3px solid #a0e7d0}
+  .legend{color:var(--dim);font-size:11px;margin-top:14px;display:flex;gap:18px;flex-wrap:wrap}
+  .legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px}
+
+  /* addresses */
+  .addr{width:100%;border-collapse:collapse;font-size:11.5px}
+  .addr th{text-align:left;color:var(--dim);font-weight:600;border-bottom:1px solid var(--line);padding:6px 8px}
+  .addr td{border-bottom:1px solid #1b232b;padding:6px 8px;vertical-align:top}
+  .addr code{color:var(--accent);font-size:11px;word-break:break-all}
+  .addr .p{color:var(--ink)}
+  .addr .s{color:var(--dim)}
+  .notlive{background:#161311;border:1px solid #3a2f1c;border-radius:10px;padding:14px;color:#e3d3ad}
+  .notlive b{color:var(--money)}
+  footer{color:var(--dim);font-size:11px;border-top:1px solid var(--line);padding:18px 28px 40px}
+  @media (max-width:1100px){
+    .live{grid-template-columns:repeat(2,1fr)}
+    .path{grid-template-columns:repeat(2,1fr)}
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Honeycomb <span>— the map, and the pulse of the money</span></h1>
+  <div class="sub">
+    Every node below is a project, a table, a door or a file that exists in
+    <code>vinnieboy707/honeycomb</code>, <code>chronos-console</code> or the keeper. The edges are the
+    reads and writes <code>docs/CONTRACT.md</code> fixes. The four cards are live reads taken by
+    <code>scripts/system_map.py</code> just now. A failed read shows its error; no card shows a number
+    it did not receive.
+  </div>
+</header>
+
+<main>
+  <h2><b>Live</b> — read at <span id="stamp">…</span></h2>
+  <div class="live">
+    <div class="card" id="c-solana">
+      <div class="k">Solana · finalised slot</div>
+      <div class="v">…</div><div class="n">waiting</div>
+    </div>
+    <div class="card" id="c-jito">
+      <div class="k">Jito tip floor · p50 / p95</div>
+      <div class="v money">…</div><div class="n">waiting</div>
+    </div>
+    <div class="card" id="c-jupiter">
+      <div class="k">Jupiter quote · 1 SOL → USDC</div>
+      <div class="v money">…</div><div class="n">waiting</div>
+    </div>
+    <div class="card" id="c-base">
+      <div class="k">Base · block</div>
+      <div class="v">…</div><div class="n">waiting</div>
+    </div>
+  </div>
+  <button class="btn" id="again">read again</button>
+
+  <h2><b>The money path</b> — ledger to cash, in the order it runs</h2>
+  <div class="path">
+    <div class="step"><div class="num">01</div><div class="name">Watch</div>
+      <div class="what">chronos reads pools over Base RPC at the pace in <code>honeycomb/pace.py</code></div>
+      <div class="gate">writes <code>chain_observations</code></div></div>
+    <div class="step"><div class="num">02</div><div class="name">Find</div>
+      <div class="what">a score and a reason, one row per candidate</div>
+      <div class="gate">writes <code>chain_candidates</code></div></div>
+    <div class="step"><div class="num">03</div><div class="name">Filter</div>
+      <div class="what"><code>dispatch_trade.py</code> refuses <code>no_fee_estimate</code>, <code>price_moved</code>, <code>too_old</code>, <code>not_passed</code>, <code>chain_not_enabled</code></div>
+      <div class="gate">a fee in dollars or no trade</div></div>
+    <div class="step"><div class="num">04</div><div class="name">Vote</div>
+      <div class="what">a proposal and one vote per cell, hash-chained</div>
+      <div class="gate">writes <code>council_proposals</code>, <code>council_votes</code></div></div>
+    <div class="step"><div class="num">05</div><div class="name">Release</div>
+      <div class="what">the vote passes, the gate code is recorded with the trade hash</div>
+      <div class="gate">writes <code>trade_dispatch</code></div></div>
+    <div class="step"><div class="num">06</div><div class="name">Execute</div>
+      <div class="what">the keeper signs; the block is the proof, and block recovery reads it</div>
+      <div class="gate">writes <code>chain_fills</code>, <code>chain_gas</code></div></div>
+    <div class="step"><div class="num">07</div><div class="name">Cost</div>
+      <div class="what">gas and slippage recorded in the native unit and in dollars</div>
+      <div class="gate">writes <code>fee_ledger</code></div></div>
+    <div class="step"><div class="num">08</div><div class="name">Cash</div>
+      <div class="what">fill minus every recorded cost; the number a human reads</div>
+      <div class="gate">a <code>chain_alerts</code> row goes to the phone</div></div>
+  </div>
+
+  <h2><b>The wiring</b> — who writes what, and where the pulse goes</h2>
+  <div id="mapwrap">
+  <div id="map">
+    <svg id="edges"></svg>
+    <div class="col">
+      <h3>projects</h3>
+      <div class="node proj" id="p-chronos"><div class="t">chronos</div><div class="d">watches, scores, proposes · 7309A9A4</div></div>
+      <div class="node proj" id="p-honeycomb"><div class="t">honeycomb</div><div class="d">head: reads, votes, dispatches · 3aef35b8</div></div>
+      <div class="node proj" id="p-block"><div class="t">block recovery</div><div class="d">fills and gas from the block · 06BCE36E</div></div>
+      <div class="node proj" id="p-relay"><div class="t">relay</div><div class="d">the outbound mouth · Cloudflare</div></div>
+      <div class="node sol" id="p-sol"><div class="t">Solana lane</div><div class="d">read-only scanner · <code>chronos sol scan</code></div></div>
+    </div>
+    <div class="col">
+      <h3>tables, one writer each</h3>
+      <div class="node writes" id="t-obs"><div class="t">chain_observations</div><div class="d">price and liquidity at a block</div></div>
+      <div class="node writes" id="t-cand"><div class="t">chain_candidates</div><div class="d">score, reason, state</div></div>
+      <div class="node writes" id="t-prop"><div class="t">council_proposals · council_votes</div><div class="d">the vote, hash-chained</div></div>
+      <div class="node writes" id="t-disp"><div class="t">trade_dispatch</div><div class="d">proposal id, trade hash, gate code</div></div>
+      <div class="node writes" id="t-fill"><div class="t">chain_fills · chain_gas</div><div class="d">append only, from the block</div></div>
+      <div class="node writes" id="t-fee"><div class="t">fee_ledger</div><div class="d">cost in native units and USD</div></div>
+      <div class="node writes" id="t-pos"><div class="t">chain_positions</div><div class="d">verified=true is the only truth</div></div>
+      <div class="node writes" id="t-loop"><div class="t">project_events · project_instructions</div><div class="d">the loop each project hears</div></div>
+    </div>
+    <div class="col">
+      <h3>outputs</h3>
+      <div class="node cash" id="o-cash"><div class="t">cash</div><div class="d">fill − gas − slippage, per trade</div></div>
+      <div class="node out" id="o-alert"><div class="t">chain_alerts → relay → phone</div><div class="d">ntfy topic <code>chenzo-keeper-7f3a91bd</code></div></div>
+      <div class="node out" id="o-contract"><div class="t">FlashLiquidator</div><div class="d"><code>0xb157…c807d</code> · live on Base</div></div>
+      <div class="node sol" id="o-solprog"><div class="t">Solana programs</div><div class="d">7 protocols, 25 sourced addresses</div></div>
+    </div>
+  </div>
+  </div>
+  <div class="legend">
+    <span><i style="background:var(--chain)"></i>project</span>
+    <span><i style="background:var(--accent)"></i>a write, through a door</span>
+    <span><i style="background:var(--money)"></i>money</span>
+    <span><i style="background:#c9a2ff"></i>outbound</span>
+    <span>solid = write · dashed = read</span>
+  </div>
+
+  <h2><b>Solana lane</b> — the programs a read-only scan starts from</h2>
+  <table class="addr">
+    <thead><tr><th>protocol</th><th>program</th><th>address</th><th>source</th></tr></thead>
+    <tbody>
+      <tr><td class="p">Kamino</td><td>klend</td><td><code>KLend2g3cP87fffoy8q1mQqGKjrxjC8boSyAYavgmjD</code></td><td class="s">klend <code>lib.rs</code> @ c3258aaa</td></tr>
+      <tr><td class="p">MarginFi / P0</td><td>marginfi v2</td><td><code>MFv2hWf31Z9kbCa1snEPYctwafyhdvnV7FZnsebVacA</code></td><td class="s">docs.0.xyz program addresses</td></tr>
+      <tr><td class="p">Save (Solend)</td><td>lending</td><td><code>So1endDq2YkqhipRh3WViPa8hdiSpxWy6z3Z6tMCpAo</code></td><td class="s">owner of the main pool market (RPC read)</td></tr>
+      <tr><td class="p">Raydium</td><td>CLMM</td><td><code>CAMMCzo5YL8w4VFF8KVHrK22GGUsp5VTaW7grrKgrWqK</code></td><td class="s">docs.raydium.io program addresses</td></tr>
+      <tr><td class="p">Raydium</td><td>CPMM</td><td><code>CPMMoo8L3F4NbTegBCKVNunggL7H1ZpdTHKxQB5qKP1C</code></td><td class="s">docs.raydium.io program addresses</td></tr>
+      <tr><td class="p">Orca</td><td>Whirlpools</td><td><code>whirLbMiicVdio4qvUfM5KAg6Ct8VwpYzGff3uctyCc</code></td><td class="s">docs.orca.so protocol constants</td></tr>
+      <tr><td class="p">Meteora</td><td>lb_clmm</td><td><code>LBUZKhRxPF3XUpBCjp4YzTKgLccjZhTSDM9YuVaPwxo</code></td><td class="s">docs.meteora.ag DLMM program IDs</td></tr>
+      <tr><td class="p">Jupiter Lend</td><td>liquidity</td><td><code>jupeiUmn818Jg1ekPURTpr4mFo29p46vygyykFJ3wZC</code></td><td class="s">developers.jup.ag program addresses</td></tr>
+    </tbody>
+  </table>
+  <div class="legend">
+    <span>All eight were read on chain on 2026-12-13. The full table, with the check result on every row,
+      is <code>canon/solana/08-program-addresses.md</code>. The Jupiter swap aggregator id is not
+      written, because no official page read here states it.</span>
+  </div>
+
+  <h2><b>Not live</b>, and why</h2>
+  <div class="notlive">
+    <b>The database panels are absent on purpose.</b>
+    Every table above lives in the Supabase project <code>cgahfflzotplqsanetbb</code>. This machine
+    holds no <code>SUPABASE_URL</code> and no service key, so the rows cannot be read. A panel with a
+    made-up line count would be the exact fault <code>docs/VOCABULARY.md</code> bans. Set
+    <code>SUPABASE_URL</code> and <code>SUPABASE_SECRET_KEY</code>, then
+    <code>python3 scripts/readiness.py</code> reads the live tables and prints one PASS or FAIL line
+    per check. Until then every panel here stays absent.
+  </div>
+
+  <footer>
+    Wiring: <code>docs/CONTRACT.md</code> and <code>supabase/sql/contract.sql</code>. Money path:
+    <code>scripts/dispatch_trade.py</code>, <code>honeycomb/hunt.py</code>,
+    <code>honeycomb/fees.py</code>. Solana: <code>canon/solana/</code>. Live reads: this page asks
+    <code>/live/solana</code>, <code>/live/jito</code>, <code>/live/jupiter</code> and
+    <code>/live/base</code>; each answer carries the upstream status and the time of the read.
+  </footer>
+</main>
+
+<script>
+"use strict";
+
+const EDGES = [
+  {from:"p-chronos", to:"t-obs",  kind:"write"},
+  {from:"p-chronos", to:"t-cand", kind:"write"},
+  {from:"p-chronos", to:"t-pos",  kind:"write"},
+  {from:"p-honeycomb", to:"t-prop", kind:"write"},
+  {from:"p-honeycomb", to:"t-disp", kind:"money"},
+  {from:"p-honeycomb", to:"t-fee",  kind:"money"},
+  {from:"p-honeycomb", to:"o-alert", kind:"out"},
+  {from:"p-block", to:"t-fill", kind:"money"},
+  {from:"p-block", to:"t-fee",  kind:"write"},
+  {from:"p-chronos", to:"t-loop", kind:"write"},
+  {from:"p-honeycomb", to:"t-loop", kind:"write"},
+  {from:"p-block", to:"t-loop", kind:"write"},
+  {from:"p-relay", to:"o-alert", kind:"out"},
+  {from:"t-fill", to:"o-cash", kind:"money"},
+  {from:"t-fee", to:"o-cash", kind:"money"},
+  {from:"t-disp", to:"o-contract", kind:"money"},
+  {from:"p-sol", to:"o-solprog", kind:"write"},
+  {from:"t-obs", to:"p-honeycomb", kind:"read"},
+  {from:"t-cand", to:"p-honeycomb", kind:"read"},
+  {from:"t-fill", to:"p-honeycomb", kind:"read"}
+];
+
+const COLOUR = {write:"#6ee7a8", money:"#f5c451", out:"#c9a2ff", read:"#4b5a6b"};
+
+function drawEdges(){
+  const map = document.getElementById("map");
+  const svg = document.getElementById("edges");
+  if (!map || !svg) return;
+  const box = map.getBoundingClientRect();
+  svg.setAttribute("viewBox", `0 0 ${box.width} ${box.height}`);
+  svg.innerHTML = "";
+  const NS = "http://www.w3.org/2000/svg";
+  const defs = document.createElementNS(NS, "defs");
+  const marker = document.createElementNS(NS, "marker");
+  marker.setAttribute("id", "a");
+  marker.setAttribute("viewBox", "0 0 8 8");
+  marker.setAttribute("refX", "7");
+  marker.setAttribute("refY", "4");
+  marker.setAttribute("markerWidth", "7");
+  marker.setAttribute("markerHeight", "7");
+  marker.setAttribute("orient", "auto");
+  const head = document.createElementNS(NS, "path");
+  head.setAttribute("d", "M0,0 L8,4 L0,8 z");
+  head.setAttribute("fill", "#4b5a6b");
+  marker.appendChild(head);
+  defs.appendChild(marker);
+  svg.appendChild(defs);
+
+  EDGES.forEach((edge, index) => {
+    const a = document.getElementById(edge.from);
+    const b = document.getElementById(edge.to);
+    if (!a || !b) return;
+    const ra = a.getBoundingClientRect();
+    const rb = b.getBoundingClientRect();
+    // A target to the right leaves the source's right edge and runs up the
+    // gutter on its right; a target to the left (a read) leaves the source's
+    // left edge and runs up the same gutter from the other side. Every vertical
+    // run stays in the gap between two columns, so no line crosses a box.
+    const forward = rb.left >= ra.right;
+    const sx = (forward ? ra.right : ra.left) - box.left;
+    const y1 = ra.top + ra.height / 2 - box.top;
+    const ex = (forward ? rb.left : rb.right) - box.left;
+    const y2 = rb.top + rb.height / 2 - box.top;
+    const mid = forward ? sx + 15 : sx - 15;
+    const d = `M ${sx} ${y1} L ${mid} ${y1} L ${mid} ${y2} L ${ex} ${y2}`;
+    const colour = COLOUR[edge.kind] || COLOUR.read;
+    const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    path.setAttribute("d", d);
+    path.setAttribute("fill", "none");
+    path.setAttribute("stroke", colour);
+    path.setAttribute("stroke-width", edge.kind === "read" ? 1 : 1.4);
+    path.setAttribute("opacity", edge.kind === "read" ? .5 : .8);
+    path.setAttribute("stroke-linejoin", "round");
+    if (edge.kind === "read") path.setAttribute("stroke-dasharray", "3 5");
+    path.setAttribute("id", `e${index}`);
+    svg.appendChild(path);
+
+    if (edge.kind === "money" || edge.kind === "write" || edge.kind === "out") {
+      const dot = document.createElementNS(NS, "circle");
+      dot.setAttribute("r", edge.kind === "money" ? 3 : 2);
+      dot.setAttribute("fill", colour);
+      dot.setAttribute("opacity", .95);
+      const motion = document.createElementNS(NS, "animateMotion");
+      motion.setAttribute("dur", (edge.kind === "money" ? 2.6 : 3.8) + "s");
+      motion.setAttribute("repeatCount", "indefinite");
+      motion.setAttribute("begin", ((index % 5) * 0.37).toFixed(2) + "s");
+      const walk = document.createElementNS(NS, "mpath");
+      walk.setAttribute("href", "#e" + index);
+      motion.appendChild(walk);
+      dot.appendChild(motion);
+      svg.appendChild(dot);
+    }
+  });
+}
+
+const PANELS = [
+  {id:"c-solana", url:"/live/solana",
+   value:(d) => d.slot.toLocaleString("en-US"),
+   note:(d, at) => `epoch ${d.epoch} · slot ${d.slotInEpoch.toLocaleString("en-US")} of ${d.slotsInEpoch.toLocaleString("en-US")} · read ${at}`},
+  {id:"c-jito", url:"/live/jito",
+   value:(d) => (d.p50_sol == null ? "no value" : `${Math.round(d.p50_sol * 1e9).toLocaleString("en-US")} lamports`),
+   note:(d, at) => `p95 ${d.p95_sol == null ? "no value" : Math.round(d.p95_sol * 1e9).toLocaleString("en-US") + " lamports"} · tip_floor time ${d.time || "none"} · read ${at}`},
+  {id:"c-jupiter", url:"/live/jupiter",
+   value:(d) => d.outAmount ? `${(Number(d.outAmount) / 1e6).toFixed(4)} USDC` : "no route",
+   note:(d, at) => `impact ${d.priceImpactPct == null ? "n/a" : (Number(d.priceImpactPct) * 100).toFixed(4) + " %"} · slippage ${d.slippageBps ?? "n/a"} bps · ${d.routePlan} route step(s) · read ${at}`},
+  {id:"c-base", url:"/live/base",
+   value:(d) => d.block.toLocaleString("en-US"),
+   note:(d, at) => `mainnet.base.org · read ${at}`}
+];
+
+async function readPanel(panel){
+  const card = document.getElementById(panel.id);
+  if (!card) return;
+  const value = card.querySelector(".v");
+  const note = card.querySelector(".n");
+  try{
+    const answer = await fetch(panel.url, {cache:"no-store"});
+    const body = await answer.json();
+    const at = (body.at || "").replace("T", " ").replace("+00:00", " UTC");
+    if (!body.ok) throw new Error(body.error || "read failed");
+    value.textContent = panel.value(body.data);
+    note.textContent = panel.note(body.data, at);
+    card.classList.remove("fail");
+  }catch(error){
+    value.textContent = "read failed";
+    note.textContent = String(error.message || error);
+    card.classList.add("fail");
+  }
+}
+
+async function readAll(){
+  document.getElementById("stamp").textContent = "…";
+  await Promise.all(PANELS.map(readPanel));
+  const now = new Date().toISOString().replace("T", " ").slice(0, 19);
+  document.getElementById("stamp").textContent = now + " UTC";
+}
+
+document.getElementById("again").addEventListener("click", readAll);
+window.addEventListener("load", () => { drawEdges(); readAll(); });
+window.addEventListener("resize", drawEdges);
+setInterval(readAll, 30000);
+</script>
+</body>
+</html>
