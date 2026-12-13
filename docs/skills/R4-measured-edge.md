@@ -25,3 +25,6 @@ Read this before you add or change a route, a venue, a probe size, or a fee line
 ## Where this rule lives
 
 - Long form for every repo that measures a route or states an edge.
+- The two-source price on this repo's money path: `honeycomb/prices.py`. The
+  allowed difference is one named constant there, `MAX_DIVERGENCE_BPS`, and a
+  wider gap refuses the trade with both prices, both sources and the read time.

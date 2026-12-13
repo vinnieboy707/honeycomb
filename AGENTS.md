@@ -40,6 +40,14 @@ the ledger and the queue, and refuses or dispatches. Python 3.12, standard libra
   locally. This account has no runner, so a push records a run, executes 0 steps
   and marks it failure. The local run is the one that proves the tree.
 
+## What gates this repo
+
+GitHub Actions assigns no runner on this account: the account is locked for a
+billing reason (Q-045), so a job is created, never started, and ends as failure
+with 0 steps. CI cannot gate a change here. The gate is
+`python3 scripts/merge_gate.py`, which runs every check, and the checks it runs.
+Never write that CI gates this repo, and never read a green badge as a result.
+
 ## Cloud resources (free tier)
 
 The workspace, the chain reads, the database and the relay are shared by all six repos.

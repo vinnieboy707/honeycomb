@@ -15,9 +15,9 @@ reads a passed proposal and calls `may_execute`. Read R1 and R2 in full below.
 
 The dispatch is the caller between the council and VP. It refuses with a named
 code and sends nothing. Its current codes: `chain_not_enabled`,
-`no_trade_record`, `no_price`, `no_fee_estimate`, `price_moved`, `too_old`,
-`fee_write_failed`. Keep every one of them. Do not add a path that continues
-past a refusal.
+`no_trade_record`, `no_price`, `price_unverified`, `no_fee_estimate`,
+`price_moved`, `too_old`, `fee_write_failed`. Keep every one of them. Do not add
+a path that continues past a refusal.
 
 ## R2 — honeycomb-ops
 
@@ -32,6 +32,11 @@ from an empty read. Never a profit claim from an intent row; only a fill counts.
 
 ## Local paths
 
+- Price: the money path needs two independent sources, in `honeycomb/prices.py`
+  and `config/price_sources.json`. The first source sets the price the hash uses;
+  the second can only refuse. A gap above `MAX_DIVERGENCE_BPS` (50 bps) refuses
+  as `price_unverified` and the log row keeps both prices, both sources and the
+  read time. One failed read is a refusal, never a zero and never a pass.
 - Dispatch row: the gate row goes to `public.trade_dispatch` through its door
   `trade_dispatch_write`, with the proposal id, the trade hash and the gate code.
   The local table `dispatch` is the offline path, for `--proposals` only, and it
@@ -40,6 +45,9 @@ from an empty read. Never a profit claim from an intent row; only a fill counts.
   `honeycomb/fees.py`. A refused fee row turns the release into `fee_write_failed`
   and the run exits non-zero, so no row looks successful when the cost was lost.
 - Fee agreement: `scripts/fee_consistency.py` compares the fee rows with the intents.
+  When `SUPABASE_URL` and `SUPABASE_SECRET_KEY` are not set it exits 2 with
+  `db_unavailable`. That is a missing credential, not a passing check: never
+  report that run as green, and never treat the missing rows as zero findings.
 - Readiness: `scripts/readiness.py` reads the live catalog in `config/live_catalog.json`.
 
 Long form: `docs/skills/R1-money-safe-coding.md`,

@@ -67,10 +67,10 @@ A gate item is a sentence that can be true or false. It is not a plan.
 
 ### S-03 — GitHub, end to end
 
-1. Every workflow file runs on one real push and its result is on record.
+1. Every workflow file is in the tree, and every push records a run; no run has a runner yet.
 2. A push lands and a fresh clone reads the same bytes: file sha equals pushed sha.
-3. A pull runs the CI and fails on a broken test (red case) and passes on a good one.
-4. Branch protection is on `main`, and a direct push without CI is refused.
+3. A pull runs the checks locally and fails on a broken test (red case) and passes on a good one.
+4. Branch protection is `absent` (C-028); a direct push lands, and the local gate stands in front of `main`.
 5. No workflow holds a write token it does not need.
 
 ### S-04 — `CELL WATCH`
@@ -83,8 +83,8 @@ A gate item is a sentence that can be true or false. It is not a plan.
 ### S-05 — Component matrix and CI
 
 1. Every component in `COMPONENTS.md` has an owner cell and a verify command.
-2. `.github/workflows/verify.yml` runs compile, python tests, queue check and governance check.
-3. The workflow fails on a deliberately broken file and passes on a good one.
+2. `.github/workflows/verify.yml` holds compile, python tests, queue check and governance check; it runs them the day a runner is assigned, and today none is.
+3. The local gate fails on a deliberately broken file and passes on a good one.
 4. Every component status is one of `complete`, `partial`, `absent`, with a date or a reason.
 
 ### S-06 — The vote gate

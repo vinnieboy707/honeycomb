@@ -20,6 +20,8 @@ What it refuses, and each refusal is a named code:
     chain_not_enabled   the chain is not in --chains
     no_trade_record     no recorded amount, route and price to check the hash against
     no_price            the price source gave nothing, so nothing is assumed
+    price_unverified    one of the two price sources failed, or the two disagree
+                        by more than the bound in honeycomb/prices.py
     no_fee_estimate     the trade carries no recorded fee, so the cost is unknown
     price_moved         the hash at today's price is not the hash that was voted on
     too_old             passed, but closed longer ago than the window
@@ -63,7 +65,7 @@ from honeycomb.council import (Council, MemoryStore, StoreUnavailable,  # noqa: 
                                store_from_env, tokens_from_env)
 from honeycomb.fees import FeeRefused, record_from_env  # noqa: E402
 from honeycomb.hunt import trade_hash  # noqa: E402
-from honeycomb.rotate import Dexscreener, SourceError  # noqa: E402
+from honeycomb.prices import PriceRefused, two_source_price  # noqa: E402
 from honeycomb.vp import VP  # noqa: E402
 
 CELL = "CELL VP"
@@ -238,7 +240,6 @@ def main(argv: argparse.Namespace) -> int:
     council = Council(store=store, cells=tuple(argv.cells))
     log = CellLog(CELL, backend=SqliteBackend(argv.log_db))
     vp = build_vp(council, log)
-    source = Dexscreener(timeout=argv.timeout)
 
     trades: Dict[str, Any] = {}
     if argv.trades and os.path.exists(argv.trades):
@@ -258,14 +259,27 @@ def main(argv: argparse.Namespace) -> int:
             continue
         seen += 1
         target = str(proposal.get("target_contract") or "")
-        price = None
-        try:
-            price = source.price(target, str(proposal.get("target_chain") or "base"))["price"]
-        except SourceError as error:
-            print("FAIL {} no price: {}".format(proposal["id"], error.code))
+        chain_name = str(proposal.get("target_chain") or "base")
         trade_row = trades.get(str(proposal["id"]))
-        answer = decide(proposal, trade_row, vp, price, chains,
-                        int(argv.window), {})
+        answer = None
+
+        if chain_name.lower() not in chains:
+            answer = {"gate_code": "chain_not_enabled", "allowed": False}
+        else:
+            # Two independent sources, or no price at all. A price one source
+            # could not confirm is not a price, and the reads are kept.
+            price = None
+            try:
+                price = two_source_price(target, chain_name, timeout=argv.timeout)["price"]
+            except PriceRefused as error:
+                print("FAIL {} no verified price: {} {}".format(
+                    proposal["id"], error.code, error.detail))
+                log.log("price refused: " + error.code, level="warn", kind="trade",
+                        rule_id="dispatch.price", context=error.context)
+                answer = {"gate_code": "price_unverified", "allowed": False}
+            if answer is None:
+                answer = decide(proposal, trade_row, vp, price, chains,
+                                int(argv.window), {})
 
         # The cost the trade carries, written through the fee door. A refused
         # fee row turns the release into a refusal: a trade whose cost was not

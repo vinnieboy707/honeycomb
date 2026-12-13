@@ -192,9 +192,9 @@ class FakeStore:
         return []
 
 
-class FakeSource:
-    def price(self, address, chain="base"):
-        return {"price": PRICE, "source": "fake", "at": "now"}
+QUOTE = {"ok": True, "price": PRICE, "verified_by": "geckoterminal",
+         "sources": ["dexscreener", "geckoterminal"],
+         "bound_bps": 50, "spread_bps": 1.2, "at": "2026-12-13T00:00:00Z"}
 
 
 class TestInputGuards(unittest.TestCase):
@@ -303,18 +303,25 @@ class TestLivePass(unittest.TestCase):
         with open(self.trades, "w", encoding="utf-8") as handle:
             json.dump({"1": row}, handle)
 
-    def run_pass(self, store, writer=None):
+    def run_pass(self, store, writer=None, price_side=None):
+        side = price_side or (lambda address, chain, timeout=20.0: dict(QUOTE))
         args = argparse.Namespace(proposals="", trades=self.trades, db=self.db,
                                   log_db=self.log_db, chains="base",
                                   cells=["CELL VP"], window=15, timeout=1.0)
         with mock.patch.object(dispatch_trade, "store_from_env", lambda: store), \
-                mock.patch.object(dispatch_trade, "Dexscreener",
-                                  lambda timeout=20.0: FakeSource()), \
+                mock.patch.object(dispatch_trade, "two_source_price", side), \
                 mock.patch.object(dispatch_trade, "tokens_from_env",
                                   lambda: {"CELL VP": "tok"}), \
                 mock.patch.object(dispatch_trade, "record_from_env",
                                   writer or (lambda row: {"ok": True, "inserted": True})):
             return dispatch_trade.main(args)
+
+    def logged(self):
+        import sqlite3
+        with sqlite3.connect(self.log_db) as conn:
+            conn.row_factory = sqlite3.Row
+            return [dict(row) for row in
+                    conn.execute("SELECT * FROM cell_log ORDER BY id").fetchall()]
 
     def test_a_live_pass_writes_the_gate_row_to_trade_dispatch(self):
         self.write_trades()
@@ -360,6 +367,57 @@ class TestLivePass(unittest.TestCase):
         store = FakeStore([proposal()])
         self.run_pass(store)
         self.assertFalse(os.path.exists(self.db))
+
+    def test_a_price_the_two_sources_disagree_on_is_refused_and_recorded(self):
+        self.write_trades()
+        store = FakeStore([proposal()])
+
+        def side(address, chain, timeout=20.0):
+            raise dispatch_trade.PriceRefused(
+                "price_divergence", "120.0 bps apart, bound 50",
+                {"prices": {"dexscreener": 100.0, "geckoterminal": 101.2},
+                 "sources": ["dexscreener", "geckoterminal"],
+                 "hosts": ["api.dexscreener.com", "api.geckoterminal.com"],
+                 "spread_bps": 119.3, "bound_bps": 50,
+                 "at": "2026-12-13T00:00:00Z", "code": "price_divergence"})
+
+        code = self.run_pass(store, price_side=side)
+        self.assertEqual(code, 0)
+        name, args = store.transport.calls[0]
+        self.assertEqual(args["p_row"]["gate_code"], "price_unverified")
+        rows = [row for row in self.logged() if row["rule_id"] == "dispatch.price"]
+        self.assertEqual(len(rows), 1, "the refusal was not recorded")
+        context = json.loads(rows[0]["context"])
+        self.assertEqual(context["code"], "price_divergence")
+        self.assertEqual(context["prices"], {"dexscreener": 100.0,
+                                             "geckoterminal": 101.2})
+        self.assertEqual(context["sources"], ["dexscreener", "geckoterminal"])
+        self.assertEqual(context["at"], "2026-12-13T00:00:00Z")
+
+    def test_a_failed_price_source_blocks_the_action_and_is_recorded(self):
+        self.write_trades()
+        store = FakeStore([proposal()])
+
+        def side(address, chain, timeout=20.0):
+            raise dispatch_trade.PriceRefused(
+                "price_source_failed", "geckoterminal said unreachable",
+                {"prices": {"dexscreener": 739.54}, "sources": ["dexscreener",
+                 "geckoterminal"], "hosts": ["api.dexscreener.com"],
+                 "failed": "geckoterminal", "why": "unreachable",
+                 "at": "2026-12-13T00:00:00Z", "code": "price_source_failed"})
+
+        code = self.run_pass(store, price_side=side)
+        self.assertEqual(code, 0)
+        name, args = store.transport.calls[0]
+        self.assertEqual(args["p_row"]["gate_code"], "price_unverified")
+        rows = [row for row in self.logged() if row["rule_id"] == "dispatch.price"]
+        self.assertEqual(len(rows), 1)
+        context = json.loads(rows[0]["context"])
+        self.assertEqual(context["code"], "price_source_failed")
+        self.assertEqual(context["failed"], "geckoterminal")
+        self.assertNotIn(0, context["prices"].values(),
+                         "a failed read became a zero")
+        self.assertEqual(list(context["prices"].values()), [739.54])
 
 
 if __name__ == "__main__":
