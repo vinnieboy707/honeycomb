@@ -4,7 +4,7 @@ Read this before you add a chain, widen a scanner, or change a chain setting.
 
 ## When this rule applies
 
-- A file adds or edits a chain entry: `lib/catalog.cjs`, a chain queue row, a chain registry, a chain list in config.
+- A file adds or edits a chain entry: a chain queue row, a chain registry, or a chain list in config. Here that is `config/council/chains.json`.
 - Code adds a new scanner, a new RPC, a new explorer or a new venue for a chain.
 - A reply says a chain is live, supported or ready.
 
