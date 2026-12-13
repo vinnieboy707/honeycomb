@@ -141,6 +141,24 @@ def read_queue() -> dict:
                          "cell": row.get("cell"), "ask": row.get("ask")})
     files = [_repo_file(os.path.join("config", "queue", name)) for name in names]
     blocked = [row["id"] for row in rows if row["state"] == "blocked"]
+
+    # The folder cannot name the groups it ought to hold, so a deleted group
+    # would silently shrink the count. docs/QUEUE.md is rendered from the same
+    # JSON, so an id it names and the folder does not hold means a group file is
+    # gone. A row the doc has not caught up with is not a missing file, so that
+    # direction is not an error.
+    doc = os.path.join(ROOT, "docs", "QUEUE.md")
+    if os.path.exists(doc):
+        with open(doc, "rb") as handle:
+            text = handle.read().decode("utf-8")
+        named = set(re.findall(r"^\|\s*(Q-\d+)\s*\|", text, re.MULTILINE))
+        held = {row["id"] for row in rows if row.get("id")}
+        lost = sorted(named - held)
+        if lost:
+            raise ValueError(
+                "docs/QUEUE.md names {} that config/queue/ does not hold, so a group "
+                "file is missing: {}".format(len(lost), ", ".join(lost)))
+
     return {"asks": len(rows), "by_state": counts, "blocked": blocked,
             "files": files, "rows": rows}
 
@@ -151,6 +169,9 @@ def read_drift() -> dict:
     with open(os.path.join(ROOT, meta["path"]), "rb") as handle:
         text = handle.read().decode("utf-8")
     rows = [line for line in text.splitlines() if re.match(r"^\|\s*E\d+\s*\|", line)]
+    if not rows:
+        # An empty drift table is a broken proof, not a score of nought.
+        raise ValueError("no E rows in {}; the proof cannot be empty".format(meta["path"]))
     failed = [line for line in rows if re.search(r"\|\s*yes\s*\|", line)]
     kept = [line for line in rows if re.search(r"\|\s*no\s*\|", line)]
     tree = re.search(r"tree at\s+`([0-9a-f]{7,40})`", text)
