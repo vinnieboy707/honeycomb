@@ -35,7 +35,10 @@ the ledger and the queue, and refuses or dispatches. Python 3.12, standard libra
 - Local contracts: `honeycomb/AGENTS.md` (money path, vote path), `scripts/AGENTS.md`
   (dispatch, fee checks), `canon/AGENTS.md` (doc ingest).
 - Trigger table: `docs/skills/TRIGGERS.md`. Read the row before you start.
-- Guard: `python3 scripts/check_agent_rules.py`. Run it before you commit.
+- Guard: `python3 scripts/check_agent_rules.py`. Run it before you commit. It is
+  a step in the verify workflow, and `scripts/merge_gate.py` runs the same guard
+  locally. This account has no runner, so a push records a run, executes 0 steps
+  and marks it failure. The local run is the one that proves the tree.
 
 ## Cloud resources (free tier)
 

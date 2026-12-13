@@ -76,7 +76,15 @@ jobs:
       # preinstalled on ubuntu-latest and which the guard uses for
       # scripts/check-rule-tests.mjs. Its sibling-repo comparison finds no
       # sibling here and prints "0 sibling repo(s) compared"; that is the
-      # runner's limit, not a skip, and the check still runs.
+      # runner's limit, not a skip.
+      #
+      # Stated plainly, because it decides what this step is worth: on this
+      # account a push records a run, assigns no runner, executes 0 steps and
+      # marks it failure (run 49177299563: runner_name empty, 0 steps, 2 s).
+      # So this step never executes today. It stays, so the check is there the
+      # day a runner exists, and the local gate is the one that proves the
+      # tree: scripts/merge_gate.py runs the same guard, and so does
+      # scripts/check_rules.py through scripts/check-rule-tests.mjs.
       - name: The agent rules and the tree agree
         run: python3 scripts/check_agent_rules.py
 
