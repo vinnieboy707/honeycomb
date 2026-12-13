@@ -145,6 +145,55 @@
           "fails": "AssertionError: 2.01 != 2.03, when honeycomb/rotate.py drops swap_cost from the break-even price"
         }
       ]
+    },
+    {
+      "id": "R8",
+      "ruleFile": "docs/skills/R8-accuracy-and-persistence.md",
+      "covers": "Each failed read or failed step climbs one rung. Never repeat the same failing method more than twice.",
+      "tests": [
+        {
+          "file": "tests/test_rule_r8.py",
+          "name": "test_a_failed_read_renders_as_failed_never_as_zero_or_empty",
+          "command": "python3 -m unittest tests.test_rule_r8.TestR8AccuracyAndPersistence.test_a_failed_read_renders_as_failed_never_as_zero_or_empty",
+          "fails": "a failed read renders \"0 results\" or an empty list instead of FAILED with the error"
+        },
+        {
+          "file": "tests/test_rule_r8.py",
+          "name": "test_the_ladder_climbs_to_a_different_method_before_it_reports",
+          "command": "python3 -m unittest tests.test_rule_r8.TestR8AccuracyAndPersistence.test_the_ladder_climbs_to_a_different_method_before_it_reports",
+          "fails": "the second attempt repeats the first method and no third method is ever reached"
+        },
+        {
+          "file": "tests/test_rule_r8.py",
+          "name": "test_the_caps_stop_the_seventh_attempt",
+          "command": "python3 -m unittest tests.test_rule_r8.TestR8AccuracyAndPersistence.test_the_caps_stop_the_seventh_attempt",
+          "fails": "a fourth method or a seventh attempt runs, so the caps are gone"
+        },
+        {
+          "file": "tests/test_rule_r8.py",
+          "name": "test_a_money_number_with_one_source_is_refused",
+          "command": "python3 -m unittest tests.test_rule_r8.TestR8AccuracyAndPersistence.test_a_money_number_with_one_source_is_refused",
+          "fails": "one source, or one source read twice, is accepted as a money number"
+        },
+        {
+          "file": "tests/test_rule_r8.py",
+          "name": "test_two_disagreeing_sources_are_refused_with_both_printed",
+          "command": "python3 -m unittest tests.test_rule_r8.TestR8AccuracyAndPersistence.test_two_disagreeing_sources_are_refused_with_both_printed",
+          "fails": "two sources that disagree return a value instead of both and the difference"
+        },
+        {
+          "file": "tests/test_rule_r8.py",
+          "name": "test_a_send_step_is_never_retried",
+          "command": "python3 -m unittest tests.test_rule_r8.TestR8AccuracyAndPersistence.test_a_send_step_is_never_retried",
+          "fails": "the send is called twice, so a failed payment is resent"
+        },
+        {
+          "file": "tests/test_rule_r8.py",
+          "name": "test_the_parameters_come_from_the_one_file",
+          "command": "python3 -m unittest tests.test_rule_r8.TestR8AccuracyAndPersistence.test_the_parameters_come_from_the_one_file",
+          "fails": "a parameter file value is changed or the module stops reading docs/skills/retry-ladder.json"
+        }
+      ]
     }
   ],
   "untested": [

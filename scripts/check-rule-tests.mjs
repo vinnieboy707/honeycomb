@@ -39,7 +39,7 @@ const LIST = process.argv.includes('--list');
 function carriedRules() {
   if (!existsSync(join(ROOT, SKILLS))) return [];
   return readdirSync(join(ROOT, SKILLS))
-    .map((name) => /^R([1-7])-[\w.-]+\.md$/.exec(name))
+    .map((name) => /^R([1-8])-[\w.-]+\.md$/.exec(name))
     .filter(Boolean)
     .map((match) => `R${match[1]}`)
     .sort();

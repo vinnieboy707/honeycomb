@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "rule": "R8",
+  "note": "The only place these values live. docs/skills/R8-accuracy-and-persistence.md prints them; the accuracy module of each repo reads this file. A copy in a script is drift.",
+  "attemptsPerMethod": 2,
+  "methodsPerTarget": 3,
+  "totalAttemptsPerFact": 6,
+  "waitsMs": [1000, 3000, 9000],
+  "timeoutsMs": [20000, 40000],
+  "stepBudgetMs": 300000,
+  "resendSends": false
+}
