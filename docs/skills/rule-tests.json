@@ -149,6 +149,7 @@
     {
       "id": "R8",
       "ruleFile": "docs/skills/R8-accuracy-and-persistence.md",
+      "module": "scripts/accuracy.py",
       "covers": "Each failed read or failed step climbs one rung. Never repeat the same failing method more than twice.",
       "tests": [
         {

@@ -5,6 +5,8 @@ After=network-online.target
 Wants=network-online.target
 
 [Service]
+# A template unit: the instance name is the user that owns /opt/honeycomb.
+#     sudo systemctl enable --now honeycomb-rotate-snapshot@<user>.timer
 Type=oneshot
 User=%i
 WorkingDirectory=/opt/honeycomb

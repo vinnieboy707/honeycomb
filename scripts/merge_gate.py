@@ -57,6 +57,7 @@ CHECKS = (
     ("database snapshot", [sys.executable, "scripts/supabase_audit.py",
                            "--snapshot", "config/supabase_audit.json"]),
     ("every rule has a test", [sys.executable, "scripts/check_rules.py"]),
+    ("agent rules and tree", [sys.executable, "scripts/check_agent_rules.py"]),
     ("no secret in the tree", [sys.executable, "scripts/scan_secrets.py"]),
 )
 

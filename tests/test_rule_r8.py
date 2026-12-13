@@ -23,6 +23,9 @@ def raiser(message):
     return call
 
 
+RULE_MAP = os.path.join(ROOT, "docs", "skills", "rule-tests.json")
+
+
 class TestR8AccuracyAndPersistence(unittest.TestCase):
     def test_a_failed_read_renders_as_failed_never_as_zero_or_empty(self):
         """A stub that throws renders FAILED with the error, not "0 results"."""
@@ -130,6 +133,22 @@ class TestR8AccuracyAndPersistence(unittest.TestCase):
         self.assertEqual(params["timeoutsMs"], [20000, 40000])
         self.assertEqual(params["stepBudgetMs"], 300000)
         self.assertFalse(params["resendSends"])
+
+
+    def test_the_accuracy_module_path_is_named_in_the_rule_map(self):
+        """R8 says rule-tests.json names the module. This proves the name and the file."""
+        import json
+
+        with open(RULE_MAP, "r", encoding="utf-8") as handle:
+            mapping = json.load(handle)
+        entries = [row for row in mapping.get("rules", []) if row.get("id") == "R8"]
+        self.assertEqual(len(entries), 1, "R8 has no single entry in the rule map")
+        module = entries[0].get("module")
+        self.assertEqual(module, "scripts/accuracy.py", "R8 names no accuracy module")
+        named = os.path.realpath(os.path.join(ROOT, module))
+        self.assertTrue(os.path.isfile(named), "the named module does not exist")
+        self.assertEqual(named, os.path.realpath(accuracy.__file__),
+                         "the named module is not the one under test")
 
 
 if __name__ == "__main__":

@@ -138,8 +138,8 @@ as one. S-13 replaces every estimate with a measured number from a timed run.
 | 5 | 5 | Build the image | `Dockerfile` | 10 min | build exits 0 | keep the previous tag |
 | 6 | 6 | Start compose, check `/health` | `docker-compose.yml` | 3 min | image tag recorded | `compose down`, start the old tag |
 | 7 | 7 | Put the proxy in front | `nginx.conf` | 5 min | `/health` and `/sse` answer | restore the previous config |
-| 8 | 8 | Install the unit | `systemd/honeycomb.service` | 2 min | service survives a restart | `systemctl disable` |
-| 9 | 9 | Start the maintenance loop | `systemd` timer | 2 min | first `check` row lands | stop the timer |
+| 8 | 8 | Install the unit | `systemd/honeycomb-rotate-snapshot@.service` | 2 min | service survives a restart | `systemctl disable` |
+| 9 | 9 | Start the maintenance loop | `systemd/honeycomb-maintenance@.timer` | 2 min | first `check` row lands | stop the timer |
 | 10 | 10 | Outside check, all surfaces | `CELL WATCH` | 5 min | every row `complete` | step 7 rollback |
 
 Total, estimated: **about 45 minutes** of wall time, with no downtime window

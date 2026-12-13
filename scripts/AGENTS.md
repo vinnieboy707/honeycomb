@@ -15,8 +15,9 @@ reads a passed proposal and calls `may_execute`. Read R1 and R2 in full below.
 
 The dispatch is the caller between the council and VP. It refuses with a named
 code and sends nothing. Its current codes: `chain_not_enabled`,
-`no_trade_record`, `no_price`, `no_fee_estimate`, `price_moved`, `too_old`.
-Keep every one of them. Do not add a path that continues past a refusal.
+`no_trade_record`, `no_price`, `no_fee_estimate`, `price_moved`, `too_old`,
+`fee_write_failed`. Keep every one of them. Do not add a path that continues
+past a refusal.
 
 ## R2 — honeycomb-ops
 
@@ -31,8 +32,14 @@ from an empty read. Never a profit claim from an intent row; only a fill counts.
 
 ## Local paths
 
-- Dispatch row: proposal id, trade hash, gate code, allowed, time.
-- Fee agreement: `scripts/fee_consistency.py` compares the fee rows with the fills.
+- Dispatch row: the gate row goes to `public.trade_dispatch` through its door
+  `trade_dispatch_write`, with the proposal id, the trade hash and the gate code.
+  The local table `dispatch` is the offline path, for `--proposals` only, and it
+  is not written when the ledger is. A ledger row the door refused exits non-zero.
+- Fee call site: `record_fee()` in `scripts/dispatch_trade.py` is the one caller of
+  `honeycomb/fees.py`. A refused fee row turns the release into `fee_write_failed`
+  and the run exits non-zero, so no row looks successful when the cost was lost.
+- Fee agreement: `scripts/fee_consistency.py` compares the fee rows with the intents.
 - Readiness: `scripts/readiness.py` reads the live catalog in `config/live_catalog.json`.
 
 Long form: `docs/skills/R1-money-safe-coding.md`,

@@ -1,0 +1,12 @@
+[Unit]
+Description=Honeycomb maintenance check every 15 minutes
+Documentation=docs/SESSIONS.md S-08
+
+[Timer]
+OnCalendar=*:0/15
+AccuracySec=1min
+Persistent=true
+Unit=honeycomb-maintenance@%i.service
+
+[Install]
+WantedBy=timers.target

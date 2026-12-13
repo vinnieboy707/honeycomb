@@ -24,6 +24,12 @@ What it refuses, and each refusal is a named code:
     price_moved         the hash at today's price is not the hash that was voted on
     too_old             passed, but closed longer ago than the window
     not_passed          the gate says the vote did not pass
+    fee_write_failed    the fee row the trade carries was refused by the fee door
+
+The gate row goes to public.trade_dispatch through its own door
+(`trade_dispatch_write`), as docs/CONTRACT.md 248 says. When a live store is
+used, that row is the only record: the local sqlite table is the offline path,
+for `--proposals`, and it is not written when the ledger is.
 
 The fee is a gate input, not part of the trade hash. The hash says which
 trade was voted on: chain, target, amount, route and price. The fee says what
@@ -48,18 +54,20 @@ import sqlite3
 import sys
 import time
 from datetime import datetime, timedelta, timezone
-from typing import Any, Dict, List, Optional
+from typing import Any, Callable, Dict, List, Optional
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from honeycomb.cell_log import CellLog, SqliteBackend  # noqa: E402
 from honeycomb.council import (Council, MemoryStore, StoreUnavailable,  # noqa: E402
-                               store_from_env)
+                               store_from_env, tokens_from_env)
+from honeycomb.fees import FeeRefused, record_from_env  # noqa: E402
 from honeycomb.hunt import trade_hash  # noqa: E402
 from honeycomb.rotate import Dexscreener, SourceError  # noqa: E402
 from honeycomb.vp import VP  # noqa: E402
 
 CELL = "CELL VP"
+DISPATCH_RPC = "trade_dispatch_write"
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS dispatch (
@@ -95,6 +103,67 @@ def write_row(db: str, row: Dict[str, Any]) -> int:
         return int(cursor.lastrowid)
 
 
+def write_ledger(store: Any, row: Dict[str, Any],
+                 tokens: Optional[Dict[str, str]] = None,
+                 cell: str = CELL) -> Dict[str, Any]:
+    """Write the gate row to public.trade_dispatch through its door.
+
+    Returns {"ok": bool, "code": str}. It never raises, it never falls back to
+    the local table, and it never reports a row it did not write.
+    """
+    transport = getattr(store, "transport", None)
+    if transport is None:
+        return {"ok": False, "code": "no_transport"}
+    token = (tokens or {}).get(cell)
+    if not token:
+        return {"ok": False, "code": "no_token"}
+    try:
+        answer = transport.rpc(DISPATCH_RPC, {
+            "p_cell": cell,
+            "p_token": token,
+            "p_row": {
+                "proposal_id": int(row["proposal_id"]),
+                "trade_hash": str(row["trade_hash"]),
+                "gate_code": str(row["gate_code"]),
+                "source_project": "honeycomb",
+            },
+        })
+    except StoreUnavailable as error:
+        return {"ok": False, "code": error.code}
+    except Exception:  # noqa: BLE001 - any failure is the same failure
+        return {"ok": False, "code": "dispatch_write_failed"}
+    if not isinstance(answer, dict) or not answer.get("ok"):
+        return {"ok": False,
+                "code": str((answer or {}).get("code") or "dispatch_write_failed")}
+    return {"ok": True, "code": "ok", "id": answer.get("id")}
+
+
+def record_fee(row: Any,
+               writer: Optional[Callable[[Dict[str, Any]], Any]] = None) -> Dict[str, Any]:
+    """Write one fee row through the fee door. Returns {"ok", "code"}.
+
+    This is the one call site of honeycomb.fees in this repo. A refusal is a
+    named code, never a quiet skip: a trade whose cost was not recorded must not
+    look released.
+    """
+    if not isinstance(row, dict):
+        return {"ok": False, "code": "bad_fee_row"}
+    if writer is None:
+        writer = record_from_env
+    try:
+        answer = writer(row)
+    except FeeRefused as error:
+        return {"ok": False, "code": error.code}
+    except StoreUnavailable as error:
+        return {"ok": False, "code": error.code}
+    except Exception:  # noqa: BLE001 - any failure is the same failure
+        return {"ok": False, "code": "fee_write_failed"}
+    if not isinstance(answer, dict) or not answer.get("ok"):
+        return {"ok": False,
+                "code": str((answer or {}).get("code") or "fee_write_failed")}
+    return {"ok": True, "code": "ok", "inserted": answer.get("inserted")}
+
+
 def build_vp(council: Council, log: CellLog) -> VP:
     """Give VP what its constructor asks for, by name, and nothing else."""
     wanted = {"council": council, "log": log, "store": council.store}
@@ -122,7 +191,17 @@ def decide(proposal: Dict[str, Any], trade: Optional[Dict[str, Any]],
         return {"gate_code": "no_fee_estimate", "allowed": False}
     if fee_value <= 0:
         return {"gate_code": "no_fee_estimate", "allowed": False}
-    moved = trade_hash(chain, target, float(trade["amount_usd"]), str(trade["route"]), price)
+    # A row without its amount or its route is not a trade record. A missing
+    # key is a refusal with a name, never a KeyError on the way to the hash.
+    amount = trade.get("amount_usd")
+    route = str(trade.get("route") or "").strip()
+    if amount is None or str(amount).strip() == "" or not route:
+        return {"gate_code": "no_trade_record", "allowed": False}
+    try:
+        amount_usd = float(amount)
+    except (TypeError, ValueError):
+        return {"gate_code": "no_trade_record", "allowed": False}
+    moved = trade_hash(chain, target, amount_usd, route, price)
     if moved != digest:
         return {"gate_code": "price_moved", "allowed": False}
     if proposal.get("state") == "passed" and proposal.get("closed_at"):
@@ -167,7 +246,11 @@ def main(argv: argparse.Namespace) -> int:
             trades = {str(key): value for key, value in json.load(handle).items()}
 
     chains = [part.strip().lower() for part in argv.chains.split(",") if part.strip()]
+    tokens = tokens_from_env()
+    live = hasattr(store, "transport")
     seen = 0
+    ledger_failed = 0
+    fee_failed = 0
     for proposal in store.proposals():
         if proposal.get("kind") != "trade":
             continue
@@ -180,27 +263,53 @@ def main(argv: argparse.Namespace) -> int:
             price = source.price(target, str(proposal.get("target_chain") or "base"))["price"]
         except SourceError as error:
             print("FAIL {} no price: {}".format(proposal["id"], error.code))
-        answer = decide(proposal, trades.get(str(proposal["id"])), vp, price, chains,
+        trade_row = trades.get(str(proposal["id"]))
+        answer = decide(proposal, trade_row, vp, price, chains,
                         int(argv.window), {})
-        write_row(argv.db, {"proposal_id": proposal["id"],
-                            "trade_hash": proposal.get("change_hash", ""),
-                            "gate_code": answer["gate_code"], "allowed": answer["allowed"],
-                            "chain": proposal.get("target_chain", ""), "target": target,
-                            "at": now_iso()})
+
+        # The cost the trade carries, written through the fee door. A refused
+        # fee row turns the release into a refusal: a trade whose cost was not
+        # recorded must not leave a row that looks successful.
+        if answer["allowed"] and isinstance(trade_row, dict) and "fee_row" in trade_row:
+            written_fee = record_fee(trade_row.get("fee_row"))
+            if not written_fee["ok"]:
+                print("FAIL {} fee not written: {}".format(
+                    proposal["id"], written_fee["code"]))
+                answer = {"gate_code": "fee_write_failed", "allowed": False}
+                fee_failed += 1
+
+        row = {"proposal_id": proposal["id"],
+               "trade_hash": proposal.get("change_hash", ""),
+               "gate_code": answer["gate_code"], "allowed": answer["allowed"],
+               "chain": proposal.get("target_chain", ""), "target": target,
+               "at": now_iso()}
+
+        if live:
+            # The ledger row, through its door. No fallback: a gate row the
+            # ledger did not take is a failure and the exit code says so.
+            recorded = write_ledger(store, row, tokens)
+            if not recorded["ok"]:
+                print("FAIL {} trade_dispatch not written: {}".format(
+                    proposal["id"], recorded["code"]))
+                ledger_failed += 1
+        else:
+            write_row(argv.db, row)
         print("{:<4} {:<20} allowed={} {}".format(
             proposal["id"], answer["gate_code"], answer["allowed"],
             target[:12]))
 
-    print("{} proposal(s) read, dispatch rows written to {} (ids as read)".format(
-        seen, argv.db))
-    return 0
+    where = "public.trade_dispatch" if live else argv.db
+    print("{} proposal(s) read, dispatch rows to {} ({} ledger failure(s), "
+          "{} fee failure(s))".format(seen, where, ledger_failed, fee_failed))
+    return 1 if (ledger_failed or fee_failed) else 0
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="hand a passed trade to VP, and stop there")
     parser.add_argument("--proposals", default="")
     parser.add_argument("--trades", default="")
-    parser.add_argument("--db", default="dispatch.db")
+    parser.add_argument("--db", default="dispatch.db",
+                        help="the local append-only table, used only for --proposals")
     parser.add_argument("--log-db", default="vault_store.db")
     parser.add_argument("--chains", default="base")
     parser.add_argument("--cells", nargs="*", default=["CELL VP", "CELL SUPABASE",

@@ -7,7 +7,7 @@ OnCalendar=hourly
 AccuracySec=1min
 RandomizedDelaySec=30
 Persistent=true
-Unit=honeycomb-rotate-snapshot.service
+Unit=honeycomb-rotate-snapshot@%i.service
 
 [Install]
 WantedBy=timers.target

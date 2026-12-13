@@ -103,7 +103,7 @@ A gate item is a sentence that can be true or false. It is not a plan.
 
 ### S-08 — The loop
 
-1. A systemd unit runs `python -m honeycomb.maintenance check` on a schedule.
+1. The unit `systemd/honeycomb-maintenance@.service` runs `python3 -m honeycomb.maintenance check` every 15 minutes.
 2. Exit 0 and exit 1 both appear in `cell_log` under one rule id.
 3. A stopped loop is a failure, not a quiet day.
 4. No loop runs inside this chat.

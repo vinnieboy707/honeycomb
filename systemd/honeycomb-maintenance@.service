@@ -1,0 +1,25 @@
+[Unit]
+Description=Honeycomb maintenance check, one pass
+Documentation=docs/SESSIONS.md S-08
+After=network-online.target
+
+[Service]
+# A template unit: the instance name is the user that owns /opt/honeycomb.
+#     sudo systemctl enable --now honeycomb-maintenance@<user>.timer
+Type=oneshot
+User=%i
+WorkingDirectory=/opt/honeycomb
+Environment=HONEYCOMB_CELL_LOG_DB=/opt/honeycomb/vault_store.db
+ExecStart=/usr/bin/python3 -m honeycomb.maintenance check
+TimeoutStartSec=120
+Nice=10
+
+# It reads the log and prints. It writes no row.
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/opt/honeycomb
+
+[Install]
+WantedBy=timers.target

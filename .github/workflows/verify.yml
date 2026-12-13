@@ -71,6 +71,15 @@ jobs:
       - name: Every rule names the test that holds it
         run: python3 scripts/check_rules.py
 
+      # The guard root AGENTS.md tells an agent to run before a commit. It
+      # reads the tree and needs one thing this runner has: node, which is
+      # preinstalled on ubuntu-latest and which the guard uses for
+      # scripts/check-rule-tests.mjs. Its sibling-repo comparison finds no
+      # sibling here and prints "0 sibling repo(s) compared"; that is the
+      # runner's limit, not a skip, and the check still runs.
+      - name: The agent rules and the tree agree
+        run: python3 scripts/check_agent_rules.py
+
       - name: No secret value in the tree
         run: python3 scripts/scan_secrets.py
 
