@@ -115,6 +115,20 @@ and Solana have **nothing** in this repo"), so nothing here duplicates a source.
 | 52 | Solana docs — MEV protection | https://solana.com/docs/defi/mev-protection | 2026-12-13 | sandwiching on Solana uses bundles; `jitodontfront` helps, not guarantees |
 | 53 | Solana docs source repository | https://github.com/solana-foundation/solana-com/tree/5de0b5f1dc2eeae4ee4c4057d6dfa8e54b0a5b3e | 2026-12-13 | the page text for the 16 blocked solana.com URLs, pinned at a commit |
 
+## 8. Program addresses — `08-program-addresses.md`
+
+| # | Source | URL | Fetched | One line: what it teaches |
+| --- | --- | --- | --- | --- |
+| 54 | Kamino klend — program id | https://github.com/Kamino-Finance/klend/blob/c3258aaa/programs/klend/src/lib.rs | 2026-12-13 | `declare_id!` gives the klend program, and the staging build's id |
+| 55 | Project 0 (MarginFi) — Program Addresses | https://docs.0.xyz/llms.mdx/protocol-overview/program-addresses | 2026-12-13 | the marginfi v2 program id and its staging twin |
+| 56 | Save — Main Pools | https://docs.save.finance/architecture/addresses/mainnet/main-pools.md | 2026-12-13 | the main pool market, vault, oracles and every reserve |
+| 57 | Save — Mainnet glossary | https://docs.save.finance/architecture/addresses/mainnet.md | 2026-12-13 | what each address class means (market, vault, reserve) |
+| 58 | Raydium — Program addresses | https://docs.raydium.io/reference/program-addresses | 2026-12-13 | the one page that lists every Raydium program id verbatim |
+| 59 | Orca — protocol constants | https://docs.orca.so/llms.txt | 2026-12-13 | the Whirlpools program id for all networks |
+| 60 | Meteora — DLMM program IDs | https://docs.meteora.ag/developer-guides/dlmm/index | 2026-12-13 | the `lb_clmm` program id, the same on mainnet and devnet |
+| 61 | Jupiter Lend — Program addresses | https://developers.jup.ag/docs/lend/program-addresses | 2026-12-13 | seven Jupiter Lend program ids for the main market |
+| 62 | Solana mainnet RPC — getAccountInfo | https://api.mainnet-beta.solana.com | 2026-12-13 | a read of each program and account, recorded as executable and owner |
+
 ---
 
 ## Documents in this archive, with hashes
@@ -134,14 +148,20 @@ its own hash.
 | `07-failure-modes.md` | `b17efbce1f425ffb58e85bb72a39301334db1daf5611c9bd557f00b8c4b5bb58` | 52 plus the fee and slippage sources |
 | `claims.md` | `6c0dcbeae215c4f02487502b71fe90c1602bef986b3a097f2a878d1a2caf37ff` | all |
 | `not-fetched.md` | `31a712a62269c62ee1b46bca6ac52a2e871cee140ff4b32d00413963a327436e` | the failures |
+| `08-program-addresses.md` | `5580bbfa8ea34d692c722e0145d37621332fa8af89d1b1145e363bcbcf5150ed` | 54–62 |
 | `docs/solana-readme.md` | `97a3dee66e55b650e4e86531e27f05ee6f5f22d9d7e176373764e0595e237541` | the ten facts |
 
 ## The count
 
-- Sources fetched and used: **52** documents and API endpoints, plus the
-  `solana-com` source repository at a pinned commit (row 53). That repository
-  supplies the page text for 16 of the 18 solana.com URLs the live site refused;
-  the two it does not cover were not needed for any claim.
+- Sources fetched and used: **61** documents, source files and API endpoints,
+  plus the `solana-com` source repository at a pinned commit (row 53). That
+  repository supplies the page text for 16 of the 18 solana.com URLs the live
+  site refused; the two it does not cover were not needed for any claim.
+- Program and account addresses: **25**, every one with a source page or file.
+  **21** of them were also read on chain on 2026-12-13, and the file records what
+  the chain answered. Two addresses are named as **not sourced** in
+  `08-program-addresses.md` §4: the Jupiter v6 aggregator program id and the
+  Kamino per-market addresses. They are not written anywhere in this archive.
 - URLs that failed: **35** — 21 blocked (18 solana.com with HTTP 429, 3 Kamino
   with HTTP 403), 11 that do not exist at the path guessed (404), and 3 that the
   host refused or served in a broken shape (2 × HTTP 400 on `docs.solend.fi`, 1
