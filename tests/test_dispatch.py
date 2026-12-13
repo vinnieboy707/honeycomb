@@ -194,7 +194,11 @@ class FakeStore:
 
 QUOTE = {"ok": True, "price": PRICE, "verified_by": "geckoterminal",
          "sources": ["dexscreener", "geckoterminal"],
-         "bound_bps": 50, "spread_bps": 1.2, "at": "2026-12-13T00:00:00Z"}
+         "bound_bps": 50, "spread_bps": 1.2, "at": "2026-12-13T00:00:00Z",
+         "fresh": [True, True],
+         "used": [{"source": "dexscreener", "price": PRICE, "fresh": True, "age_s": 0.0},
+                  {"source": "geckoterminal", "price": PRICE, "fresh": True, "age_s": 0.0}],
+         "failed": {}}
 
 
 class TestInputGuards(unittest.TestCase):
@@ -361,6 +365,24 @@ class TestLivePass(unittest.TestCase):
         code = self.run_pass(store, writer=called.append)
         self.assertEqual(code, 0)
         self.assertEqual(called, [], "the dispatch invented a fee row")
+
+    def test_the_price_is_logged_fresh_or_cached_with_its_age(self):
+        self.write_trades()
+        store = FakeStore([proposal()])
+        cached_quote = dict(QUOTE)
+        cached_quote["fresh"] = [True, False]
+        cached_quote["used"] = [
+            {"source": "dexscreener", "price": PRICE, "fresh": True, "age_s": 0.0},
+            {"source": "geckoterminal", "price": PRICE, "fresh": False, "age_s": 41.5}]
+        code = self.run_pass(store, price_side=lambda a, c, timeout=20.0: dict(cached_quote))
+        self.assertEqual(code, 0)
+        rows = [row for row in self.logged() if row["rule_id"] == "dispatch.price"]
+        self.assertEqual(len(rows), 1, "the price provenance was not logged")
+        context = json.loads(rows[0]["context"])
+        self.assertEqual(context["fresh"], [True, False])
+        gecko = [row for row in context["used"] if row["source"] == "geckoterminal"][0]
+        self.assertFalse(gecko["fresh"], "a cached price was logged as fresh")
+        self.assertEqual(gecko["age_s"], 41.5)
 
     def test_a_ledger_row_the_door_took_is_the_only_record(self):
         self.write_trades()

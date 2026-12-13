@@ -1,6 +1,6 @@
 {
-  "note": "The two price sources the money path asks. They must not share a host, a provider or a cache: two reads of one provider are one read, and a test fails when these two drift into a copy of each other. The first source sets the price the trade hash uses. The second can only refuse. The bound between them lives in honeycomb/prices.py, so it is one named constant in code, not a value here.",
-  "schema": 1,
+  "note": "The price sources the money path asks. No two may share a host, a provider or a cache: two reads of one provider are one read, and a test fails when these drift into a copy of each other. Two of the sources must answer and agree; the first agreeing source sets the price the trade hash uses. The bound and the cache life live in honeycomb/prices.py, so each is one named constant in code, not a value here.",
+  "schema": 2,
   "sources": [
     {
       "name": "dexscreener",
@@ -13,6 +13,12 @@
       "host": "api.geckoterminal.com",
       "reader": "honeycomb.prices.GeckoTerminal",
       "why": "A different provider on a different host, with its own urllib call and no shared cache."
+    },
+    {
+      "name": "defillama",
+      "host": "coins.llama.fi",
+      "reader": "honeycomb.prices.DefiLlama",
+      "why": "A third provider, free and keyless, so a rate limit on one source cannot jam the gate."
     }
   ]
 }

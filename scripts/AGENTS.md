@@ -33,11 +33,14 @@ from an empty read. Never a profit claim from an intent row; only a fill counts.
 ## Local paths
 
 - Price: the money path needs two independent sources, in `honeycomb/prices.py`
-  and `config/price_sources.json`. The first source sets the price the hash uses;
-  the second can only refuse. A gap above `MAX_DIVERGENCE_BPS` (50 bps) refuses
-  as `price_unverified` and the log row keeps both prices, both sources and the
+  and `config/price_sources.json`. Three are named and two must answer and
+  agree; the first agreeing source sets the price the hash uses, and the others
+  can only refuse. A gap above `MAX_DIVERGENCE_BPS` (70 bps) refuses as
+  `price_unverified` and the log row keeps both prices, both sources and the
   read time. One failed read is a refusal, never a zero and never a pass.
-  When a source refuses, the trade waits: it does not spend.
+  A rate-limited read may use the last good price for that source while it is
+  younger than `CACHE_MAX_AGE_SECONDS` (90 s); the log says fresh or cached and
+  the age. When a source refuses, the trade waits: it does not spend.
 - Dispatch row: the gate row goes to `public.trade_dispatch` through its door
   `trade_dispatch_write`, with the proposal id, the trade hash and the gate code.
   The local table `dispatch` is the offline path, for `--proposals` only, and it

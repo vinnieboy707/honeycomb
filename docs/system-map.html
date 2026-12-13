@@ -164,10 +164,10 @@
   <div class="path">
     <div class="step"><div class="num">01</div><div class="name">Watch</div>
       <div class="what">chronos reads pools over Base RPC at the pace in <code>honeycomb/pace.py</code></div>
-      <div class="gate">writes <code>chain_observations</code></div></div>
+      <div class="gate">the <code>chain_observations</code> door exists in <code>supabase/sql/contract.sql</code> (no caller yet)</div></div>
     <div class="step"><div class="num">02</div><div class="name">Find</div>
       <div class="what">a score and a reason, one row per candidate</div>
-      <div class="gate">writes <code>chain_candidates</code></div></div>
+      <div class="gate">the <code>chain_candidates</code> door exists (no caller yet)</div></div>
     <div class="step"><div class="num">03</div><div class="name">Filter</div>
       <div class="what"><code>dispatch_trade.py</code> refuses <code>no_fee_estimate</code>, <code>price_moved</code>, <code>too_old</code>, <code>not_passed</code>, <code>chain_not_enabled</code></div>
       <div class="gate">a fee in dollars or no trade</div></div>
@@ -179,13 +179,13 @@
       <div class="gate">writes <code>trade_dispatch</code></div></div>
     <div class="step"><div class="num">06</div><div class="name">Execute</div>
       <div class="what">the keeper signs; the block is the proof, and block recovery reads it</div>
-      <div class="gate">writes <code>chain_fills</code>, <code>chain_gas</code></div></div>
+      <div class="gate">the <code>chain_fills</code> and <code>chain_gas</code> doors exist (no caller yet)</div></div>
     <div class="step"><div class="num">07</div><div class="name">Cost</div>
       <div class="what">gas and slippage recorded in the native unit and in dollars</div>
       <div class="gate">writes <code>fee_ledger</code></div></div>
     <div class="step"><div class="num">08</div><div class="name">Cash</div>
       <div class="what">fill minus every recorded cost; the number a human reads</div>
-      <div class="gate">a <code>chain_alerts</code> row goes to the phone</div></div>
+      <div class="gate">the <code>chain_alerts</code> door exists (no caller yet)</div></div>
   </div>
 
   <h2><b>The wiring</b> — who writes what, and where a pulse would go

@@ -270,7 +270,23 @@ def main(argv: argparse.Namespace) -> int:
             # could not confirm is not a price, and the reads are kept.
             price = None
             try:
-                price = two_source_price(target, chain_name, timeout=argv.timeout)["price"]
+                quote = two_source_price(target, chain_name, timeout=argv.timeout)
+                price = quote["price"]
+                # Fresh or cached, and how old. A cached price is never logged
+                # as a fresh one.
+                log.log("price ok: {} from {} ({} bps, {})".format(
+                            price, quote["verified_by"], quote["spread_bps"],
+                            "fresh" if all(quote["fresh"]) else "cached"),
+                        level="info", kind="trade", rule_id="dispatch.price",
+                        context={"price": price,
+                                 "sources": quote["sources"],
+                                 "verified_by": quote["verified_by"],
+                                 "spread_bps": quote["spread_bps"],
+                                 "bound_bps": quote["bound_bps"],
+                                 "fresh": quote["fresh"],
+                                 "used": quote["used"],
+                                 "failed": quote["failed"],
+                                 "at": quote["at"]})
             except PriceRefused as error:
                 print("FAIL {} no verified price: {} {}".format(
                     proposal["id"], error.code, error.detail))
