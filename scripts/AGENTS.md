@@ -32,6 +32,11 @@ from an empty read. Never a profit claim from an intent row; only a fill counts.
 
 ## Local paths
 
+- Price sample and bound: `scripts/price_sample.py` writes one JSON line per
+  token and source (a 429 is an error line, not a missing round) and
+  `scripts/price_bound.py` prints the per-token p50/p95/max and a recommended
+  bound. The second only recommends: a bound change is made by hand, with the
+  measurement pasted beside it. See `docs/PRICE-BOUND.md`.
 - Price: the money path needs two independent sources, in `honeycomb/prices.py`
   and `config/price_sources.json`. Three are named and two must answer and
   agree; the first agreeing source sets the price the hash uses, and the others

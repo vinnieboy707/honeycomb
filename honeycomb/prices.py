@@ -84,10 +84,11 @@ SOURCES_NEEDED = 2
 # 46.26 bps; bound = 46.26 x 1.5 = 69.4, rounded up to 70. The full per-token
 # table is in docs/skills/R4-measured-edge.md.
 #
-# PROVISIONAL: 82 s and n = 54 is a small sample, and GeckoTerminal answered
-# http_429 on 50 of 60 reads, so most pairs are Dexscreener with DefiLlama.
-# Re-measure over a longer window and set the bound again. The number is a
-# ceiling on disagreement, not a profit target, and it never widens a gate.
+# PROVISIONAL until it is re-measured on a longer window: 82 s and n = 54 is a
+# small sample, and GeckoTerminal answered http_429 on 50 of 60 reads, so most
+# pairs are Dexscreener with DefiLlama. docs/PRICE-BOUND.md has the two commands
+# for an hour-long sample and the recompute. The number is a ceiling on
+# disagreement, not a profit target, and it never widens a gate.
 MAX_DIVERGENCE_BPS = 70
 
 # 90 seconds. A rate limit is routine here, not an outage: in the 2026-12-13
