@@ -8,11 +8,22 @@ Serves docs/system-map.html and four read-only endpoints:
     /live/jupiter   a live SOL to USDC quote from the keyless Jupiter API
     /live/base      eth_blockNumber from a public Base RPC
 
+Four more endpoints answer from the repository's own recorded files, not from
+the chain:
+
+    /live/queue     config/queue/*.json          every ask, grouped by state
+    /live/drift     docs/AUDIT-MISMATCHES.md     how many drift rows failed
+    /live/audit     config/supabase_audit.json   tables, views, gated writers
+    /live/catalog   config/live_catalog.json     notify triggers and the capture time
+    /live/archive   canon/solana/00-index.md     the archive's documents and source rows
+
 Why a server at all: the browser blocks three of those hosts (no CORS header),
 so the page cannot fetch them itself. This process fetches them, and returns the
 upstream status and the time of the read with the data. When a read fails the
 answer carries the error text, and the page shows the error. It never shows a
-made-up number in place of a failed read.
+made-up number in place of a failed read. Every file answer carries the file's
+sha256 and its last-changed time, so a reader can check the number against the
+file.
 
     python3 scripts/system_map.py --port 3005
 
@@ -24,8 +35,10 @@ Architect: Vinny (Founder & CTO / vinnieboy707).
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
+import re
 import urllib.error
 import urllib.request
 from datetime import datetime, timezone
@@ -100,8 +113,99 @@ def read_base() -> dict:
     return {"block": int(body["result"], 16)}
 
 
+def _repo_file(relative: str) -> dict:
+    """One real file: its hash, its size and the time it last changed."""
+    path = os.path.join(ROOT, relative)
+    with open(path, "rb") as handle:
+        body = handle.read()
+    return {"path": relative,
+            "sha256": hashlib.sha256(body).hexdigest(),
+            "bytes": len(body),
+            "changed": datetime.fromtimestamp(os.path.getmtime(path), timezone.utc)
+                       .isoformat(timespec="seconds")}
+
+
+def read_queue() -> dict:
+    """The queue as it stands in config/queue/: every ask, grouped by state."""
+    folder = os.path.join(ROOT, "config", "queue")
+    names = sorted(name for name in os.listdir(folder) if name.endswith(".json"))
+    counts: dict[str, int] = {}
+    rows: list[dict] = []
+    for name in names:
+        with open(os.path.join(folder, name), "rb") as handle:
+            group = json.loads(handle.read().decode("utf-8"))
+        for row in group.get("rows") or []:
+            state = row.get("state") or "no state"
+            counts[state] = counts.get(state, 0) + 1
+            rows.append({"id": row.get("id"), "state": state,
+                         "cell": row.get("cell"), "ask": row.get("ask")})
+    files = [_repo_file(os.path.join("config", "queue", name)) for name in names]
+    blocked = [row["id"] for row in rows if row["state"] == "blocked"]
+    return {"asks": len(rows), "by_state": counts, "blocked": blocked,
+            "files": files, "rows": rows}
+
+
+def read_drift() -> dict:
+    """The E-series in docs/AUDIT-MISMATCHES.md: how many rows failed on drift."""
+    meta = _repo_file("docs/AUDIT-MISMATCHES.md")
+    with open(os.path.join(ROOT, meta["path"]), "rb") as handle:
+        text = handle.read().decode("utf-8")
+    rows = [line for line in text.splitlines() if re.match(r"^\|\s*E\d+\s*\|", line)]
+    failed = [line for line in rows if re.search(r"\|\s*yes\s*\|", line)]
+    kept = [line for line in rows if re.search(r"\|\s*no\s*\|", line)]
+    tree = re.search(r"tree at\s+`([0-9a-f]{7,40})`", text)
+    return {"rows": len(rows), "failed": len(failed), "kept": len(kept),
+            "tree": tree.group(1) if tree else None, "file": meta}
+
+
+def read_audit() -> dict:
+    """The database audit capture: tables, views, triggers, gated writers."""
+    meta = _repo_file("config/supabase_audit.json")
+    with open(os.path.join(ROOT, meta["path"]), "rb") as handle:
+        body = json.loads(handle.read().decode("utf-8"))
+    functions = body.get("functions") or []
+    captured = re.search(r"captured\s+(\d{4}-\d{2}-\d{2})", body.get("_what") or "")
+    return {"tables": len(body.get("tables") or []),
+            "views": len(body.get("views") or []),
+            "triggers": len(body.get("triggers") or []),
+            "functions": len(functions),
+            "gated_writers": len([f for f in functions if f.get("gated")]),
+            "anon_writers": len([f for f in functions if f.get("anon") and f.get("writes")]),
+            "captured": captured.group(1) if captured else None,
+            "file": meta}
+
+
+def read_catalog() -> dict:
+    """The push catalog capture: the notify function and the triggers that fire it."""
+    meta = _repo_file("config/live_catalog.json")
+    with open(os.path.join(ROOT, meta["path"]), "rb") as handle:
+        body = json.loads(handle.read().decode("utf-8"))
+    return {"triggers": len(body.get("triggers") or []),
+            "functions": len(body.get("functions") or []),
+            "topic": body.get("notify_topic"),
+            "captured": body.get("_captured_at"),
+            "trigger_rows": body.get("triggers") or [],
+            "file": meta}
+
+
+def read_archive() -> dict:
+    """The Solana archive: its documents and the source rows in the index."""
+    folder = os.path.join(ROOT, "canon", "solana")
+    names = sorted(name for name in os.listdir(folder) if name.endswith(".md"))
+    index_path = os.path.join(folder, "00-index.md")
+    with open(index_path, "rb") as handle:
+        text = handle.read().decode("utf-8")
+    rows = [line for line in text.splitlines() if re.match(r"^\|\s*\d+\s*\|", line)]
+    me = _repo_file("canon/solana/00-index.md")
+    me["documents"] = names
+    return {"documents": len(names), "source_rows": len(rows), "file": me}
+
+
 READS = {"solana": read_solana, "jito": read_jito,
-         "jupiter": read_jupiter, "base": read_base}
+         "jupiter": read_jupiter, "base": read_base,
+         "queue": read_queue, "drift": read_drift,
+         "audit": read_audit, "catalog": read_catalog,
+         "archive": read_archive}
 
 
 class Handler(SimpleHTTPRequestHandler):

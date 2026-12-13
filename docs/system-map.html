@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Honeycomb — the map, and the pulse of the money</title>
+<title>Honeycomb — the map, the recorded state, and the chain weather</title>
 <style>
   :root{
     --bg:#0b0d10; --panel:#12161b; --panel2:#171d24; --line:#26303a;
@@ -36,6 +36,13 @@
   .card .n{color:var(--dim);font-size:11px;margin-top:6px;min-height:2.6em;word-break:break-word}
   .card.fail .v{color:var(--warn);font-size:14px}
   .card.fail{border-color:#4a2a2a;background:#1a1214}
+  .card .src{color:#6f7b88;font-size:10px;margin-top:8px;border-top:1px solid #1b232b;padding-top:6px;word-break:break-all}
+  .state{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  .state .card{border-left:3px solid var(--accent)}
+  .chip{display:inline-block;font-size:10px;letter-spacing:.08em;text-transform:uppercase;
+    border:1px solid var(--line);border-radius:20px;padding:2px 8px;color:var(--dim);margin-left:8px;
+    vertical-align:middle}
+  .chip.static{border-color:#3d4b5a;color:#9fb0c2}
   .btn{margin-top:12px;background:var(--panel2);color:var(--ink);border:1px solid var(--line);
     border-radius:7px;padding:7px 12px;font-family:var(--mono);font-size:12px;cursor:pointer}
   .btn:hover{border-color:var(--accent);color:var(--accent)}
@@ -46,7 +53,8 @@
   .step .num{color:var(--dim);font-size:10px;letter-spacing:.1em}
   .step .name{color:var(--ink);font-weight:600;margin:4px 0 6px}
   .step .what{color:var(--dim);font-size:11px}
-  .step .gate{color:var(--money);font-size:11px;margin-top:8px;border-top:1px dashed var(--line);padding-top:8px}
+  .step .gate{color:var(--money);font-size:11px;margin-top:8px;border-top:1px dashed var(--line);padding-top:8px;overflow-wrap:anywhere}
+  .step .gate code,.step .what code{overflow-wrap:anywhere}
   .step::after{content:"";position:absolute;right:-7px;top:50%;width:6px;height:6px;
     border-radius:50%;background:var(--money);opacity:.8;animation:pulse 2.4s infinite}
   .step:last-child::after{display:none}
@@ -89,39 +97,70 @@
 </head>
 <body>
 <header>
-  <h1>Honeycomb <span>— the map, and the pulse of the money</span></h1>
+  <h1>Honeycomb <span>— the map, the recorded state, and the chain weather</span></h1>
   <div class="sub">
     Every node below is a project, a table, a door or a file that exists in
     <code>vinnieboy707/honeycomb</code>, <code>chronos-console</code> or the keeper. The edges are the
-    reads and writes <code>docs/CONTRACT.md</code> fixes. The four cards are live reads taken by
-    <code>scripts/system_map.py</code> just now. A failed read shows its error; no card shows a number
-    it did not receive.
+    reads and writes <code>docs/CONTRACT.md</code> fixes.
+  </div>
+  <div class="sub">
+    This page shows two different kinds of information, and it keeps them apart.
+    <b>Chain weather</b> is four public reads taken just now. It says what the chains are doing, not what the
+    bots are doing. <b>Recorded state</b> is the bots' own data, read by the server from the repository's
+    files at page load, with each file's sha256 and last-changed time. A failed read shows its error; no
+    card shows a number it did not receive. The diagram below is <b>static</b>: it draws the paths, not the traffic.
   </div>
 </header>
 
 <main>
-  <h2><b>Live</b> — read at <span id="stamp">…</span></h2>
-  <div class="live">
-    <div class="card" id="c-solana">
-      <div class="k">Solana · finalised slot</div>
-      <div class="v">…</div><div class="n">waiting</div>
-    </div>
-    <div class="card" id="c-jito">
-      <div class="k">Jito tip floor · p50 / p95</div>
-      <div class="v money">…</div><div class="n">waiting</div>
-    </div>
-    <div class="card" id="c-jupiter">
-      <div class="k">Jupiter quote · 1 SOL → USDC</div>
-      <div class="v money">…</div><div class="n">waiting</div>
-    </div>
-    <div class="card" id="c-base">
-      <div class="k">Base · block</div>
-      <div class="v">…</div><div class="n">waiting</div>
-    </div>
+  <h2><b>Recorded state</b> — the bots' own files, read at <span id="stamp">…</span>
+    <span class="chip">from the repo</span></h2>
+  <div class="sub" style="margin-bottom:12px">
+    The server reads these files on every page load and returns their sha256 and last-changed time.
+    Nothing here is typed into the page.
+  </div>
+  <div class="state" id="state">
+    <div class="card" id="s-queue"><div class="k">queue</div><div class="v">…</div><div class="n">waiting</div></div>
+    <div class="card" id="s-drift"><div class="k">drift proof</div><div class="v">…</div><div class="n">waiting</div></div>
+    <div class="card" id="s-audit"><div class="k">database audit capture</div><div class="v">…</div><div class="n">waiting</div></div>
+    <div class="card" id="s-catalog"><div class="k">push catalog capture</div><div class="v">…</div><div class="n">waiting</div></div>
+    <div class="card" id="s-archive"><div class="k">Solana archive</div><div class="v">…</div><div class="n">waiting</div></div>
+    <div class="card" id="s-env"><div class="k">database connection</div><div class="v fail" style="color:var(--warn)">absent</div>
+      <div class="n">no Supabase key in this machine's environment, so no table row can be read</div></div>
   </div>
   <button class="btn" id="again">read again</button>
 
-  <h2><b>The money path</b> — ledger to cash, in the order it runs</h2>
+  <h2><b>Chain weather</b> — four public reads
+    <span class="chip">read at <span id="weather-stamp">…</span></span></h2>
+  <div class="sub" style="margin-bottom:12px">
+    These four numbers are the chains, not the bots. A bot could be stopped and these would still move.
+  </div>
+  <div class="live">
+    <div class="card" id="c-solana">
+      <div class="k">chain weather · Solana finalised slot</div>
+      <div class="v">…</div><div class="n">waiting</div>
+    </div>
+    <div class="card" id="c-jito">
+      <div class="k">chain weather · Jito tip floor p50 / p95</div>
+      <div class="v money">…</div><div class="n">waiting</div>
+    </div>
+    <div class="card" id="c-jupiter">
+      <div class="k">chain weather · Jupiter quote, 1 SOL → USDC</div>
+      <div class="v money">…</div><div class="n">waiting</div>
+    </div>
+    <div class="card" id="c-base">
+      <div class="k">chain weather · Base block</div>
+      <div class="v">…</div><div class="n">waiting</div>
+    </div>
+  </div>
+
+  <h2><b>The money path</b> — ledger to cash, in the order it runs
+    <span class="chip static">static · the order, not the traffic</span></h2>
+  <div class="sub" style="margin-bottom:12px">
+    This is the order the steps run in, taken from <code>docs/CONTRACT.md</code> and
+    <code>scripts/dispatch_trade.py</code>. It is a diagram. It does not count trades and it does not show a
+    live pulse.
+  </div>
   <div class="path">
     <div class="step"><div class="num">01</div><div class="name">Watch</div>
       <div class="what">chronos reads pools over Base RPC at the pace in <code>honeycomb/pace.py</code></div>
@@ -149,7 +188,12 @@
       <div class="gate">a <code>chain_alerts</code> row goes to the phone</div></div>
   </div>
 
-  <h2><b>The wiring</b> — who writes what, and where the pulse goes</h2>
+  <h2><b>The wiring</b> — who writes what, and where a pulse would go
+    <span class="chip static">static · the map, not the traffic</span></h2>
+  <div class="sub" style="margin-bottom:12px">
+    Each node is a project, a table or a file that exists. Each edge is a read or a write the contract fixes.
+    The moving dots show the direction of a path. They are not real traffic, and their count means nothing.
+  </div>
   <div id="mapwrap">
   <div id="map">
     <svg id="edges"></svg>
@@ -343,6 +387,39 @@ const PANELS = [
    note:(d, at) => `mainnet.base.org · read ${at}`}
 ];
 
+/* Recorded state: each entry is one file group the server reads and hashes. */
+const STATES = [
+  {id:"s-queue", url:"/live/queue",
+   value:(d) => `${d.asks} asks`,
+   note:(d) => Object.entries(d.by_state).map(([k, v]) => `${k} ${v}`).join(" · ") +
+               (d.blocked.length ? ` · blocked: ${d.blocked.join(", ")}` : ""),
+   source:(d) => `config/queue/ · ${d.files.length} files · newest sha256 ${d.files[d.files.length - 1].sha256.slice(0, 12)} · changed ${d.files[d.files.length - 1].changed}`},
+  {id:"s-drift", url:"/live/drift",
+   value:(d) => `${d.failed} of ${d.rows}`,
+   note:(d) => (d.kept === 0
+     ? `every one of the ${d.rows} drift rows failed as it must, so each rule is held by a test${d.tree ? " · tree " + d.tree : ""}`
+     : `${d.failed} failed as they must, ${d.kept} did not fail, which is a bug${d.tree ? " · tree " + d.tree : ""}`),
+   source:(d) => `${d.file.path} · sha256 ${d.file.sha256.slice(0, 12)} · changed ${d.file.changed}`},
+  {id:"s-audit", url:"/live/audit",
+   value:(d) => `${d.tables} tables`,
+   note:(d) => `${d.views} views · ${d.triggers} triggers · ${d.functions} functions · ${d.gated_writers} gated writers · captured ${d.captured || "date not stated"}`,
+   source:(d) => `${d.file.path} · sha256 ${d.file.sha256.slice(0, 12)} · changed ${d.file.changed}`},
+  {id:"s-catalog", url:"/live/catalog",
+   value:(d) => `${d.triggers} notify triggers`,
+   note:(d) => `${d.functions} function · topic ${d.topic} · captured ${d.captured || "date not stated"}`,
+   source:(d) => `${d.file.path} · sha256 ${d.file.sha256.slice(0, 12)} · changed ${d.file.changed}`},
+  {id:"s-archive", url:"/live/archive",
+   value:(d) => `${d.source_rows} source rows`,
+   note:(d) => `${d.documents} documents in canon/solana/`,
+   source:(d) => `${d.file.path} · sha256 ${d.file.sha256.slice(0, 12)} · changed ${d.file.changed}`}
+];
+
+function setSource(card, text){
+  let line = card.querySelector(".src");
+  if (!line){ line = document.createElement("div"); line.className = "src"; card.appendChild(line); }
+  line.textContent = text;
+}
+
 async function readPanel(panel){
   const card = document.getElementById(panel.id);
   if (!card) return;
@@ -355,6 +432,8 @@ async function readPanel(panel){
     if (!body.ok) throw new Error(body.error || "read failed");
     value.textContent = panel.value(body.data);
     note.textContent = panel.note(body.data, at);
+    if (panel.source) setSource(card, panel.source(body.data));
+    else setSource(card, `read ${at} · chain weather, not a bot`);
     card.classList.remove("fail");
   }catch(error){
     value.textContent = "read failed";
@@ -365,9 +444,11 @@ async function readPanel(panel){
 
 async function readAll(){
   document.getElementById("stamp").textContent = "…";
-  await Promise.all(PANELS.map(readPanel));
-  const now = new Date().toISOString().replace("T", " ").slice(0, 19);
-  document.getElementById("stamp").textContent = now + " UTC";
+  document.getElementById("weather-stamp").textContent = "…";
+  await Promise.all([...PANELS, ...STATES].map(readPanel));
+  const now = new Date().toISOString().replace("T", " ").slice(0, 19) + " UTC";
+  document.getElementById("stamp").textContent = now;
+  document.getElementById("weather-stamp").textContent = now;
 }
 
 document.getElementById("again").addEventListener("click", readAll);
