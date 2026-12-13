@@ -106,7 +106,7 @@ The gate is built: `honeycomb/council.py` holds the rules, and
 | `CELL VP` | D, governance | Calls `may_execute(cell, trade_hash)`. A yes is the only path to a mainnet execution. Every call is recorded, yes or no. |
 | `CELL COUNCIL` | D, governance | Opens a proposal, casts a vote, closes it. One vote per cell per proposal. |
 | `CELL COMPLIANCE` | D, governance | Holds the governance veto. A veto blocks a passed proposal. |
-| `CELL WATCH` | C, shared | Runs `verify()` on a schedule and reports the first break to VP. |
+| `CELL WATCH` | C, shared | Holds `verify()` for the hash chain; no schedule runs it yet, so the walk is run by hand and names the first break. |
 
 `CELL VP` is now `operational`. It has code (`honeycomb/vp.py`), tests
 (`tests/test_vp.py`) and a checkpoint that runs, so it votes. `CELL COUNCIL`,

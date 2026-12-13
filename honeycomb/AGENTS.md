@@ -21,7 +21,7 @@ partial state. A test proves the refusal too.
 ## R2 — honeycomb-ops
 
 - Honeycomb reads state, scores, votes, then refuses or dispatches. Only the money-path contract writes on-chain, and only after a passing vote.
-- Vote rules: a trade needs a majority of voting cells plus main VP oversight; a code change needs 75% of all bots; each cell defines its own verification checkpoint.
+- Vote rules: a trade needs a majority of voting cells, and the VP cell then asks the gate as the caller, not as a voter; a code change needs 75% of all bots; each cell defines its own verification checkpoint.
 - Ledger: Supabase `cgahfflzotplqsanetbb`. Tables: `chain_trade_intents` has no `id` column (it uses `proposal_id`, `state`, `route`, `amount_usd`, `written_at`); `council_proposals` orders by `ts` and has no `created_at`; also `council_votes`, `fee_ledger`, `cell_secret_cells`.
 - Real news is only one of three: a new intent row, an intent leaving `proposed`, or a new `fee_ledger` row. Say plainly whether money moved: `sent` plus a fee row is yes; anything else is no.
 - Read-only until numbers prove a route pays after all fees.

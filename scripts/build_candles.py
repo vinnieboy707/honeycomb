@@ -5,7 +5,8 @@
     python3 scripts/build_candles.py --pool 0xe703… --token 0xB200… \
         --from 2026-12-05T00:00Z --to 2026-12-12T00:00Z --max-seconds 200
 
-    # one hour of new history, every hour, from the timer
+    # one hour of new history, run by hand or from a timer you install for
+    # one pool and one token. No timer for this script is in this repo.
     python3 scripts/build_candles.py --pool 0xe703… --token 0xB200… --catch-up
 
 A week at 0.2-second blocks is millions of blocks of logs. No five-minute

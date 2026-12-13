@@ -11,7 +11,7 @@ Read this before you add a chain, widen a scanner, or change a chain setting.
 ## The rules
 
 - Order: read-only scanner, measured fees, docs, policies, vote, then funding. Never reorder.
-- Settings live in `lib/catalog.cjs` in the console, and in the chain config of the repo that holds it. A setting in two places is a bug.
+- Settings live in one place per repo. Here `config/council/chains.json` holds the cells per chain and `config/council.json` holds the chain facts. A setting in two places is a bug.
 - The scanner reads and reports. It never signs and never reads a wallet.
 - A chain with 0 cleared routes has proved nothing. Say that plainly.
 

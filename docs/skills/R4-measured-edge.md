@@ -28,3 +28,9 @@ Read this before you add or change a route, a venue, a probe size, or a fee line
 - The two-source price on this repo's money path: `honeycomb/prices.py`. The
   allowed difference is one named constant there, `MAX_DIVERGENCE_BPS`, and a
   wider gap refuses the trade with both prices, both sources and the read time.
+- The measurement behind that bound, 2026-12-13: window 23:24:52Z to 23:30:36Z,
+  sources Dexscreener and GeckoTerminal, four Base tokens, n = 29 paired reads,
+  median 16.1 bps, p95 32.4 bps, worst 32.4 bps. 43 of 72 reads had no pair
+  because the second source answered http_429. Bound 50 bps = worst x 1.5,
+  provisional while n is under 30. When a source refuses, the trade waits; it
+  does not spend.

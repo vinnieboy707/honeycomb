@@ -205,18 +205,6 @@
       "would_make_it_testable": "A signing or simulation module in this repo, or a shared refusal helper that takes a fake provider."
     },
     {
-      "rule": "R2",
-      "part": "a sent intent with no fee row reports money moved: no",
-      "reason": "No function here composes that answer; the ledger reader lives in another repo.",
-      "would_make_it_testable": "A money-moved reporter over chain_trade_intents and fee_ledger with an injected reader."
-    },
-    {
-      "rule": "R4",
-      "part": "a validator that rejects any number missing n, window, source or bound",
-      "reason": "No validator exists. The fields appear in results, but nothing enforces them.",
-      "would_make_it_testable": "A validate_number() that takes the four fields and refuses a missing one."
-    },
-    {
       "rule": "R4",
       "part": "a replay that stops on the floor, on the cap and after two reverts",
       "reason": "No replay loop here; the keeper and simulator repos hold it.",

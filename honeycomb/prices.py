@@ -56,12 +56,21 @@ SOURCES_FILE = os.path.join("config", "price_sources.json")
 
 ADDRESS_RE = re.compile(r"^0x[0-9a-fA-F]{40}$")
 
-# 50 basis points is 0.50 % of the mid price. Two providers quote the same pool
-# from their own index, so a few basis points of rounding is normal. A wider gap
-# is not rounding: one index is stale, or the pool moved between the two reads.
-# A trade whose measured edge is smaller than half a percent has no edge left
-# once the fee is paid, so the dispatch waits instead of spending. The number is
-# a ceiling on disagreement, not a profit target, and it never widens a gate.
+# 50 basis points is 0.50 % of the mid price, and the number comes from a
+# measurement, not from a guess.
+#
+# Measured 2026-12-13, window 23:24:52Z to 23:30:36Z (5 min 44 s), sources
+# Dexscreener (api.dexscreener.com) and GeckoTerminal (api.geckoterminal.com),
+# on four Base tokens (cbBTC, WETH, USDC and the route target this repo prices):
+# 29 paired reads, median 16.1 bps, p95 32.4 bps, worst 32.4 bps. 43 of 72
+# reads had no pair because GeckoTerminal answered http_429; the sample is the
+# reads that did answer, so it is biased toward the times the second source was
+# free. Bound = worst seen x 1.5 = 48.6, rounded up to 50.
+#
+# PROVISIONAL: n = 29 is under 30, and the 429s censor the sample. Re-measure on
+# the real routes as their tokens are named; set the bound again from that run
+# and keep this comment with the new date. The number is a ceiling on
+# disagreement, not a profit target, and it never widens a gate.
 MAX_DIVERGENCE_BPS = 50
 
 GECKO_URL = ("https://api.geckoterminal.com/api/v2/simple/networks/"

@@ -45,6 +45,7 @@ __all__ = [
     "validate",
     "record",
     "record_from_env",
+    "money_moved",
 ]
 
 # The table's own check, copied so the refusal names the problem.
@@ -131,6 +132,38 @@ def validate(row: Dict[str, Any]) -> Dict[str, Any]:
     if isinstance(row.get("detail"), dict):
         clean["detail"] = row["detail"]
     return clean
+
+
+def money_moved(intent: Any, fees: Any) -> Dict[str, Any]:
+    """Did money move? Yes only for a `sent` intent with a fee row that names it.
+
+    R2 names three kinds of real news and one answer that needs both halves: a
+    sent intent plus a fee_ledger row is yes, and anything else is no. A row
+    that cannot be read is refused, never counted as no.
+    """
+    if not isinstance(intent, dict):
+        raise FeeRefused("bad_intent", "an intent row is needed")
+    state = str(intent.get("state") or "").strip().lower()
+    digest = str(intent.get("trade_hash") or "").strip().lower()
+    if not digest:
+        raise FeeRefused("missing_trade_hash", "an intent needs the trade it names")
+    if fees is None:
+        raise FeeRefused("no_fee_rows", "the fee rows were not read")
+    paired = [row for row in fees
+              if isinstance(row, dict)
+              and str(row.get("trade_hash") or "").strip().lower() == digest]
+    answer = {"moved": False, "state": state, "trade_hash": digest,
+              "fees": len(paired)}
+    if state != "sent":
+        answer["why"] = "the intent is {} and only sent with a fee row is yes".format(
+            state or "(no state)")
+        return answer
+    if not paired:
+        answer["why"] = "the intent is sent and no fee_ledger row names it"
+        return answer
+    answer["moved"] = True
+    answer["why"] = "sent with {} fee row(s)".format(len(paired))
+    return answer
 
 
 def record(store: Any, row: Dict[str, Any]) -> Dict[str, Any]:

@@ -20,6 +20,10 @@ still open. A closed instruction is final and is never reopened.
 Standard library only. No network, no token, no clock of its own: the caller
 gives the time.
 
+No caller yet: nothing in this repo runs `decide()`, and the doors in
+`supabase/sql/project_loop.sql` have no caller here either. When one is built it
+is named here, so this file is a module, not the claim of a running loop.
+
 Architect: Vinny (Founder & CTO / vinnieboy707).
 """
 

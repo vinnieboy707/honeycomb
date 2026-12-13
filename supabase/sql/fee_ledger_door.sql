@@ -26,9 +26,10 @@
 -- It does not send, sign or call a contract. The push alert on this table is
 -- the existing trigger `notify_fee_ins`, which is not touched here.
 --
--- APPLIED? No. This file is written and tested, not applied to the live
--- database. `scripts/readiness.py` stays red on the fee path until the live
--- catalog shows `/rpc/fee_ledger_write`.
+-- APPLIED? This file cannot tell you, and it does not claim to. Q-042 records
+-- the 2026-12-12 apply with its evidence. `scripts/readiness.py` reads
+-- `config/live_catalog.json` and stays red on the fee path until the catalog
+-- shows `/rpc/fee_ledger_write`.
 
 create or replace function public.fee_ledger_write(p_row jsonb)
 returns jsonb
