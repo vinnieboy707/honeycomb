@@ -170,7 +170,7 @@ Every existing cell has a home. `maps_from` is the old name. Status meanings:
 | XI | Pickle Rick terminal | `CELL TERMINAL` | C | operational | `pickle_rick_terminal.py`. |
 | XII | Cross-shell & error taxonomy | `CELL MAINT` | D | operational | The troubleshooting scripts are the seed. |
 | XIII | SQLite vault | `CELL VAULT` | C | operational | `vault.py`, WAL, `chat_history`, `plans`. |
-| XIV | PDF & markdown canon | `CELL RESEARCH` | A | declared | `canon/` is the first corpus. PDF in is missing. |
+| XIV | PDF & markdown canon | `CELL RESEARCH` | A | declared | `canon/solana/` is the corpus, and `scripts/check_solana_archive.py` gates it. |
 | XV | Governance framework v3.0 | `CELL COMPLIANCE` | D | operational | Enforced in behaviour today. |
 | XVI | 37-server manifest | `CELL MANIFEST` | C | operational | `config/honeycomb_mcp_manifest.json`. |
 | XVII | Chaos & troubleshooting | `CELL CHAOS` | D | operational | `scripts/chaos/`, `run_chaos_suite.py`. |

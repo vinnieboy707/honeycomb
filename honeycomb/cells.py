@@ -14,14 +14,17 @@ from typing import Any, Dict, List, Optional
 from .vault import Vault, utc_now_iso
 
 # The 21 canonical cells, quoted from HONEYCOMB-v22-mindstate.md §2.
-# status: "operational" = real code in this build; "declared" = name + notes
-# only, because the canon names it but nothing here implements it.
+# status: "operational" = real code in this build; "external" = real, but the
+# code lives in another repo; "split" = the old cell divides into new cells;
+# "declared" = named and planned, no code; "parked" = kept as a record, no
+# code. These five words are the ones docs/COUNCIL.md §4 defines, and the
+# status here must match the council row for the same cell.
 CANONICAL_CELLS: List[Dict[str, str]] = [
     {
         "name": "CELL ALPHA",
         "title": "ArbiBot HFT Arbitrage & Flash Loan Fleet",
-        "status": "declared",
-        "notes": "Canon name only. Not implemented here: live HFT/flash-loan execution needs a funded RPC provider, a signing key and audited contracts — external paid/signing dependencies the stdlib build deliberately excludes.",
+        "status": "split",
+        "notes": "Split cell: one executor per chain. CELL BASE-EXEC is external — the live keeper in vinnieboy707/aave-keeper-base. CELL ARB-EXEC and CELL SOL-EXEC are declared.",
     },
     {
         "name": "CELL BETA",
@@ -44,8 +47,8 @@ CANONICAL_CELLS: List[Dict[str, str]] = [
     {
         "name": "CELL EPSILON",
         "title": "Lovable AI Schematic Processing Engine",
-        "status": "declared",
-        "notes": "Canon name only. Schematic/diagram ingestion needs an external vision model; not implemented.",
+        "status": "parked",
+        "notes": "Parked canon record. No code in this build; the council row in config/council/parked.json carries the reason.",
     },
     {
         "name": "CELL ZETA",
@@ -86,8 +89,8 @@ CANONICAL_CELLS: List[Dict[str, str]] = [
     {
         "name": "CELL NU",
         "title": "Capital Acquisition, Credit Engineering & Bank Underwriting",
-        "status": "declared",
-        "notes": "Canon name only. Financial underwriting needs licensed data feeds; explicitly not implemented and no numbers are invented.",
+        "status": "parked",
+        "notes": "Parked canon record. No code in this build; the council row in config/council/parked.json carries the reason.",
     },
     {
         "name": "CELL XI",
@@ -111,7 +114,7 @@ CANONICAL_CELLS: List[Dict[str, str]] = [
         "name": "CELL XIV",
         "title": "Root PDF & Markdown Operational Canon Vault",
         "status": "declared",
-        "notes": "The two canon documents (mind state v22, runbook v15) live in canon/ as Markdown. PDF ingestion is not implemented — no PDF library is bundled.",
+        "notes": "Declared cell, Markdown only: canon/solana/ holds eleven pages, claims.md and not-fetched.md, and scripts/check_solana_archive.py gates them.",
     },
     {
         "name": "CELL XV",

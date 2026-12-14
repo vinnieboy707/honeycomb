@@ -13,6 +13,7 @@ Architect: Vinny (Founder & CTO / vinnieboy707).
 from __future__ import annotations
 
 import ast
+import json
 import os
 import re
 import sys
@@ -122,6 +123,46 @@ class TestNoMarkerInShippedCode(unittest.TestCase):
                     offenders.append("{}:{}: raises NotImplementedError".format(
                         rel, getattr(node, "lineno", 0)))
         self.assertEqual(offenders, [], "placeholder:\n" + "\n".join(offenders))
+
+
+class TestTheNamedCellNotesAgree(unittest.TestCase):
+    """The four cells Chenzo named: the note says what is real, status matches.
+
+    KEEP means the capability is real and the note points at where it lives.
+    DELETE means nothing here builds it, so the note no longer names it. A note
+    that names work nobody did is the half-done thing this file is about.
+    """
+
+    KEPT = ("CELL ALPHA", "CELL XIV")
+    DELETED = ("CELL EPSILON", "CELL NU")
+    BANNED = {
+        "CELL ALPHA": ("not implemented",),
+        "CELL XIV": ("pdf", "not implemented"),
+        "CELL EPSILON": ("vision", "diagram", "not implemented"),
+        "CELL NU": ("licensed", "underwrit", "not implemented"),
+    }
+
+    def canon(self):
+        if ROOT not in sys.path:
+            sys.path.insert(0, ROOT)
+        from honeycomb.cells import CANONICAL_CELLS
+        return {cell["name"]: cell for cell in CANONICAL_CELLS}
+
+    def test_status_word_matches_the_council_row(self):
+        with open(os.path.join(ROOT, "config", "council.json"), "r", encoding="utf-8") as handle:
+            mapping = json.load(handle)["mapping_of_the_21_canon_cells"]
+        cells = self.canon()
+        for name in self.KEPT + self.DELETED:
+            self.assertEqual(cells[name]["status"], mapping[name]["status"],
+                             "{} says {} here and {} in the council".format(
+                                 name, cells[name]["status"], mapping[name]["status"]))
+
+    def test_a_note_does_not_name_work_nobody_did(self):
+        cells = self.canon()
+        for name, words in self.BANNED.items():
+            note = cells[name]["notes"].lower()
+            for word in words:
+                self.assertNotIn(word, note, "{} note still names {!r}".format(name, word))
 
 
 class TestAGateThatCannotRunSaysSo(unittest.TestCase):
