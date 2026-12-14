@@ -1,9 +1,8 @@
 """Honeycomb Cloud MCP Cluster Server (v22.0.0-real-execution).
 
-Built to the two surviving canon documents:
-
-  * HONEYCOMB-v22-mindstate.md   (v22.0.0-real-execution)
-  * HONEYCOMB-runbook-v15.md     (v15.0.0-master-canon)
+The version strings, the server name and the cell count come from the canon.
+The canon documents themselves are not in this repo, so this package carries
+their identity as constants and names no file you could open here.
 
 Architect: Vinny (Founder & CTO / vinnieboy707)
 
@@ -14,7 +13,7 @@ third-party runtime dependencies, so `python3 honeycomb_mcp_server.py
 
 from __future__ import annotations
 
-# --- Canon identity (quoted from HONEYCOMB-v22-mindstate.md) -----------------
+# --- Canon identity (version strings carried forward from the canon) ---------
 VERSION = "22.0.0-real-execution"
 RUNBOOK_VERSION = "15.0.0-master-canon"
 ARCHITECT = "Vinny / vinnieboy707 (Founder & CTO)"

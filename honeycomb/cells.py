@@ -13,7 +13,8 @@ from typing import Any, Dict, List, Optional
 
 from .vault import Vault, utc_now_iso
 
-# The 21 canonical cells, quoted from HONEYCOMB-v22-mindstate.md §2.
+# The 21 canonical cells, quoted from mind state §2 of the canon. The canon
+# files are not in this repo, so no comment here names one.
 # status: "operational" = real code in this build; "external" = real, but the
 # code lives in another repo; "split" = the old cell divides into new cells;
 # "declared" = named and planned, no code; "parked" = kept as a record, no
@@ -35,14 +36,14 @@ CANONICAL_CELLS: List[Dict[str, str]] = [
     {
         "name": "CELL GAMMA",
         "title": "Q>1 Technical Web3 Apparel & Embedded NFC",
-        "status": "declared",
-        "notes": "Canon name only. Storefront/NFC provisioning is out of scope for a local MCP server; no commerce integration is shipped.",
+        "status": "parked",
+        "notes": "Parked canon record. No code in this build; the council row in config/council/parked.json carries the reason.",
     },
     {
         "name": "CELL DELTA",
         "title": "Hydra Enterprise / NoMask 1.1 Assistant",
-        "status": "declared",
-        "notes": "Canon name only. Requires a model provider key that this build does not bundle; no assistant backend is implemented.",
+        "status": "parked",
+        "notes": "Parked canon record. No code in this build; the council row in config/council/parked.json carries the reason.",
     },
     {
         "name": "CELL EPSILON",
@@ -65,20 +66,20 @@ CANONICAL_CELLS: List[Dict[str, str]] = [
     {
         "name": "CELL IOTA",
         "title": "Universal AI Framework Bridge & Middleware Adapter",
-        "status": "declared",
-        "notes": "Canon name only. No third-party model SDK is bundled; MCP itself is the bridge that is shipped (any MCP client can attach).",
+        "status": "parked",
+        "notes": "Parked canon record. No code in this build; the council row in config/council/parked.json carries the reason.",
     },
     {
         "name": "CELL KAPPA",
         "title": "APEX Sovereign v4 Maximum & Revenue Automator v2",
-        "status": "declared",
-        "notes": "Canon name only. Revenue automation needs live payment/billing credentials; nothing is charged or collected by this build.",
+        "status": "parked",
+        "notes": "Parked canon record. No code in this build; the council row in config/council/parked.json carries the reason.",
     },
     {
         "name": "CELL LAMBDA",
         "title": "Apex Enterprise Validation & Certification Suite v1.0",
         "status": "declared",
-        "notes": "Canon name only. Basic validation exists inside audit_code and the test suite, but there is no certification authority or report issuer.",
+        "notes": "Declared cell: the council maps it to CELL COUNCIL, where certification is a vote record. Validation itself runs in audit_code and the test suite.",
     },
     {
         "name": "CELL MU",

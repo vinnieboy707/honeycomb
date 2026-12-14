@@ -125,21 +125,28 @@ class TestNoMarkerInShippedCode(unittest.TestCase):
         self.assertEqual(offenders, [], "placeholder:\n" + "\n".join(offenders))
 
 
-class TestTheNamedCellNotesAgree(unittest.TestCase):
-    """The four cells Chenzo named: the note says what is real, status matches.
+class TestTheCellNotesAgree(unittest.TestCase):
+    """All 21 canon cells: the status word matches the council, and no note
+    names work nobody did.
 
-    KEEP means the capability is real and the note points at where it lives.
-    DELETE means nothing here builds it, so the note no longer names it. A note
-    that names work nobody did is the half-done thing this file is about.
+    A note may name a capability only when that capability is real, and then it
+    says where the code lives. A note that names work nobody did is the
+    half-done thing this file is about.
     """
 
-    KEPT = ("CELL ALPHA", "CELL XIV")
-    DELETED = ("CELL EPSILON", "CELL NU")
+    # A parked or declared note is a record, not a description of a build, so
+    # the word "implemented" must not appear in it at all: "not implemented"
+    # and "no backend is implemented" both name work nobody did.
     BANNED = {
         "CELL ALPHA": ("not implemented",),
+        "CELL GAMMA": ("implemented", "out of scope"),
+        "CELL DELTA": ("implemented", "model provider"),
+        "CELL EPSILON": ("implemented", "vision", "diagram"),
+        "CELL IOTA": ("implemented", "sdk"),
+        "CELL KAPPA": ("implemented", "billing"),
+        "CELL LAMBDA": ("not implemented", "no certification"),
+        "CELL NU": ("implemented", "licensed", "underwrit"),
         "CELL XIV": ("pdf", "not implemented"),
-        "CELL EPSILON": ("vision", "diagram", "not implemented"),
-        "CELL NU": ("licensed", "underwrit", "not implemented"),
     }
 
     def canon(self):
@@ -148,14 +155,19 @@ class TestTheNamedCellNotesAgree(unittest.TestCase):
         from honeycomb.cells import CANONICAL_CELLS
         return {cell["name"]: cell for cell in CANONICAL_CELLS}
 
-    def test_status_word_matches_the_council_row(self):
+    def test_every_status_word_matches_the_council_row(self):
         with open(os.path.join(ROOT, "config", "council.json"), "r", encoding="utf-8") as handle:
             mapping = json.load(handle)["mapping_of_the_21_canon_cells"]
         cells = self.canon()
-        for name in self.KEPT + self.DELETED:
-            self.assertEqual(cells[name]["status"], mapping[name]["status"],
-                             "{} says {} here and {} in the council".format(
-                                 name, cells[name]["status"], mapping[name]["status"]))
+        self.assertEqual(sorted(cells), sorted(mapping),
+                         "a canon cell is missing from one side")
+        wrong = []
+        for name in sorted(cells):
+            if cells[name]["status"] != mapping[name]["status"]:
+                wrong.append("{}: code says {}, council says {}".format(
+                    name, cells[name]["status"], mapping[name]["status"]))
+        self.assertEqual(wrong, [], "a cell note disagrees with its council row:\n" +
+                         "\n".join(wrong))
 
     def test_a_note_does_not_name_work_nobody_did(self):
         cells = self.canon()
