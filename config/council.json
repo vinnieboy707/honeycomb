@@ -14,8 +14,7 @@
     "honeycomb/mcp.py",
     "honeycomb/router.py",
     "honeycomb/vault.py",
-    "canon/HONEYCOMB-v22-mindstate.md",
-    "canon/HONEYCOMB-runbook-v15.md",
+    "canon/solana/00-index.md",
     "config/honeycomb_mcp_manifest.json",
     "relay-worker/POLICY.md",
     "relay-worker/COMPONENTS.md",
@@ -1303,10 +1302,9 @@
       ]
     },
     "first_corpus": [
-      "canon/HONEYCOMB-v22-mindstate.md",
-      "canon/HONEYCOMB-runbook-v15.md",
-      "relay-worker/POLICY.md",
-      "relay-worker/contract.json"
+      "canon/solana/00-index.md",
+      "canon/solana/claims.md",
+      "config/policy_rules.json"
     ],
     "gate": "a chain with no rule in rule_gaps-free state has no executor"
   },

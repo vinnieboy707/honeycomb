@@ -115,7 +115,7 @@ CANONICAL_CELLS: List[Dict[str, str]] = [
         "name": "CELL XIV",
         "title": "Root PDF & Markdown Operational Canon Vault",
         "status": "declared",
-        "notes": "Declared cell, Markdown only: canon/solana/ holds eleven pages, claims.md and not-fetched.md, and scripts/check_solana_archive.py gates them.",
+        "notes": "Declared cell, Markdown only: canon/solana/ holds nine numbered pages, claims.md and not-fetched.md, and scripts/check_solana_archive.py gates them.",
     },
     {
         "name": "CELL XV",

@@ -648,10 +648,12 @@ executor on that chain.
 
 ### 11.3 First corpus
 
-The documents already in the repo: `canon/HONEYCOMB-v22-mindstate.md`,
-`canon/HONEYCOMB-runbook-v15.md`, `relay-worker/POLICY.md` (R1 to R10), and
-`relay-worker/contract.json` (the frozen facts). They give real, quotable rules with no new
-research and no invented policy. That is where the first rows come from.
+The documents in the repo: `canon/solana/00-index.md` and the eight pages numbered 01 to 08
+that it indexes, `canon/solana/claims.md` (the archive is gated by
+`scripts/check_solana_archive.py`), and `config/policy_rules.json` (the 28 rules this build
+carries, each with the test that proves it). They give real, quotable rules with no new
+research and no invented policy. That is where the first rows come from. The mind state and
+the runbook are not in this repo, so no rule comes from them.
 
 ## 12. What to build first, then next
 
