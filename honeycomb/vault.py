@@ -112,6 +112,9 @@ class Vault:
         with self._lock:
             try:
                 self._conn.execute("PRAGMA wal_checkpoint(TRUNCATE)")
+            # A failed checkpoint costs a slower next open, not data: every write
+            # is already committed, and SQLite replays the WAL itself. It must
+            # not stop close(), which is the only thing that releases the file.
             except sqlite3.Error:
                 pass
             self._conn.close()

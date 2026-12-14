@@ -88,6 +88,9 @@ class Server:
                 self.proc.wait(timeout=5)
         try:
             self._log.close()
+        # The process is already dead and the log is only a copy of its output.
+        # A close that fails costs no evidence, and stop() must not raise from a
+        # cleanup path a test calls in tearDown.
         except Exception:
             pass
 

@@ -102,8 +102,6 @@ def audit_source(source: str, path: str = "<string>") -> List[Dict[str, Any]]:
                 if kw.arg == "shell" and isinstance(kw.value, ast.Constant) and kw.value.value is True:
                     _add(findings, "shell-true", "medium", node_line(node),
                          "subprocess(shell=True) invites injection", path)
-            if fname == "assert" or (isinstance(node.func, ast.Name) and node.func.id == "assert"):
-                pass
 
         if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
             defaults = list(node.args.defaults) + [
@@ -128,8 +126,6 @@ def audit_source(source: str, path: str = "<string>") -> List[Dict[str, Any]]:
                 _add(findings, "long-function", "low", node_line(node),
                      "'{}' spans {} lines (> {})".format(node.name, length, LONG_FUNCTION_LINES),
                      path)
-            if getattr(node, "returns", None) is None and not node.name.startswith("_"):
-                pass
 
         if isinstance(node, ast.ClassDef):
             if ast.get_docstring(node) is None:

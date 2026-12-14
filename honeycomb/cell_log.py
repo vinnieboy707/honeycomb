@@ -276,6 +276,9 @@ class SqliteBackend:
                 if isinstance(row.get(key), str):
                     try:
                         row[key] = json.loads(row[key])
+                    # A row written before this reader existed, or by a hand, can
+                    # hold plain text here. That text is shown as it is; a
+                    # decode failure is not a reason to hide the row.
                     except ValueError:
                         pass
         return rows

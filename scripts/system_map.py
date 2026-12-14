@@ -299,6 +299,8 @@ def main() -> int:
     print("serving {} on http://0.0.0.0:{}".format(PAGE, args.port))
     try:
         server.serve_forever()
+    # Ctrl-C is how this preview server is stopped. It is not an error, so it
+    # exits 0 and prints nothing.
     except KeyboardInterrupt:
         pass
     return 0

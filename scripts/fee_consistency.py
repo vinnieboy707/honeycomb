@@ -125,7 +125,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         try:
             intents, fees = rows_from_fixture(args.fixture)
         except (OSError, ValueError) as error:
-            print("FAIL cannot read the fixture: {}".format(error))
+            print("FAILED fee_consistency: cannot read the fixture: {}".format(error))
             return 2
         source = args.fixture
     else:
@@ -134,7 +134,8 @@ def main(argv: Optional[List[str]] = None) -> int:
         try:
             intents, fees = rows_from(store_from_env().transport)
         except StoreUnavailable as error:
-            print("FAIL cannot read the tables: {}".format(error))
+            print("FAILED fee_consistency: cannot read the tables: {}".format(error))
+            print("FAILED: this gate cannot run here, and it is not a pass.")
             return 2
         source = "the live project"
 

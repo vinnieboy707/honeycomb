@@ -272,6 +272,10 @@ def remote_latest_push(repo_dir: str = "", opener=None, token: str = "",
         stamp = parse_iso(api_pushed_at(opener, owner, repo, token))
         if stamp is not None:
             return stamp, "api pushed_at"
+    # The API had no answer (no token, no network, a bad reply). The next source
+    # is the fetched origin/main ref, and if that is empty too the function says
+    # so. A fallback is the point here; swallowing would be a bug if it stopped
+    # here, and it does not.
     except RuntimeError:
         pass
 

@@ -126,7 +126,9 @@ class TestR1MoneySafeCoding(unittest.TestCase):
                 continue
             path = os.path.join(docs, name)
             fence = False
-            for number, line in enumerate(open(path, encoding="utf-8"), 1):
+            with open(path, encoding="utf-8") as handle:
+                lines = handle.readlines()
+            for number, line in enumerate(lines, 1):
                 if line.startswith("```"):
                     fence = not fence
                     continue
@@ -214,7 +216,9 @@ class TestR5DocToPolicy(unittest.TestCase):
         if not os.path.exists(path):
             self.skipTest("canon/solana/claims.md is not in this checkout")
         rows = []
-        for number, line in enumerate(open(path, encoding="utf-8"), 1):
+        with open(path, encoding="utf-8") as handle:
+            lines = handle.readlines()
+        for number, line in enumerate(lines, 1):
             if not line.startswith("|"):
                 continue
             cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
@@ -246,7 +250,8 @@ class TestR5DocToPolicy(unittest.TestCase):
         for number, cells in rows:
             for index, name in ((1, "claim"), (2, "value"), (3, "source"), (4, "date")):
                 self.assertTrue(cells[index], "claims.md:{} has no {}".format(number, name))
-        preamble = open(path, encoding="utf-8").read().split("## A.")[0]
+        with open(path, encoding="utf-8") as handle:
+            preamble = handle.read().split("## A.")[0]
         self.assertIn("gives no number", preamble,
                       "the file must state the rule for a source that gives no number")
 
@@ -271,7 +276,8 @@ class TestR6ChainOnboarding(unittest.TestCase):
 
     def test_the_scanner_never_imports_a_signing_module(self):
         path = os.path.join(ROOT, "honeycomb", "scanner.py")
-        text = open(path, encoding="utf-8").read()
+        with open(path, encoding="utf-8") as handle:
+            text = handle.read()
         imports = [line for line in text.splitlines()
                    if line.startswith("import ") or line.startswith("from ")]
         forbidden = re.compile(r"\b(sign|signer|wallet|keystore|private_key|executor|vault|secrets)\b")
@@ -283,7 +289,8 @@ class TestR6ChainOnboarding(unittest.TestCase):
 
     def test_a_chain_with_no_cleared_route_is_not_marked_live(self):
         path = os.path.join(ROOT, "config", "queue", "chains.json")
-        data = json.load(open(path, encoding="utf-8"))
+        with open(path, encoding="utf-8") as handle:
+            data = json.load(handle)
         for row in data.get("rows", []):
             if str(row.get("state", "")).lower() != "live":
                 continue

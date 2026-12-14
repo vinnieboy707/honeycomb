@@ -124,6 +124,9 @@ def run(entries: Dict[str, Dict[str, Any]], root: str, check_only: bool,
             failed = 1
             try:
                 os.remove(staged)
+            # The refusal is already counted and reported above. If the staged
+            # copy cannot be removed, the run still fails on the hash mismatch;
+            # a second error here would only hide the first one.
             except OSError:
                 pass
         elif not check_only:

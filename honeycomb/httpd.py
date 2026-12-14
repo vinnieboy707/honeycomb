@@ -335,12 +335,17 @@ class HoneycombHandler(BaseHTTPRequestHandler):
                     break
                 self._sse_write("event: message\ndata: {}\n\n".format(
                     json.dumps(item, default=str)))
+        # The client hung up. There is no one left to send an event to, the
+        # session is removed in `finally`, and nothing is lost: SSE carries no
+        # state this server must keep.
         except (BrokenPipeError, ConnectionResetError, OSError):
             pass
         finally:
             self.server.sse_sessions.pop(session_id, None)
             try:
                 self.wfile.flush()
+            # The same closed socket, on the last write. The handler is done
+            # with it either way, so a failed flush has nothing to report to.
             except Exception:
                 pass
 

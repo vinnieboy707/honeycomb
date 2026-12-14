@@ -218,6 +218,11 @@ fee row with the same `trade_hash`, and every fee row must carry `0x` and 64
 hex characters in `tx_hash`. `scripts/readiness.py` runs it against the live
 tables and prints the counts and the findings.
 
+Without Supabase credentials it cannot read a table at all. It then prints
+`FAILED fee_consistency: cannot read the tables: db_unavailable: ...` and exits
+2, and that is not a pass: on a machine with no credentials the fee record is
+unproven, and no report may call it green.
+
 `scripts/readiness.py` also compares the columns of `chain_trade_intents` with
 the fields `hunt.trade_hash` puts into a trade. Rename a column or a hash field
 and the readiness gate goes red.

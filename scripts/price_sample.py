@@ -181,8 +181,11 @@ def main(argv: Optional[List[str]] = None) -> int:
         print("price_sample: --duration must be more than 0", file=sys.stderr)
         return 2
     try:
-        text = (open(args.flash, "r", encoding="utf-8").read() if args.flash
-                else fetch_flash(args.repo, FLASH_PATH, args.timeout))
+        if args.flash:
+            with open(args.flash, "r", encoding="utf-8") as handle:
+                text = handle.read()
+        else:
+            text = fetch_flash(args.repo, FLASH_PATH, args.timeout)
         tokens = route_tokens(text)
         print("{} tokens from {}: {}".format(
             len(tokens), args.flash or "{}/{}".format(args.repo, FLASH_PATH),
