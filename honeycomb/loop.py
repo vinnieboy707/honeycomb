@@ -20,15 +20,23 @@ still open. A closed instruction is final and is never reopened.
 Standard library only. No network, no token, no clock of its own: the caller
 gives the time.
 
-No caller yet: nothing in this repo runs `decide()`, and the doors in
-`supabase/sql/project_loop.sql` have no caller here either. When one is built it
-is named here, so this file is a module, not the claim of a running loop.
+The caller: `honeycomb/hub_loop.py`, run as `python3 -m honeycomb.loop run`
+every five minutes by `systemd/honeycomb-loop@.timer`. It talks to the hub (the
+Chronos Supabase project, doors `loop_event_write`, `loop_instruction_write`,
+`loop_instruction_close`, view `loop_health`), not to the older copy of the
+doors in `supabase/sql/project_loop.sql`. The hub's view counts the same three
+conditions this module finds (its `state` is `errors`, `stuck` or `quiet`), so
+the caller reads that state and writes the action names in `ACTIONS` below;
+`decide()` stays the tested reference for the rules. `main()` below is only the
+command line; this module itself still opens no connection.
 
 Architect: Vinny (Founder & CTO / vinnieboy707).
 """
 
 from __future__ import annotations
 
+import argparse
+import sys
 from datetime import datetime, timezone
 from typing import Any, Dict, Iterable, List, Optional
 
@@ -43,6 +51,7 @@ __all__ = [
     "CLOSED",
     "decide",
     "age_seconds",
+    "main",
 ]
 
 # The four projects. `relay` is the outbound mouth, and it is a project like
@@ -204,3 +213,23 @@ def decide(
         })
 
     return decided
+
+
+def main(argv: Optional[List[str]] = None) -> int:
+    """`python3 -m honeycomb.loop run`: one review pass against the hub."""
+    parser = argparse.ArgumentParser(
+        prog="python3 -m honeycomb.loop",
+        description="One review pass against the project loop hub. Off when "
+                    "HUB_SUPABASE_URL or HUB_SUPABASE_KEY is not set.")
+    parser.add_argument("command", choices=["run"])
+    parser.add_argument("--dry-run", action="store_true",
+                        help="read the hub and print the decisions; write nothing")
+    parser.add_argument("--json", action="store_true", help="print the whole result as JSON")
+    args = parser.parse_args(argv)
+    from honeycomb.hub_loop import main_run  # the network lives there, not here
+
+    return main_run(dry_run=args.dry_run, as_json=args.json)
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

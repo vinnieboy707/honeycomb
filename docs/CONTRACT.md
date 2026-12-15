@@ -412,6 +412,31 @@ It writes one instruction per project at most, and skips a project whose
 runs it as the definer. `honeycomb/loop.py` holds the same decision in Python
 so the rules can be tested without a database.
 
+### the hub, and the caller in this repo
+
+The live loop is the hub: the Chronos Supabase project, migration
+`server/migrations/2026-12-14-project-loop.sql` in chronos-console. It widens
+the tables above (every event says its `mode`, `live`, `shadow` or `mock`, and
+may carry an `idempotency_key`; instructions are `open`, `done`, `refused` or
+`expired`), and its view `loop_health` gives each project one `state`.
+
+The caller here is `honeycomb/hub_loop.py`, one pass every five minutes from
+`systemd/honeycomb-loop@.timer` (`python3 -m honeycomb.loop run`):
+
+1. read `loop_health`, the open instructions and the last hour of events;
+2. for each other project in state `errors`, `stuck` or `quiet`, the VP decides
+   and writes at most one instruction per action through
+   `loop_instruction_write`, with the action names of `honeycomb/loop.py`;
+3. a money instruction (trade, go-live, funding) is never written: it is raised
+   to the owner as a `proposal` event, severity `warn`, with no default;
+4. its own open `escalate` instructions are answered with a `finding` (or a
+   `proposal` when they ask for money) and closed with `loop_instruction_close`;
+5. its own heartbeat. Every event carries an idempotency key.
+
+It reads `HUB_SUPABASE_URL` and `HUB_SUPABASE_KEY` from
+`/opt/honeycomb/.env.hub` on the owner's machine, and is off (one line, exit 0)
+without them.
+
 ## who is trusted, and why
 
 The rule is **where the code runs, not which project it claims to be**. A token

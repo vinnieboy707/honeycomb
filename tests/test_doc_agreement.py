@@ -33,10 +33,16 @@ class TestTheVoteRuleMatchesTheCode(unittest.TestCase):
 
 
 class TestTheMachineryNobodyRuns(unittest.TestCase):
-    def test_the_loop_says_nothing_runs_it(self):
+    def test_the_loop_names_its_caller_and_the_caller_exists(self):
+        """It said "No caller yet" until step 7 built one; now it names it."""
         text = read("honeycomb/loop.py")
-        self.assertIn("No caller yet", text)
+        self.assertNotIn("No caller yet", text)
         self.assertIn("project_loop.sql", text)
+        self.assertIn("honeycomb/hub_loop.py", text)
+        self.assertIn("systemd/honeycomb-loop@.timer", text)
+        for path in ("honeycomb/hub_loop.py", "systemd/honeycomb-loop@.timer",
+                     "systemd/honeycomb-loop@.service"):
+            self.assertTrue(os.path.isfile(os.path.join(ROOT, path)), path)
 
     def test_the_watch_cell_no_longer_claims_a_schedule(self):
         text = read("docs/COUNCIL.md")
