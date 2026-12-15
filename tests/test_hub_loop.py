@@ -119,8 +119,10 @@ ALL_OK = [health_row(name, "ok") for name in ("chronos", "keeper", "honeycomb", 
 
 
 class TestThePlan(unittest.TestCase):
-    def test_the_three_states_map_to_the_three_loop_actions(self):
-        self.assertEqual(set(hub_loop.STATE_ACTION.values()), set(ACTIONS))
+    def test_errors_and_quiet_use_the_hub_timer_names_so_nothing_is_sent_twice(self):
+        self.assertEqual(hub_loop.STATE_ACTION["errors"], "investigate")
+        self.assertEqual(hub_loop.STATE_ACTION["quiet"], "restart")
+        self.assertEqual(hub_loop.STATE_ACTION["stuck"], "instruction_stuck")
 
     def test_only_errors_quiet_and_stuck_are_acted_on_and_never_this_head(self):
         health = [health_row("chronos", "errors", errors_last_hour=2),
@@ -131,10 +133,10 @@ class TestThePlan(unittest.TestCase):
                   health_row("honeycomb", "quiet", quiet_seconds=5000)]
         items = hub_loop.plan(health, [], [], NOW)
         self.assertEqual([(i["project"], i["action"]) for i in items],
-                         [("chronos", "errors_present"), ("keeper", "heartbeat_missing")])
+                         [("chronos", "investigate"), ("keeper", "restart")])
 
     def test_an_open_instruction_for_the_same_action_is_skipped(self):
-        open_rows = [{"id": 7, "to_project": "keeper", "action": "heartbeat_missing",
+        open_rows = [{"id": 7, "to_project": "keeper", "action": "restart",
                       "created_at": iso(NOW - timedelta(minutes=3)), "status": "open"}]
         items = hub_loop.plan([health_row("keeper", "quiet", quiet_seconds=900)], open_rows, [], NOW)
         self.assertEqual(items[0]["step"], "skip")
@@ -199,7 +201,7 @@ class TestOnePass(unittest.TestCase):
         hub = DoorsHub(health)
         first = hub_loop.run(hub, now=NOW)
         self.assertEqual(sorted(i["target"] for i in first["instructed"]),
-                         ["chronos:errors_present", "keeper:heartbeat_missing"])
+                         ["chronos:investigate", "keeper:restart"])
         for row in hub.instructions:
             self.assertEqual(row["from_actor"], "honeycomb_vp")
             self.assertEqual(row["payload"]["decided_by"], "CELL VP")
@@ -211,13 +213,13 @@ class TestOnePass(unittest.TestCase):
 
     def test_the_door_saying_already_open_is_a_skip_not_a_failure(self):
         hub = DoorsHub([health_row("keeper", "quiet", quiet_seconds=900)])
-        hub.instructions.append({"id": 5, "to_project": "keeper", "action": "heartbeat_missing",
+        hub.instructions.append({"id": 5, "to_project": "keeper", "action": "restart",
                                  "status": "open", "created_at": iso(NOW)})
         hub.select = lambda relation, query: ([] if relation != "loop_health"
                                               else [health_row("keeper", "quiet", quiet_seconds=900)])
         result = hub_loop.run(hub, now=NOW)
         self.assertTrue(result["ok"])
-        self.assertEqual(result["skipped"], [{"target": "keeper:heartbeat_missing",
+        self.assertEqual(result["skipped"], [{"target": "keeper:restart",
                                               "code": "already_open", "id": 5}])
 
     def test_a_stuck_money_instruction_is_a_proposal_to_the_owner_and_no_instruction(self):

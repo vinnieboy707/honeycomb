@@ -17,9 +17,10 @@ What one pass does, in order:
        `loop_instruction_close`
     4. write Honeycomb's own heartbeat
 
-The action names are the three in `honeycomb/loop.py` (`ACTIONS`): the hub's
-state `errors`, `stuck` and `quiet` are the same three conditions that
-`loop.decide()` finds, counted by the view instead of in Python.
+The hub's states `errors`, `stuck` and `quiet` are the same three conditions
+that `loop.decide()` finds, counted by the view instead of in Python. For
+`errors` and `quiet` the action names are the hub timer's (`investigate`,
+`restart`, see `STATE_ACTION`), so the two writers never duplicate each other.
 
 Never a money action. The VP never instructs a trade, a go-live or funding.
 When the only way forward is one of those (a money instruction sits stuck, or
@@ -42,7 +43,7 @@ from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, Iterable, List, Optional
 
 from honeycomb.hub import HubClient, HubUnavailable, from_env
-from honeycomb.loop import ACTIONS, age_seconds
+from honeycomb.loop import age_seconds
 from honeycomb.vp import VP, VPRefused
 
 __all__ = [
@@ -59,13 +60,18 @@ SELF = "honeycomb"        # the project this head writes as
 SENDER = "honeycomb_vp"   # from_actor on every instruction it writes
 ESCALATE = "escalate"     # the action the hub's timer sends to this project
 
-# The hub's state -> the action name. The three names are loop.ACTIONS.
+# The hub's state -> the action name. `errors` and `quiet` use the same names
+# as the hub's own timer (`loop_feedback()` in chronos-console: `investigate`,
+# `restart`), so the hub's one-open-instruction-per-action rule keeps the two
+# writers from ever sending the same project two instructions for one problem.
+# `stuck` keeps the loop.ACTIONS name: the hub answers a stuck instruction by
+# escalating to this head, not by writing to the stuck project.
 STATE_ACTION: Dict[str, str] = {
-    "errors": "errors_present",
+    "errors": "investigate",
     "stuck": "instruction_stuck",
-    "quiet": "heartbeat_missing",
+    "quiet": "restart",
 }
-assert set(STATE_ACTION.values()) == set(ACTIONS)
+assert set(STATE_ACTION) == {"errors", "stuck", "quiet"}
 
 # A money action, by its whole name or by one of its words. The VP never
 # writes one; it raises it to the owner.
