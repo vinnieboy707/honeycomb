@@ -59,6 +59,22 @@ class TestTheMachineryNobodyRuns(unittest.TestCase):
         self.assertIn("config/council/chains.json", text)
 
 
+class TestTheCouncilNamesOnlyFilesInTheRepo(unittest.TestCase):
+    """The council sent the reader to a canon tree and a relay-worker tree that are not here."""
+
+    ABSENT = ("canon/HONEYCOMB-v22-mindstate.md", "canon/HONEYCOMB-runbook-v15.md",
+              "relay-worker/POLICY.md", "relay-worker/contract.json",
+              "relay-worker/COMPONENTS.md", "relay-worker/MAINNET.md")
+    CLAIMS = ("`relay-worker/` holds", "`POLICY.md`")
+
+    def test_no_absent_source_file_is_named_as_here(self):
+        text = read("docs/COUNCIL.md")
+        for name in self.ABSENT:
+            self.assertNotIn(name, text, "COUNCIL.md names {}, which is not in this repo".format(name))
+        for phrase in self.CLAIMS:
+            self.assertNotIn(phrase, text, "COUNCIL.md still says {}".format(phrase))
+
+
 class TestTheRuleMapHasNoStaleUntestedEntry(unittest.TestCase):
     def test_a_part_marked_untested_has_no_code_here(self):
         """The two parts this turn built must be gone from the untested list."""

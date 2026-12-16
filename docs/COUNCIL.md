@@ -48,8 +48,8 @@ Read from the real repo on 2026-12-12.
 - `honeycomb/router.py` supports **15** intents on `POST /chat`. Anything else gets
   `422 NOT IMPLEMENTED` and runs nothing.
 - `honeycomb/vault.py` has four tables: `chat_history`, `memory`, `plans`, `cells`.
-- `relay-worker/` holds rules R1 to R10, a frozen contract, and three checks:
-  `fake-kv.test.mjs`, `regression.test.mjs`, `components.test.mjs`.
+- `relay-worker/` is not in this repo. Its rules, frozen contract and three checks are not
+  here.
 - The Supabase project `cgahfflzotplqsanetbb` runs `relay-agent`. It writes five tables and
   nothing else: `agent_events`, `ai_findings`, `reports`, `heartbeats`, `watchdog_state`.
 - Base already has a live contract and a keeper. Arbitrum and Solana have **nothing** in this
@@ -229,8 +229,8 @@ Each chain gets the same shape. The rules and the evidence differ, because the c
   It already carries a check chain: `npm run verify` runs `typecheck`, `compile:contract`,
   `check:contracts`, `test`, `check:strict`, `check:secrets`, `ledger:verify`, `check:docs`
   and more. That is the regression proof we want for every chain.
-- Rules that bind: relay `R9` "no USD number without an oracle and token decimals", and the
-  frozen facts `const:aave_pool`, `const:liq_topic` in `relay-worker/contract.json`.
+- Rules that bind: none carried for the keeper in this repo. The frozen facts `const:aave_pool`
+  and `const:liq_topic` are recorded for the base chain in `config/council.json`.
 - Logs: none in this repo. The keeper keeps its own records; the relay keeps notes and a day
   record in KV and Supabase.
 
@@ -283,8 +283,8 @@ For each rule that binds to its chain:
 3. Which check proves it, and what is that check's name?
 4. What does the chain look like when the rule is broken?
 
-A rule that cannot answer all four is a wish, not a rule. This is the same test `POLICY.md`
-already applies to R1 to R10.
+A rule that cannot answer all four is a wish, not a rule. This is the same test
+`config/policy_rules.json` applies to every rule it lists.
 
 ## 7. The 75% rule
 
@@ -564,9 +564,8 @@ rumour.
 | --- | --- |
 | Honeycomb Python | `python3 -X dev -W error -m unittest discover -s tests -v` |
 | Honeycomb syntax | `python3 -m compileall -q honeycomb honeycomb_mcp_server.py` |
-| Honeycomb chaos | `python3 scripts/run_chaos_suite.py` |
-| relay-worker | `node --check src/index.js` |
-| relay-worker tests | `node test/fake-kv.test.mjs && node test/regression.test.mjs && node test/components.test.mjs` |
+| Honeycomb chaos | **no command yet.** `scripts/chaos/` is not in this repo. |
+| relay-worker | **not in this repo.** No command. |
 | keeper TypeScript | `npm run typecheck` (three `tsconfig` projects, `--noEmit`) |
 | keeper tests | `npm test` then `npm run verify` |
 | keeper secrets | `npm run check:secrets` |

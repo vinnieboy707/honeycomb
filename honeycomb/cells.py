@@ -103,7 +103,7 @@ CANONICAL_CELLS: List[Dict[str, str]] = [
         "name": "CELL XII",
         "title": "Universal Cross-Shell Framework & Pre-Resolved Error Taxonomy",
         "status": "operational",
-        "notes": "scripts/troubleshooting/ implements the runbook's pre-resolved errors: utf-8 stdout guard, port collision, WAL lock repair, environment check, manifest verification.",
+        "notes": "No troubleshooting scripts are in this repo. The error handling lives in the server: port failover 8080 to 8081 in honeycomb/httpd.py, and WAL mode with an integrity check in honeycomb/vault.py.",
     },
     {
         "name": "CELL XIII",
@@ -121,7 +121,7 @@ CANONICAL_CELLS: List[Dict[str, str]] = [
         "name": "CELL XV",
         "title": "APEX Enterprise Engineering Governance Framework v3.0",
         "status": "operational",
-        "notes": "Governance is enforced in behaviour: zero-trust defaults (no auth token = localhost-only advice printed), deterministic deployment scripts, and every AI/shaped value marked UNVERIFIED EXECUTABLE CONTENT in /chat telemetry.",
+        "notes": "Every shaped value in /chat telemetry is marked UNVERIFIED EXECUTABLE CONTENT (honeycomb/router.py). No auth-token layer and no deployment script are in this repo.",
     },
     {
         "name": "CELL XVI",
@@ -133,13 +133,13 @@ CANONICAL_CELLS: List[Dict[str, str]] = [
         "name": "CELL XVII",
         "title": "Chaos Engineering & Troubleshooting Error Resolution Library",
         "status": "operational",
-        "notes": "scripts/chaos/ (sqlite lock storm, port collision, rate-limit flood) and scripts/troubleshooting/ (vault repair, port release, environment check). scripts/run_chaos_suite.py runs the suite.",
+        "notes": "scripts/run_chaos_suite.py is here, but the three chaos cases it runs under scripts/chaos/ are not in this repo, so the suite cannot run.",
     },
     {
         "name": "CELL XVIII",
         "title": "Enterprise Production Environment & Containerization Suite",
         "status": "operational",
-        "notes": "Hardened multi-stage Dockerfile, docker-compose.yml, nginx.conf, deploy_production.sh and systemd/honeycomb.service user unit + install.sh.",
+        "notes": "Dockerfile (multi-stage, non-root runtime) and the systemd/ units for maintenance and position snapshots are in this repo. docker-compose.yml, nginx.conf, deploy_production.sh and install.sh are not.",
     },
     {
         "name": "CELL OMEGA",

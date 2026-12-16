@@ -146,7 +146,13 @@ class TestTheCellNotesAgree(unittest.TestCase):
         "CELL KAPPA": ("implemented", "billing"),
         "CELL LAMBDA": ("not implemented", "no certification"),
         "CELL NU": ("implemented", "licensed", "underwrit"),
+        "CELL XII": ("scripts/troubleshooting", "utf-8 stdout guard", "manifest verification",
+                     "wal lock repair"),
         "CELL XIV": ("pdf", "not implemented"),
+        "CELL XV": ("zero-trust", "deployment scripts", "localhost-only"),
+        "CELL XVII": ("sqlite lock storm", "rate-limit flood", "vault repair", "port release",
+                      "environment check", "runs the suite"),
+        "CELL XVIII": ("hardened multi-stage", "systemd/honeycomb.service", "user unit"),
     }
 
     def canon(self):
