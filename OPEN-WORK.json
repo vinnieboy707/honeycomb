@@ -11,6 +11,17 @@
       "owner": "claude",
       "progress": [],
       "estimateMin": 240
+    },
+    {
+      "id": "strict-audit-9-bare-except-pass-and-1-kit-false-",
+      "title": "Strict audit: 9 bare except-pass and 1 kit false positive",
+      "state": "open",
+      "opened": "2026-12-18T20:01:35Z",
+      "next": "Give each of the 9 bare 'except: pass' a handled path or a one-line comment saying why (honeycomb/cell_log.py 282; honeycomb/httpd.py 341, 349; honeycomb/vault.py 118; pickle_rick_terminal.py 27; scripts/_harness.py 94; scripts/fetch_repo_files.py 130; scripts/push_tree.py 279; scripts/system_map.py 331), then have Chenzo decide how the audit treats the kit's own test fixture (see route)",
+      "route": "node .agents/handoff.mjs audit --all on claude/handoff-protocol 0235aa9: 0 syntax errors, 0 conflicts, 10 silent errors: 9 in repo code, 1 false positive at .agents/test/handoff.test.mjs:291, the kit's planted empty catch inside a string (kit file, byte-identical, must not be edited here)",
+      "owner": "claude",
+      "progress": [],
+      "estimateMin": 45
     }
   ]
 }
