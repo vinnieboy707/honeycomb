@@ -1,0 +1,14 @@
+# Changelog
+
+All notable changes to this repository are written here.
+The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/), and versions follow
+[Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+### Added
+
+- Shared Claude + Freebuff handoff protocol (kit 1.0.0): `.agents/handoff.mjs`, git hooks in `.githooks/`,
+  the ledger `OPEN-WORK.json`, handoff entries under `handoff/log/`, and the release gate
+  `node .agents/handoff.mjs release-check <version>` with this repo's gates in `.agents/config.json`.
+- `CONTRIBUTING.md`, `RELEASING.md`, `SECURITY.md`, `handoff/README.md`, and section 0 of `AGENTS.md`.
