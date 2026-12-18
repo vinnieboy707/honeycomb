@@ -1,0 +1,5 @@
+{
+  "kit": "1.0.0",
+  "nodeMajor": 22,
+  "requiredEnv": ["HUB_SUPABASE_URL", "HUB_SUPABASE_KEY"]
+}
