@@ -1,0 +1,13 @@
+# Strictest lint target for the `final` branch (draft for Chenzo to edit).
+# Every ruff rule is on. The only rules switched off are the ones ruff itself
+# says conflict with another selected rule, so one of each pair has to go.
+target-version = "py312"
+line-length = 120
+
+[lint]
+select = ["ALL"]
+ignore = [
+  "D203", # conflicts with D211 (no blank line before class docstring); D211 is kept
+  "D213", # conflicts with D212 (summary on the first docstring line); D212 is kept
+  "COM812", # conflicts with the ruff formatter's trailing-comma handling
+]

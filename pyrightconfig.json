@@ -1,0 +1,20 @@
+{
+  "include": [
+    "honeycomb",
+    "scripts",
+    "tests",
+    "pickle_rick_terminal.py"
+  ],
+  "pythonVersion": "3.12",
+  "typeCheckingMode": "strict",
+  "reportMissingModuleSource": "error",
+  "reportUnnecessaryTypeIgnoreComment": "error",
+  "reportImplicitOverride": "error",
+  "reportPropertyTypeMismatch": "error",
+  "reportUninitializedInstanceVariable": "error",
+  "reportImportCycles": "error",
+  "reportMissingSuperCall": "error",
+  "reportCallInDefaultInitializer": "error",
+  "reportImplicitStringConcatenation": "error",
+  "reportUnusedCallResult": "error"
+}
