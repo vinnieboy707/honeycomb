@@ -253,6 +253,39 @@
       written, because no official page read here states it.</span>
   </div>
 
+  <h2><b>Gates</b> — one row per enforcement rule the drift proof holds
+    <span class="chip" id="gate-check">checking…</span></h2>
+  <div class="sub">
+    The codes are typed here by hand so a reader needs no server. The test
+    <code>test/system-map.test.js</code> holds these rows to <code>scripts/gate_sheet.py</code>;
+    the fetch below compares the typed rows with <code>/live/gates</code> and prints
+    <code>not live: &lt;message&gt;</code> when it cannot read the sheet.
+  </div>
+  <table class="addr" id="gates">
+    <thead><tr><th>code</th><th>name</th><th>rule</th></tr></thead>
+    <tbody>
+    <tr id="gate-DSP-001"><td><code>DSP-001</code></td><td><code>vote threshold for a code change</code></td><td class="rule">A code change needs ceil(0.75 * voters), not half.</td></tr>
+    <tr id="gate-DSP-002"><td><code>DSP-002</code></td><td><code>trade threshold</code></td><td class="rule">A trade needs more yes than half, never a tie.</td></tr>
+    <tr id="gate-DSP-003"><td><code>DSP-003</code></td><td><code>no, abstain and missing votes</code></td><td class="rule">A no, an abstain and a missing vote are all not yes.</td></tr>
+    <tr id="gate-DSP-004"><td><code>DSP-004</code></td><td><code>veto blocks a full yes</code></td><td class="rule">One owner veto or one governance veto blocks a full yes.</td></tr>
+    <tr id="gate-DSP-005"><td><code>DSP-005</code></td><td><code>release to a signing cell</code></td><td class="rule">Only a cell that can sign may be released to execute.</td></tr>
+    <tr id="gate-DSP-006"><td><code>DSP-006</code></td><td><code>release window</code></td><td class="rule">A passed trade is released only inside the window.</td></tr>
+    <tr id="gate-DSP-007"><td><code>DSP-007</code></td><td><code>disabled chain refusal</code></td><td class="rule">The dispatch refuses a chain that is not enabled.</td></tr>
+    <tr id="gate-DSP-008"><td><code>DSP-008</code></td><td><code>missing trade record refusal</code></td><td class="rule">The dispatch refuses a trade with no recorded amount, route and price.</td></tr>
+    <tr id="gate-DSP-009"><td><code>DSP-009</code></td><td><code>moved price refusal</code></td><td class="rule">A price move invalidates the voted hash, so the trade is refused.</td></tr>
+    <tr id="gate-DSP-010"><td><code>DSP-010</code></td><td><code>missing fee estimate refusal</code></td><td class="rule">A trade with no fee estimate is refused, never treated as free.</td></tr>
+    <tr id="gate-DSP-011"><td><code>DSP-011</code></td><td><code>zero fee refusal</code></td><td class="rule">A fee of zero is not a recorded estimate.</td></tr>
+    <tr id="gate-DSP-012"><td><code>DSP-012</code></td><td><code>dispatch never signs or sends</code></td><td class="rule">The dispatch holds no signing or sending call.</td></tr>
+    <tr id="gate-DSP-013"><td><code>DSP-013</code></td><td><code>contract writer token check</code></td><td class="rule">Every contract writer checks the token before it writes.</td></tr>
+    <tr id="gate-DSP-014"><td><code>DSP-014</code></td><td><code>loop door derives cell</code></td><td class="rule">A loop door derives the cell from the project, never from the caller.</td></tr>
+    <tr id="gate-DSP-015"><td><code>DSP-015</code></td><td><code>trust follows the machine</code></td><td class="rule">Trust follows the machine: three local projects, the relay is not one.</td></tr>
+    <tr id="gate-DSP-016"><td><code>DSP-016</code></td><td><code>trusted write names project</code></td><td class="rule">A trusted write still names the project that wrote it.</td></tr>
+    <tr id="gate-DSP-017"><td><code>DSP-017</code></td><td><code>missing contract table is red</code></td><td class="rule">A table the contract names and the database lacks is red.</td></tr>
+    <tr id="gate-DSP-018"><td><code>DSP-018</code></td><td><code>non-zero checkpoint is red</code></td><td class="rule">A checkpoint whose command exits non-zero is red, never a fake green.</td></tr>
+    <tr id="gate-DSP-019"><td><code>DSP-019</code></td><td><code>escalation has no default</code></td><td class="rule">An escalation to Chenzo carries no default answer.</td></tr>
+    </tbody>
+  </table>
+
   <h2><b>Not live</b>, and why</h2>
   <div class="notlive">
     <b>The database panels are absent on purpose.</b>
@@ -452,7 +485,34 @@ async function readAll(){
 }
 
 document.getElementById("again").addEventListener("click", readAll);
-window.addEventListener("load", () => { drawEdges(); readAll(); });
+async function checkGates(){
+  const status = document.getElementById("gate-check");
+  const typed = [...document.querySelectorAll("#gates tbody tr")].map((row) => {
+    const codes = row.querySelectorAll("td code");
+    const rule = row.querySelector(".rule");
+    return {
+      code: codes[0] ? codes[0].textContent : "",
+      name: codes[1] ? codes[1].textContent : "",
+      rule: rule ? rule.textContent : "",
+    };
+  });
+  try {
+    const answer = await fetch("/live/gates", {cache: "no-store"});
+    const body = await answer.json();
+    if (!body.ok) throw new Error(body.error || "read failed");
+    const served = body.data.gates.map((gate) => ({
+      code: gate.code, name: gate.name, rule: gate.rule,
+    }));
+    if (JSON.stringify(typed) !== JSON.stringify(served)) {
+      throw new Error("typed rows differ from gate_sheet.py");
+    }
+    status.textContent = `${typed.length} gates match gate_sheet.py`;
+  } catch (error) {
+    status.textContent = `not live: ${error.message || error}`;
+  }
+}
+
+window.addEventListener("load", () => { drawEdges(); readAll(); checkGates(); });
 window.addEventListener("resize", drawEdges);
 setInterval(readAll, 30000);
 </script>

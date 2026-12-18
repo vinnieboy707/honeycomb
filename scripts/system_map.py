@@ -237,11 +237,29 @@ def read_archive() -> dict:
     return {"documents": len(names), "source_rows": len(rows), "file": me}
 
 
-READS = {"solana": read_solana, "jito": read_jito,
-         "jupiter": read_jupiter, "base": read_base,
-         "queue": read_queue, "drift": read_drift,
-         "audit": read_audit, "catalog": read_catalog,
-         "archive": read_archive}
+def read_gates() -> dict:
+    """The gate sheet: the one source for gate codes, names and rules."""
+    import gate_sheet
+    return {"gates": [{"code": code, "name": name, "rule": rule}
+                      for code, name, rule in gate_sheet.GATES],
+            "files": [{"path": path, "holds": holds}
+                      for path, holds in gate_sheet.FILES],
+            "refusals": gate_sheet.refusals()}
+
+
+LIVE = {
+    "/live/solana": read_solana,
+    "/live/jito": read_jito,
+    "/live/jupiter": read_jupiter,
+    "/live/base": read_base,
+    "/live/queue": read_queue,
+    "/live/drift": read_drift,
+    "/live/audit": read_audit,
+    "/live/catalog": read_catalog,
+    "/live/archive": read_archive,
+    "/live/gates": read_gates,
+}
+READS = {route.split("/live/", 1)[1]: reader for route, reader in LIVE.items()}
 
 
 class Handler(SimpleHTTPRequestHandler):
@@ -260,10 +278,10 @@ class Handler(SimpleHTTPRequestHandler):
     def do_GET(self):  # noqa: N802 (http.server naming)
         if self.path.startswith("/live/"):
             name = self.path.split("/live/", 1)[1].split("?")[0]
-            reader = READS.get(name)
+            reader = LIVE.get("/live/" + name)
             if reader is None:
                 self._json({"ok": False, "at": _now(),
-                            "error": "no such read: {}".format(name)}, 404)
+                            "error": "no_such_live_route: {}".format(name)}, 404)
                 return
             try:
                 data = reader()
@@ -278,7 +296,12 @@ class Handler(SimpleHTTPRequestHandler):
             return
 
         if self.path in ("/", "/system-map.html"):
-            with open(PAGE, "rb") as handle:
+            page = os.path.join(ROOT, "docs", "system-map.html")
+            if not os.path.isfile(page):
+                self._json({"ok": False, "at": _now(),
+                            "error": "map_missing: {}".format(page)}, 500)
+                return
+            with open(page, "rb") as handle:
                 body = handle.read()
             self.send_response(200)
             self.send_header("Content-Type", "text/html; charset=utf-8")
@@ -290,13 +313,17 @@ class Handler(SimpleHTTPRequestHandler):
 
         self._json({"ok": False, "error": "not found"}, 404)
 
+    def do_POST(self):  # noqa: N802 (http.server naming)
+        self._json({"ok": False, "at": _now(), "error": "read_only"}, 405)
+
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="the system map and its live reads")
     parser.add_argument("--port", type=int, default=3005)
     args = parser.parse_args()
     server = ThreadingHTTPServer(("0.0.0.0", args.port), Handler)
-    print("serving {} on http://0.0.0.0:{}".format(PAGE, args.port))
+    host, port = server.server_address
+    print("listening on http://{}:{}".format(host, port), flush=True)
     try:
         server.serve_forever()
     # Ctrl-C is how this preview server is stopped. It is not an error, so it
