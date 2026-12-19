@@ -24,14 +24,20 @@ class HoneycombApp:
         self,
         root: Optional[str] = None,
         vault_path: Optional[str] = None,
-        host: str = "0.0.0.0",
+        host: str = "127.0.0.1",
         port: int = 8080,
         rate_limit: int = 120,
         rate_window: float = 60.0,
         log: Optional[Callable[[str], None]] = None,
+        scan_root: Optional[str] = None,
     ) -> None:
+        """Build the app. `host` defaults to loopback (R-SEC-1); `scan_root`
+        (else env HONEYCOMB_SCAN_ROOT, else `root`) is the only tree the
+        scan_directory and audit_code tools may read."""
         self.root = os.path.abspath(root or os.path.dirname(os.path.dirname(__file__)))
         self.update_root = self.root
+        self.scan_root = os.path.realpath(
+            scan_root or os.environ.get("HONEYCOMB_SCAN_ROOT") or self.root)
         self.host = host
         self.port = port
         self.started_at = time.time()
@@ -82,6 +88,7 @@ class HoneycombApp:
     def describe(self) -> Dict[str, Any]:
         return {
             "root": self.root,
+            "scan_root": self.scan_root,
             "vault": self.vault.stats(),
             "cells": self.cells.count(),
             "rate_limit": self.limiter.stats(),

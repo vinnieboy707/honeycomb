@@ -7,6 +7,11 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 ## [Unreleased]
 
 ### Fixed
+- R-SEC-1 (2026-12-19): the HTTP/MCP server binds 127.0.0.1 by default and refuses a non-loopback bind with no
+  `HONEYCOMB_HTTP_TOKEN`; when the token is set every route but `/health` needs `Authorization: Bearer <token>`
+  (constant-time compare) and `/health` without it says only `{"status": "ok"}`; CORS `*` is gone (only origins in
+  `HONEYCOMB_CORS_ORIGINS` are echoed); `scan_directory` and `audit_code` (MCP and `/chat`) read only under
+  `HONEYCOMB_SCAN_ROOT` (default: the app root) and refuse anything else with `path_outside_root`.
 - Kit 1.0.4: the pre-push hook checks only the commits a push brings, so merging main into a branch no longer blocks the push.
 
 ### Added

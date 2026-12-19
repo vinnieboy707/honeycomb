@@ -13,7 +13,7 @@ from typing import Any, Dict, List, Optional
 from . import SERVER_NAME, VERSION
 from .audit import AuditError, audit_code
 from .geodesic import GeodesicError, geodesic_calculator
-from .scanner import ScanError, scan_directory
+from .scanner import ScanError, confine_path, scan_directory
 from .updater import perform_system_update
 
 PROTOCOL_VERSION = "2024-11-05"
@@ -38,7 +38,7 @@ TOOLS: List[Dict[str, Any]] = [
         "name": "scan_directory",
         "description": "Real os.scandir walk of a directory: file count, directory count, total bytes, extension histogram, largest files and the file list.",
         "inputSchema": _schema({
-            "path": {"type": "string", "description": "Directory to scan (default '.')"},
+            "path": {"type": "string", "description": "Directory to scan, relative to the scan root (default '.'); paths outside it are refused path_outside_root"},
             "max_files": {"type": "integer", "description": "Cap on listed paths (default 2000)"},
             "max_depth": {"type": "integer", "description": "Recursion depth (default 6)"},
             "include_hidden": {"type": "boolean", "description": "Include dotfiles (default false)"},
@@ -48,7 +48,7 @@ TOOLS: List[Dict[str, Any]] = [
         "name": "audit_code",
         "description": "Real AST audit of Python sources under a path. Returns rule findings with file:line and a computed risk score.",
         "inputSchema": _schema({
-            "path": {"type": "string", "description": "File or directory to audit (default '.')"},
+            "path": {"type": "string", "description": "File or directory to audit, relative to the scan root (default '.'); paths outside it are refused path_outside_root"},
             "max_files": {"type": "integer", "description": "Cap on files parsed (default 400)"},
         }),
     },
@@ -242,14 +242,15 @@ class McpServer:
                 return self._text(self.app.router.route("status")["result"])
             if name == "scan_directory":
                 return self._text(scan_directory(
-                    args.get("path", "."),
+                    confine_path(getattr(self.app, "scan_root", None), args.get("path", ".")),
                     max_files=int(args.get("max_files", 2000)),
                     max_depth=int(args.get("max_depth", 6)),
                     include_hidden=bool(args.get("include_hidden", False)),
                 ))
             if name == "audit_code":
                 return self._text(audit_code(
-                    args.get("path", "."), max_files=int(args.get("max_files", 400))))
+                    confine_path(getattr(self.app, "scan_root", None), args.get("path", ".")),
+                    max_files=int(args.get("max_files", 400))))
             if name == "perform_system_update":
                 return self._text(perform_system_update(
                     args.get("path") or getattr(self.app, "update_root", os.getcwd()),

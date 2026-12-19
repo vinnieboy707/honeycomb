@@ -20,6 +20,28 @@
       "proof": "kit 1.1.1 rerun: all 43 python core and 2 python system map test files go red with a canary (was 43 and 2 unable to fail); mutants caught: python core 14 of 52, python system map 1 of 3, node system map 3 of 3 plus 1 planted bug"
     },
     {
+      "id": "ready-r-sec-1-auth-on-the-http-and-mcp-surface",
+      "title": "Ready: R-SEC-1 auth on the HTTP and MCP surface",
+      "state": "done",
+      "opened": "2026-12-19T04:33:34Z",
+      "next": "write the failing test for loopback default, token, CORS allowlist and scan root",
+      "route": "not started",
+      "owner": "claude",
+      "progress": [
+        {
+          "at": "2026-12-19T04:44:00Z",
+          "note": "claude: chore: claim"
+        },
+        {
+          "at": "2026-12-19T04:48:44Z",
+          "note": "claude: HTTP/MCP server: loopback default, non-loopback bind needs HONEYCOMB_HTTP_TOKEN, bearer token on every route but /health (constant-time), CORS allowlist HONEYCOMB_CORS_ORIGINS instead of *, scan/audit confined to HONEYCOMB_SCAN_ROOT"
+        }
+      ],
+      "estimateMin": 120,
+      "closed": "2026-12-19T04:48:44Z",
+      "proof": "2026-12-19T04:46:51Z: red with httpd.py reverted (2 failures, 17 errors), green with fix (OK); probe bind 0.0.0.0 with no token → InsecureBindError"
+    },
+    {
       "id": "gate-ruff-clear-the-1698-ruff-findings",
       "title": "Gate ruff: clear the 1698 ruff findings",
       "state": "open",
@@ -84,29 +106,6 @@
       "owner": "claude",
       "progress": [],
       "estimateMin": 120
-    },
-    {
-      "id": "ready-r-sec-1-auth-on-the-http-and-mcp-surface",
-      "title": "Ready: R-SEC-1 auth on the HTTP and MCP surface",
-      "state": "open",
-      "opened": "2026-12-19T04:33:34Z",
-      "next": "write the failing test for loopback default, token, CORS allowlist and scan root",
-      "route": "not started",
-      "owner": "claude",
-      "progress": [
-        {
-          "at": "2026-12-19T04:44:00Z",
-          "note": "claude: chore: claim"
-        }
-      ],
-      "estimateMin": 120,
-      "claim": {
-        "agent": "claude",
-        "device": "claude-cloud",
-        "branch": "claude/ready-fixes-1",
-        "at": "2026-12-19T04:44:00Z",
-        "expires": "2026-12-19T08:44:00Z"
-      }
     },
     {
       "id": "ready-r-sec-2-cors-allowlist-instead-of-star",
