@@ -66,6 +66,8 @@ runs every rule instead of the default set.
 
 ## Gap to final
 
+The full list of tasks to 100% (score 36 of 100, 65 tasks, each with a verify line and an owner) is in `READINESS.md`, generated 2026-12-19T04:32:58Z on commit e1185154.
+
 What fails today on this branch (2026-12-18, Python 3.13.18, Node 22.24.0, ruff 0.16.9, mypy 2.3.1, pyright 1.1.414):
 
 | Gate or check | Result today |
@@ -83,3 +85,38 @@ What fails today on this branch (2026-12-18, Python 3.13.18, Node 22.24.0, ruff 
 
 Passing today on this branch: `merge-gate` (13 of 13), `python-syntax`, `node-tests`, `solana-archive`,
 `mutation-proof` (19 of 19), `chaos-suite`, `handoff-selftest`, `handoff-ledger`.
+
+## Building final together (Claude and Freebuff)
+
+- Each gap in the table above is a `final-…` item in `OPEN-WORK.json`, claimed on `main` with
+  `node .agents/handoff.mjs claim <id> --agent <you>` before anyone starts it. The final-pass findings are already
+  there as released `final-pass-…` items, free for Freebuff to take.
+- Fixes land on `main`: Freebuff pushes them straight to `main` (the push must parse and hold no conflict markers),
+  Claude opens pull requests.
+- Whoever closes a gap merges `main` into `final`, updates that gap's row above with the command it ran and its
+  result, and writes a handoff note (`node .agents/handoff.mjs note … --item <id>`).
+- Freebuff checks where `final` stands with `node .agents/handoff.mjs final-pass final --agent freebuff --dry`.
+- Claude records the final pass (`final-pass final --agent claude`, no `--dry`) when the gap table is empty.
+- The Goal, Objective, Vision and Definition text above stays a draft until Chenzo approves it.
+
+## Final pass on final today
+
+`node .agents/handoff.mjs final-pass final --agent claude --dry --list` on `claude/final-kit-1.1.0` (2026-12-19,
+Python 3.13, Node 22). This branch's config asks for `minKill` 0.9, `mutantsPerFile` 5 and `maxTargets` 40. A full
+run at those numbers did not finish within 40 minutes in the cloud copy (the kit prints nothing until it ends), so
+the run below sampled 3 mutants in each of 20 files per suite with `minKill` 0.9; the strict numbers stay in the
+config.
+
+| Check | Result |
+|---|---|
+| tools: handoff check, merge gate, Solana sourcing check, governance check, every rule has a test, secret scan, agent rules and tree, drift proof | broke as they should (exit 1) |
+| tool chaos suite | cannot break: exit 0 with the scripts/chaos folder gone, because the scenario scripts are not in the tree and a missing script counts as SKIP |
+| tests python core | 43 test files cannot fail (a kit bug: the Python canary lands inside the module docstring); 18 of 60 mutants caught (30%, needs 90%); 3 of 3 planted bugs caught |
+| tests python system map | 2 test files cannot fail (same kit bug); 0 of 4 mutants caught; 1 of 1 planted bug caught |
+| tests node system map | its test file goes red with a canary; 0 of 4 mutants caught; 1 of 1 planted bug caught |
+| files do what they say | every code file states its purpose; 16 files no test names; 81 doc references point at nothing (47 in `canon/solana`, 31 in `docs/`, 3 kit or FINAL wording about files that are meant to be absent or generated) |
+
+The open items are `final-pass-chaos-suite-cannot-break`, `final-pass-51-surviving-mutants-tests-do-not-cat`,
+`final-pass-16-code-files-no-test-names`, `final-pass-78-doc-references-in-repo-docs-point-` and
+`final-pass-kit-misreads-python-docstrings-and-it`. The `chaos-suite` gate listed above as passing passes because it
+runs nothing.

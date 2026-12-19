@@ -68,5 +68,156 @@
     ".env",
     ".env.hub"
   ],
-  "protocolStart": "21884d2965969639c2a2ed4ef0a0dddfdcf8c719"
+  "protocolStart": "21884d2965969639c2a2ed4ef0a0dddfdcf8c719",
+  "finalPass": {
+    "tools": [
+      {
+        "name": "merge gate",
+        "run": "python3 scripts/merge_gate.py",
+        "break": {
+          "write": {
+            "final-pass-stray.txt": "a file nobody committed\n"
+          }
+        }
+      },
+      {
+        "name": "solana sourcing check",
+        "run": "python3 scripts/check_solana_archive.py",
+        "break": {
+          "write": {
+            "canon/solana/claims.md": "# SOL-CLAIMS\n\n| # | Claim | Value | Source URL | Fetched |\n| --- | --- | --- | --- | --- |\n| A1 | Base fee per signature | 5,000 lamports | remembered | 2026-12-13 |\n"
+          }
+        }
+      },
+      {
+        "name": "governance check",
+        "run": "python3 scripts/check_governance.py",
+        "break": {
+          "remove": [
+            "docs/VOCABULARY.md"
+          ]
+        }
+      },
+      {
+        "name": "every rule has a test",
+        "run": "python3 scripts/check_rules.py",
+        "break": {
+          "write": {
+            "config/policy_rules.json": "{\"rules\": [{\"id\": \"R1\", \"rule\": \"a rule whose test is gone\", \"tested_by\": \"tests/test_push_tree.py\", \"test\": \"test_final_pass_no_such_test\"}]}\n"
+          }
+        }
+      },
+      {
+        "name": "secret scan",
+        "run": "python3 scripts/scan_secrets.py",
+        "break": {
+          "write": {
+            "config/final-pass-planted.txt": "aws_key = AKI\u0041IOSFODNN7EXAMPLE\n"
+          }
+        }
+      },
+      {
+        "name": "agent rules and tree",
+        "run": "python3 scripts/check_agent_rules.py",
+        "break": {
+          "remove": [
+            "AGENTS.md"
+          ]
+        }
+      },
+      {
+        "name": "drift proof",
+        "run": "python3 scripts/mutation_proof.py",
+        "break": {
+          "remove": [
+            "honeycomb/council.py"
+          ]
+        }
+      },
+      {
+        "name": "chaos suite",
+        "run": "python3 scripts/run_chaos_suite.py",
+        "break": {
+          "remove": [
+            "scripts/chaos"
+          ]
+        }
+      }
+    ],
+    "tests": [
+      {
+        "name": "python core",
+        "run": "python3 -X dev -W error -m unittest $(ls tests/test_*.py | grep -v 'tests/test_system_map.py')",
+        "perFile": "python3 -X dev -W error -m unittest {file}",
+        "files": [
+          "tests/test_*.py"
+        ],
+        "targets": [
+          "honeycomb/*.py",
+          "scripts/*.py",
+          "scripts/*.mjs",
+          "pickle_rick_terminal.py"
+        ],
+        "plant": [
+          {
+            "file": "honeycomb/council.py",
+            "find": "return (3 * count + 3) // 4",
+            "replace": "return (3 * count) // 4"
+          },
+          {
+            "file": "honeycomb/fees.py",
+            "find": "if amount < 0:",
+            "replace": "if amount < -1:"
+          },
+          {
+            "file": "honeycomb/ratelimit.py",
+            "find": "if len(q) >= self.limit:",
+            "replace": "if len(q) > self.limit:"
+          }
+        ]
+      },
+      {
+        "name": "python system map",
+        "run": "python3 -X dev -W error -m unittest tests/test_system_map.py tests/test_system_map_claims.py",
+        "perFile": "python3 -X dev -W error -m unittest {file}",
+        "files": [
+          "tests/test_system_map*.py"
+        ],
+        "targets": [
+          "scripts/system_map.py",
+          "scripts/gate_sheet.py"
+        ],
+        "plant": [
+          {
+            "file": "scripts/system_map.py",
+            "find": "        if lost:",
+            "replace": "        if False:"
+          }
+        ]
+      },
+      {
+        "name": "node system map",
+        "run": "node --test test/system-map.test.js",
+        "perFile": "node --test {file}",
+        "files": [
+          "test/*.js"
+        ],
+        "targets": [
+          "scripts/gate_sheet.py",
+          "scripts/system_map.py"
+        ],
+        "plant": [
+          {
+            "file": "scripts/gate_sheet.py",
+            "find": "'zero fee refusal'",
+            "replace": "'zero fee refused'"
+          }
+        ]
+      }
+    ],
+    "untested": {},
+    "minKill": 0.9,
+    "mutantsPerFile": 5,
+    "maxTargets": 40
+  }
 }
