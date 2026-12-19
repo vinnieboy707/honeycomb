@@ -22,6 +22,61 @@
       "owner": "claude",
       "progress": [],
       "estimateMin": 45
+    },
+    {
+      "id": "final-pass-chaos-suite-cannot-break",
+      "title": "Final pass: chaos suite cannot break",
+      "state": "open",
+      "opened": "2026-12-19T01:34:00Z",
+      "next": "scripts/run_chaos_suite.py exits 0 with scripts/chaos/ missing: all 3 scenarios (sqlite_lock_storm.py, port_collision.py, rate_limit_flood.py) report SKIP because python's exit 2 for a missing file is read as skip. Restore the 3 scripts under scripts/chaos/ (or drop the chaos-suite gate) and make a missing scenario script exit 1; then final-pass --only tools must show 'tool chaos suite broke as it should'.",
+      "route": "not started",
+      "owner": "claude",
+      "progress": [],
+      "estimateMin": 90
+    },
+    {
+      "id": "final-pass-51-surviving-mutants-tests-do-not-cat",
+      "title": "Final pass: 51 surviving mutants, tests do not catch them",
+      "state": "open",
+      "opened": "2026-12-19T01:34:00Z",
+      "next": "Run final-pass --dry --list --only tests. python core caught 13 of 58 (22%), python system map 2 of 4, node system map 0 of 4; 38 survivors are on code lines (13 are in docstrings, see the kit item). Write a test for each code-line survivor: honeycomb/{vp.py:160,cell_log.py:330,448,rotate.py:455,462,router.py:328,355,390,mcp.py:26,191,httpd.py:252,358,prices.py:232,hub_loop.py:162}, scripts/{check_governance.py:103,216,251,push_tree.py:411,archive_done.py:61,67,84,check_checkpoints.py:203,fetch_repo_files.py:75,90,133,check_agent_rules.py:119,146,build_candles.py:68,79,116,snapshot_positions.py:72,system_map.py:153,219,223}, pickle_rick_terminal.py:69,101,102 (vp/cell_log/rotate confirmed alive under the full discover suite too).",
+      "route": "not started",
+      "owner": "claude",
+      "progress": [],
+      "estimateMin": 300
+    },
+    {
+      "id": "final-pass-16-code-files-no-test-names",
+      "title": "Final pass: 16 code files no test names",
+      "state": "open",
+      "opened": "2026-12-19T01:34:00Z",
+      "next": "Write a test that imports or runs each, or give an honest finalPass.untested reason: honeycomb/__init__.py, honeycomb/updater.py, pickle_rick_terminal.py, scripts/_harness.py, scripts/archive_done.py, scripts/check-rule-tests.mjs, scripts/check_governance.py, scripts/fetch_repo_files.py, scripts/load_config.py, scripts/mutation_proof.py, scripts/normalize_data.py, scripts/rotate_report.py, scripts/run_chaos_suite.py, scripts/snapshot_positions.py, supabase/sql/council_vote.sql, supabase/sql/secrets_seed.sql.",
+      "route": "not started",
+      "owner": "claude",
+      "progress": [],
+      "estimateMin": 240
+    },
+    {
+      "id": "final-pass-78-doc-references-in-repo-docs-point-",
+      "title": "Final pass: 78 doc references in repo docs point at nothing",
+      "state": "open",
+      "opened": "2026-12-19T01:34:00Z",
+      "next": "final-pass --dry --list --only files: 47 in canon/solana (paths in solana.com's source repo such as core/fees/fee-structure.mdx: 00-index 5, 01-core-protocol 9, 02-clients-rpc 4, 03-programs 3, 06-block-building 1, claims 8, not-fetched 17) and 31 in docs/ (sibling repo paths relay-worker/*, npm run verify/replay/typecheck/check:secrets with no package.json here, src/flash.ts, scripts/secrets.ts, docker-compose.yml, install.sh, deploy_production.sh, systemd/honeycomb.service, GLOSSARY.md, policies.md: COMPONENTS 15, COUNCIL 8, QUEUE 3, CONTRACT 1, PRICE-BOUND 1, VOCABULARY 1, skills/R4-measured-edge 1, skills/doc-to-policy 1). Prefix each foreign path with its repo or URL (outside backticks), or fix it.",
+      "route": "not started",
+      "owner": "claude",
+      "progress": [],
+      "estimateMin": 120
+    },
+    {
+      "id": "final-pass-kit-misreads-python-docstrings-and-it",
+      "title": "Final pass: kit misreads Python docstrings and its own doc names",
+      "state": "open",
+      "opened": "2026-12-19T01:34:01Z",
+      "next": "Kit fix (.agents/handoff.mjs, kit owner, all repos): canary() for .py inserts the raise inside a multi-line module docstring, so all 43 Python test files here stay green (proved: tests/test_candles.py canary lands on line 3 inside the docstring; a raise on line 1 goes red); mutantsFor() mutates docstring text (13 of 51 survivors here); docReferences() flags FINAL.md (lives on the final branch), HANDOFF.md and provenance.json (generated) in AGENTS-BLOCK.md, AGENTS.md, CONTRIBUTING.md x4, RELEASING.md x3. Skip the whole docstring, skip string-token lines, and know the kit's own branch and generated files.",
+      "route": "not started",
+      "owner": "claude",
+      "progress": [],
+      "estimateMin": 60
     }
   ]
 }
