@@ -85,6 +85,27 @@ class TestDecide(unittest.TestCase):
         self.assertEqual(len(gate.asked), 1)
         self.assertEqual(gate.asked[0]["class"], "mainnet")
 
+    def test_a_non_finite_fee_estimate_is_refused(self):
+        # R-COR-5: float("nan") <= 0 is False, so a NaN fee used to pass.
+        for fee in ("nan", "NaN", "inf", float("nan"), float("inf")):
+            with self.subTest(fee=fee):
+                answer, gate = self.ask(proposal(), trade(fee=fee))
+                self.assertEqual(answer["gate_code"], "no_fee_estimate")
+                self.assertFalse(answer["allowed"])
+                self.assertEqual(gate.asked, [], "VP was asked about a NaN fee")
+
+    def test_a_non_finite_amount_is_refused(self):
+        for amount in ("nan", "inf", float("-inf")):
+            with self.subTest(amount=amount):
+                answer, gate = self.ask(proposal(), trade(amount=amount))
+                self.assertEqual(answer["gate_code"], "no_trade_record")
+                self.assertEqual(gate.asked, [])
+
+    def test_a_non_finite_price_is_refused(self):
+        answer, gate = self.ask(proposal(), price=float("nan"))
+        self.assertEqual(answer["gate_code"], "no_price")
+        self.assertEqual(gate.asked, [])
+
     def test_a_chain_that_is_not_enabled_is_refused(self):
         answer, gate = self.ask(proposal(chain="sol"))
         self.assertEqual(answer["gate_code"], "chain_not_enabled")

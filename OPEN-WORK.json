@@ -250,13 +250,17 @@
       "title": "Ready: R-COR-5 NaN and infinity refused in fees and dispatch",
       "state": "open",
       "opened": "2026-12-19T04:33:36Z",
-      "next": "write the failing test: validate nan/inf and decide fee_usd nan",
+      "next": "Chenzo: a new migration for supabase/sql/fee_ledger_door.sql refusing NaN/Infinity native_amount (Python side done)",
       "route": "not started",
       "owner": "claude",
       "progress": [
         {
           "at": "2026-12-19T04:54:52Z",
           "note": "claude: chore: claim"
+        },
+        {
+          "at": "2026-12-19T04:56:21Z",
+          "note": "claude: fees.validate refuses NaN/inf amount (bad_amount) and usd_at_time (bad_usd); dispatch_trade.decide refuses non-finite fee, amount and price before VP"
         }
       ],
       "estimateMin": 45,
@@ -264,8 +268,8 @@
         "agent": "claude",
         "device": "claude-cloud",
         "branch": "claude/ready-fixes-1",
-        "at": "2026-12-19T04:54:52Z",
-        "expires": "2026-12-19T08:54:53Z"
+        "at": "2026-12-19T04:56:21Z",
+        "expires": "2026-12-19T08:56:21Z"
       }
     },
     {

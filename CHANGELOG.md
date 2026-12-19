@@ -7,6 +7,9 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 ## [Unreleased]
 
 ### Fixed
+- R-COR-5 (2026-12-19): `fees.validate` refuses a NaN or infinite `native_amount` (`bad_amount`) and `usd_at_time`
+  (`bad_usd`); `dispatch_trade.decide` refuses a NaN or infinite fee (`no_fee_estimate`), amount
+  (`no_trade_record`) and price (`no_price`) before VP is asked. The SQL fee door still needs its own migration.
 - R-COR-4 (2026-12-19): the council no longer trusts a stored `state`. `close()`, `verify()` and `may_execute()` share
   `outcome()`, which recounts the vote rows (one per cell) against `votes_needed(kind, voter_count)`. A proposal row
   edited to `passed` with too few yes votes gets `not_passed` from the gate and `content_changed` (field `state`) from

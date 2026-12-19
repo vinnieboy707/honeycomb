@@ -75,6 +75,20 @@ class TestRefusals(unittest.TestCase):
         self.assertEqual(store.transport.calls, [],
                          "a refused row went on the wire")
 
+    def test_a_non_finite_amount_is_refused(self):
+        # R-COR-5: float() reads these, but none is a cost anyone paid.
+        for raw in ("nan", "NaN", "inf", "-inf", "Infinity", float("nan"), float("inf")):
+            with self.subTest(raw=raw):
+                self.refuse("bad_amount", native_amount=raw)
+
+    def test_a_non_finite_usd_at_time_is_refused(self):
+        for raw in ("nan", "inf", float("nan")):
+            with self.subTest(raw=raw):
+                self.refuse("bad_usd", usd_at_time=raw)
+
+    def test_a_finite_usd_at_time_still_passes(self):
+        self.assertEqual(validate(dict(GOOD, usd_at_time="2.5"))["usd_at_time"], "2.5")
+
     def test_no_tx_hash_is_refused(self):
         self.refuse("missing_tx_hash", tx_hash=None)
 

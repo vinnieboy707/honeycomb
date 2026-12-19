@@ -22,7 +22,8 @@ What it refuses, and each refusal is a named code:
     no_price            the price source gave nothing, so nothing is assumed
     price_unverified    one of the two price sources failed, or the two disagree
                         by more than the bound in honeycomb/prices.py
-    no_fee_estimate     the trade carries no recorded fee, so the cost is unknown
+    no_fee_estimate     the trade carries no recorded fee, so the cost is unknown;
+                        a fee of NaN or infinity is no fee (R-COR-5)
     price_moved         the hash at today's price is not the hash that was voted on
     too_old             passed, but closed longer ago than the window
     not_passed          the gate says the vote did not pass
@@ -51,6 +52,7 @@ from __future__ import annotations
 import argparse
 import inspect
 import json
+import math
 import os
 import sqlite3
 import sys
@@ -176,6 +178,14 @@ def build_vp(council: Council, log: CellLog) -> VP:
 def decide(proposal: Dict[str, Any], trade: Optional[Dict[str, Any]],
            vp: VP, price: Optional[float], chains: List[str],
            window_minutes: int, hashes: Dict[str, Any]) -> Dict[str, Any]:
+    """Refuse with a named code, or ask VP for a mainnet yes.
+
+    In order: chain_not_enabled, no_trade_record, no_price (missing or not a
+    finite number), no_fee_estimate (missing, not a finite number, or <= 0),
+    no_trade_record (amount or route missing, or amount not finite),
+    price_moved, too_old; then VP decides. NaN and infinity never pass a
+    numeric check here (R-COR-5).
+    """
     target = str(proposal.get("target_contract") or "")
     chain = str(proposal.get("target_chain") or "").lower()
     digest = str(proposal.get("change_hash") or "")
@@ -184,14 +194,18 @@ def decide(proposal: Dict[str, Any], trade: Optional[Dict[str, Any]],
         return {"gate_code": "chain_not_enabled", "allowed": False}
     if not trade:
         return {"gate_code": "no_trade_record", "allowed": False}
-    if price is None:
+    try:
+        price_ok = price is not None and math.isfinite(float(price))
+    except (TypeError, ValueError):
+        price_ok = False
+    if not price_ok:
         return {"gate_code": "no_price", "allowed": False}
     fee = trade.get("fee_usd")
     try:
         fee_value = float(fee)
     except (TypeError, ValueError):
         return {"gate_code": "no_fee_estimate", "allowed": False}
-    if fee_value <= 0:
+    if not math.isfinite(fee_value) or fee_value <= 0:
         return {"gate_code": "no_fee_estimate", "allowed": False}
     # A row without its amount or its route is not a trade record. A missing
     # key is a refusal with a name, never a KeyError on the way to the hash.
@@ -202,6 +216,8 @@ def decide(proposal: Dict[str, Any], trade: Optional[Dict[str, Any]],
     try:
         amount_usd = float(amount)
     except (TypeError, ValueError):
+        return {"gate_code": "no_trade_record", "allowed": False}
+    if not math.isfinite(amount_usd):
         return {"gate_code": "no_trade_record", "allowed": False}
     moved = trade_hash(chain, target, amount_usd, route, price)
     if moved != digest:
