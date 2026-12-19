@@ -90,11 +90,23 @@
       "title": "Ready: R-SEC-1 auth on the HTTP and MCP surface",
       "state": "open",
       "opened": "2026-12-19T04:33:34Z",
-      "next": "verify: a new test: POST /mcp tools/list with no token returns 401; `grep -n '\"0.0.0.0\"' honeycomb/app.py honeycomb/httpd.py` prints nothing · first step: Require a bearer token (read by env name, never logged) on every route but /health, and default the bind host to 127.0.0.1 in honeycomb/app.py:27 and honeycomb/httpd.py:376; refuse a non-loopback bind with no token set · owner Claude · see READINESS.md",
+      "next": "write the failing test for loopback default, token, CORS allowlist and scan root",
       "route": "not started",
       "owner": "claude",
-      "progress": [],
-      "estimateMin": 120
+      "progress": [
+        {
+          "at": "2026-12-19T04:44:00Z",
+          "note": "claude: chore: claim"
+        }
+      ],
+      "estimateMin": 120,
+      "claim": {
+        "agent": "claude",
+        "device": "claude-cloud",
+        "branch": "claude/ready-fixes-1",
+        "at": "2026-12-19T04:44:00Z",
+        "expires": "2026-12-19T08:44:00Z"
+      }
     },
     {
       "id": "ready-r-sec-2-cors-allowlist-instead-of-star",
