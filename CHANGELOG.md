@@ -7,6 +7,10 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 ## [Unreleased]
 
 ### Fixed
+- R-COR-4 (2026-12-19): the council no longer trusts a stored `state`. `close()`, `verify()` and `may_execute()` share
+  `outcome()`, which recounts the vote rows (one per cell) against `votes_needed(kind, voter_count)`. A proposal row
+  edited to `passed` with too few yes votes gets `not_passed` from the gate and `content_changed` (field `state`) from
+  `verify()`; the gate also refuses `chain_broken` when `verify()` names any break.
 - R-SEC-1 (2026-12-19): the HTTP/MCP server binds 127.0.0.1 by default and refuses a non-loopback bind with no
   `HONEYCOMB_HTTP_TOKEN`; when the token is set every route but `/health` needs `Authorization: Bearer <token>`
   (constant-time compare) and `/health` without it says only `{"status": "ok"}`; CORS `*` is gone (only origins in

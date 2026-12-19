@@ -60,6 +60,28 @@
       "proof": "2026-12-19T04:49:01Z: evil origin gets no Allow-Origin header; listed origin echoed; * ignored"
     },
     {
+      "id": "ready-r-cor-4-council-state-inside-the-proof",
+      "title": "Ready: R-COR-4 council state inside the proof",
+      "state": "done",
+      "opened": "2026-12-19T04:33:36Z",
+      "next": "write the failing test: forged state=passed with 0 yes votes",
+      "route": "not started",
+      "owner": "claude",
+      "progress": [
+        {
+          "at": "2026-12-19T04:49:47Z",
+          "note": "claude: chore: claim"
+        },
+        {
+          "at": "2026-12-19T04:54:47Z",
+          "note": "claude: council: close/verify/may_execute recount the vote rows through outcome() (one vote per cell, rule from kind+voter_count); forged state → not_passed and verify content_changed field state; gate refuses chain_broken"
+        }
+      ],
+      "estimateMin": 90,
+      "closed": "2026-12-19T04:54:47Z",
+      "proof": "2026-12-19T04:50:56Z: red with council.py reverted (6 failures, 1 error), green with fix; probe 04:51Z forged pass with 0 votes → not_passed"
+    },
+    {
       "id": "gate-ruff-clear-the-1698-ruff-findings",
       "title": "Gate ruff: clear the 1698 ruff findings",
       "state": "open",
@@ -222,29 +244,6 @@
       "owner": "claude",
       "progress": [],
       "estimateMin": 120
-    },
-    {
-      "id": "ready-r-cor-4-council-state-inside-the-proof",
-      "title": "Ready: R-COR-4 council state inside the proof",
-      "state": "open",
-      "opened": "2026-12-19T04:33:36Z",
-      "next": "write the failing test: forged state=passed with 0 yes votes",
-      "route": "not started",
-      "owner": "claude",
-      "progress": [
-        {
-          "at": "2026-12-19T04:49:47Z",
-          "note": "claude: chore: claim"
-        }
-      ],
-      "estimateMin": 90,
-      "claim": {
-        "agent": "claude",
-        "device": "claude-cloud",
-        "branch": "claude/ready-fixes-1",
-        "at": "2026-12-19T04:49:47Z",
-        "expires": "2026-12-19T08:49:47Z"
-      }
     },
     {
       "id": "ready-r-cor-5-nan-and-infinity-refused-in-fees-a",
