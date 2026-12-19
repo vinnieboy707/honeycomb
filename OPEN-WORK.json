@@ -250,11 +250,23 @@
       "title": "Ready: R-COR-5 NaN and infinity refused in fees and dispatch",
       "state": "open",
       "opened": "2026-12-19T04:33:36Z",
-      "next": "verify: tests: validate(native_amount='nan') and ('inf') refused bad_amount; decide with fee_usd='nan' answers no_fee_estimate · first step: Refuse non-finite numbers in fees.validate (honeycomb/fees.py:98), dispatch_trade.decide fee_usd and amount_usd (scripts/dispatch_trade.py:186-201), and the SQL door (supabase/sql/fee_ledger_door.sql:75) · owner Claude · see READINESS.md",
+      "next": "write the failing test: validate nan/inf and decide fee_usd nan",
       "route": "not started",
       "owner": "claude",
-      "progress": [],
-      "estimateMin": 45
+      "progress": [
+        {
+          "at": "2026-12-19T04:54:52Z",
+          "note": "claude: chore: claim"
+        }
+      ],
+      "estimateMin": 45,
+      "claim": {
+        "agent": "claude",
+        "device": "claude-cloud",
+        "branch": "claude/ready-fixes-1",
+        "at": "2026-12-19T04:54:52Z",
+        "expires": "2026-12-19T08:54:53Z"
+      }
     },
     {
       "id": "ready-r-cor-6-tests-never-reach-the-network",
