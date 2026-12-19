@@ -56,7 +56,9 @@ def proposal(state="passed", closed=None, chain=CHAIN, digest=None):
         "target_chain": chain, "target_path": "", "target_contract": TARGET,
         "change_hash": digest or trade_hash(CHAIN, TARGET, AMOUNT, ROUTE, PRICE),
         "voter_count": 5, "rule": "trade_majority", "votes_needed": 3,
-        "closes_at": "2026-12-12T11:00:00Z", "ts": "2026-12-12T10:00:00Z",
+        # Closed "now" (below), so the window must still be open now: a close
+        # after closes_at is an expiry, and the gate recounts that (R-COR-4).
+        "closes_at": "2099-12-31T23:59:59Z", "ts": "2026-12-12T10:00:00Z",
         "state": state, "veto_owner": None, "veto_governance": None,
         "closed_at": closed if closed is not None else time.strftime("%Y-%m-%dT%H:%M:%SZ",
                                                                     time.gmtime()),
@@ -82,6 +84,27 @@ class TestDecide(unittest.TestCase):
         self.assertTrue(answer["allowed"])
         self.assertEqual(len(gate.asked), 1)
         self.assertEqual(gate.asked[0]["class"], "mainnet")
+
+    def test_a_non_finite_fee_estimate_is_refused(self):
+        # R-COR-5: float("nan") <= 0 is False, so a NaN fee used to pass.
+        for fee in ("nan", "NaN", "inf", float("nan"), float("inf")):
+            with self.subTest(fee=fee):
+                answer, gate = self.ask(proposal(), trade(fee=fee))
+                self.assertEqual(answer["gate_code"], "no_fee_estimate")
+                self.assertFalse(answer["allowed"])
+                self.assertEqual(gate.asked, [], "VP was asked about a NaN fee")
+
+    def test_a_non_finite_amount_is_refused(self):
+        for amount in ("nan", "inf", float("-inf")):
+            with self.subTest(amount=amount):
+                answer, gate = self.ask(proposal(), trade(amount=amount))
+                self.assertEqual(answer["gate_code"], "no_trade_record")
+                self.assertEqual(gate.asked, [])
+
+    def test_a_non_finite_price_is_refused(self):
+        answer, gate = self.ask(proposal(), price=float("nan"))
+        self.assertEqual(answer["gate_code"], "no_price")
+        self.assertEqual(gate.asked, [])
 
     def test_a_chain_that_is_not_enabled_is_refused(self):
         answer, gate = self.ask(proposal(chain="sol"))
@@ -177,19 +200,39 @@ class FakeTransport:
 
 
 class FakeStore:
-    """The council store the live path sees, with no socket."""
+    """The council store the live path sees, with no socket.
+
+    Stands in for honeycomb.council.SupabaseStore (the real counterpart,
+    exercised against the live tables by scripts/dispatch_trade.py). Its rows
+    carry the same hash chain the database trigger writes, and a passed
+    proposal carries the yes votes that made it pass, because the gate
+    recounts the votes and walks the chain (R-COR-4).
+    """
 
     def __init__(self, rows, answer=None):
+        from honeycomb.council import PROPOSAL_FIELDS, VOTE_FIELDS, chain_hash
         self.transport = FakeTransport(answer)
         # The live table gives each row its own id; the fixture does not.
-        self._rows = [dict(row, id=row.get("id", index + 1))
-                      for index, row in enumerate(rows)]
+        self._rows, self._votes = [], []
+        prev, vprev = "GENESIS", "GENESIS"
+        for index, row in enumerate(rows):
+            sealed = dict(row, id=row.get("id", index + 1), prev_hash=prev)
+            sealed["row_hash"] = prev = chain_hash(prev, PROPOSAL_FIELDS, sealed)
+            self._rows.append(sealed)
+            if sealed.get("state") == "passed":
+                for number in range(int(sealed["votes_needed"])):
+                    vote = {"id": len(self._votes) + 1, "proposal_id": sealed["id"],
+                            "cell": "CELL VOTER {}".format(number), "vote": "yes",
+                            "reason": "", "ts": sealed["ts"], "prev_hash": vprev}
+                    vote["row_hash"] = vprev = chain_hash(vprev, VOTE_FIELDS, vote)
+                    self._votes.append(vote)
 
     def proposals(self):
         return list(self._rows)
 
     def votes(self, proposal_id=None):
-        return []
+        return [dict(row) for row in self._votes
+                if proposal_id is None or row["proposal_id"] == int(proposal_id)]
 
 
 QUOTE = {"ok": True, "price": PRICE, "verified_by": "geckoterminal",

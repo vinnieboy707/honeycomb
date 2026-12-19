@@ -386,9 +386,12 @@ class TestHTTPEndToEnd(unittest.TestCase):
         for name in ("a.py", "b.py", "c.txt"):
             with open(os.path.join(tmp.name, name), "w") as fh:
                 fh.write("x")
+        # R-SEC-1: scans are confined to the app's scan root.
+        self.app.scan_root = os.path.realpath(tmp.name)
         status, headers, payload = self.post("/chat", {"prompt": "scan " + tmp.name})
         self.assertEqual(status, 200)
-        self.assertEqual(headers.get("Access-Control-Allow-Origin", ""), "*")
+        # R-SEC-1: no CORS wildcard; an unlisted (here: absent) origin gets none.
+        self.assertNotIn("Access-Control-Allow-Origin", headers)
         self.assertEqual(payload["intent"], "scan")
         self.assertEqual(payload["result"]["files"], 3)
         self.assertEqual(payload["telemetry"]["execution"], "real")
@@ -405,7 +408,7 @@ class TestHTTPEndToEnd(unittest.TestCase):
             "params": {"protocolVersion": "2024-11-05", "capabilities": {},
                        "clientInfo": {"name": "test", "version": "1"}}})
         self.assertEqual(status, 200)
-        self.assertEqual(headers.get("Access-Control-Allow-Origin", ""), "*")
+        self.assertNotIn("Access-Control-Allow-Origin", headers)
         self.assertEqual(payload["result"]["serverInfo"]["name"], "honeycomb-cloud-mcp")
 
         status, _, payload = self.post("/mcp", {

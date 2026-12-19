@@ -20,6 +20,68 @@
       "proof": "kit 1.1.1 rerun: all 43 python core and 2 python system map test files go red with a canary (was 43 and 2 unable to fail); mutants caught: python core 14 of 52, python system map 1 of 3, node system map 3 of 3 plus 1 planted bug"
     },
     {
+      "id": "ready-r-sec-1-auth-on-the-http-and-mcp-surface",
+      "title": "Ready: R-SEC-1 auth on the HTTP and MCP surface",
+      "state": "done",
+      "opened": "2026-12-19T04:33:34Z",
+      "next": "write the failing test for loopback default, token, CORS allowlist and scan root",
+      "route": "not started",
+      "owner": "claude",
+      "progress": [
+        {
+          "at": "2026-12-19T04:44:00Z",
+          "note": "claude: chore: claim"
+        },
+        {
+          "at": "2026-12-19T04:48:44Z",
+          "note": "claude: HTTP/MCP server: loopback default, non-loopback bind needs HONEYCOMB_HTTP_TOKEN, bearer token on every route but /health (constant-time), CORS allowlist HONEYCOMB_CORS_ORIGINS instead of *, scan/audit confined to HONEYCOMB_SCAN_ROOT"
+        }
+      ],
+      "estimateMin": 120,
+      "closed": "2026-12-19T04:48:44Z",
+      "proof": "2026-12-19T04:46:51Z: red with httpd.py reverted (2 failures, 17 errors), green with fix (OK); probe bind 0.0.0.0 with no token → InsecureBindError"
+    },
+    {
+      "id": "ready-r-sec-2-cors-allowlist-instead-of-star",
+      "title": "Ready: R-SEC-2 CORS allowlist instead of star",
+      "state": "done",
+      "opened": "2026-12-19T04:33:34Z",
+      "next": "verify: a test: OPTIONS /mcp with Origin https://evil.example gets no Access-Control-Allow-Origin header · first step: Replace `Access-Control-Allow-Origin: *` (honeycomb/httpd.py:56) with an allowlist read from an env name; no header when the origin is not listed · owner Claude · see READINESS.md",
+      "route": "not started",
+      "owner": "claude",
+      "progress": [
+        {
+          "at": "2026-12-19T04:49:01Z",
+          "note": "claude: CORS allowlist replaced Access-Control-Allow-Origin * (done in the R-SEC-1 commit 0db1c8a); README line ticked"
+        }
+      ],
+      "estimateMin": 30,
+      "closed": "2026-12-19T04:49:01Z",
+      "proof": "2026-12-19T04:49:01Z: evil origin gets no Allow-Origin header; listed origin echoed; * ignored"
+    },
+    {
+      "id": "ready-r-cor-4-council-state-inside-the-proof",
+      "title": "Ready: R-COR-4 council state inside the proof",
+      "state": "done",
+      "opened": "2026-12-19T04:33:36Z",
+      "next": "write the failing test: forged state=passed with 0 yes votes",
+      "route": "not started",
+      "owner": "claude",
+      "progress": [
+        {
+          "at": "2026-12-19T04:49:47Z",
+          "note": "claude: chore: claim"
+        },
+        {
+          "at": "2026-12-19T04:54:47Z",
+          "note": "claude: council: close/verify/may_execute recount the vote rows through outcome() (one vote per cell, rule from kind+voter_count); forged state → not_passed and verify content_changed field state; gate refuses chain_broken"
+        }
+      ],
+      "estimateMin": 90,
+      "closed": "2026-12-19T04:54:47Z",
+      "proof": "2026-12-19T04:50:56Z: red with council.py reverted (6 failures, 1 error), green with fix; probe 04:51Z forged pass with 0 votes → not_passed"
+    },
+    {
       "id": "gate-ruff-clear-the-1698-ruff-findings",
       "title": "Gate ruff: clear the 1698 ruff findings",
       "state": "open",
@@ -84,28 +146,6 @@
       "owner": "claude",
       "progress": [],
       "estimateMin": 120
-    },
-    {
-      "id": "ready-r-sec-1-auth-on-the-http-and-mcp-surface",
-      "title": "Ready: R-SEC-1 auth on the HTTP and MCP surface",
-      "state": "open",
-      "opened": "2026-12-19T04:33:34Z",
-      "next": "verify: a new test: POST /mcp tools/list with no token returns 401; `grep -n '\"0.0.0.0\"' honeycomb/app.py honeycomb/httpd.py` prints nothing · first step: Require a bearer token (read by env name, never logged) on every route but /health, and default the bind host to 127.0.0.1 in honeycomb/app.py:27 and honeycomb/httpd.py:376; refuse a non-loopback bind with no token set · owner Claude · see READINESS.md",
-      "route": "not started",
-      "owner": "claude",
-      "progress": [],
-      "estimateMin": 120
-    },
-    {
-      "id": "ready-r-sec-2-cors-allowlist-instead-of-star",
-      "title": "Ready: R-SEC-2 CORS allowlist instead of star",
-      "state": "open",
-      "opened": "2026-12-19T04:33:34Z",
-      "next": "verify: a test: OPTIONS /mcp with Origin https://evil.example gets no Access-Control-Allow-Origin header · first step: Replace `Access-Control-Allow-Origin: *` (honeycomb/httpd.py:56) with an allowlist read from an env name; no header when the origin is not listed · owner Claude · see READINESS.md",
-      "route": "not started",
-      "owner": "claude",
-      "progress": [],
-      "estimateMin": 30
     },
     {
       "id": "ready-r-sec-3-rate-limit-cannot-be-dodged",
@@ -206,25 +246,23 @@
       "estimateMin": 120
     },
     {
-      "id": "ready-r-cor-4-council-state-inside-the-proof",
-      "title": "Ready: R-COR-4 council state inside the proof",
-      "state": "open",
-      "opened": "2026-12-19T04:33:36Z",
-      "next": "verify: a test: forge state=passed with no votes in MemoryStore, may_execute answers not_passed (or verify() reports content_changed) · first step: Make may_execute (honeycomb/council.py:664) recompute yes >= votes_needed from the vote rows and run verify() before it says yes, or put state, closed_at and the vetoes into PROPOSAL_FIELDS so a changed state breaks the chain · owner Claude · see READINESS.md",
-      "route": "not started",
-      "owner": "claude",
-      "progress": [],
-      "estimateMin": 90
-    },
-    {
       "id": "ready-r-cor-5-nan-and-infinity-refused-in-fees-a",
       "title": "Ready: R-COR-5 NaN and infinity refused in fees and dispatch",
       "state": "open",
       "opened": "2026-12-19T04:33:36Z",
-      "next": "verify: tests: validate(native_amount='nan') and ('inf') refused bad_amount; decide with fee_usd='nan' answers no_fee_estimate · first step: Refuse non-finite numbers in fees.validate (honeycomb/fees.py:98), dispatch_trade.decide fee_usd and amount_usd (scripts/dispatch_trade.py:186-201), and the SQL door (supabase/sql/fee_ledger_door.sql:75) · owner Claude · see READINESS.md",
+      "next": "Chenzo: a new migration for supabase/sql/fee_ledger_door.sql refusing NaN/Infinity native_amount (Python side done)",
       "route": "not started",
       "owner": "claude",
-      "progress": [],
+      "progress": [
+        {
+          "at": "2026-12-19T04:54:52Z",
+          "note": "claude: chore: claim"
+        },
+        {
+          "at": "2026-12-19T04:56:21Z",
+          "note": "claude: fees.validate refuses NaN/inf amount (bad_amount) and usd_at_time (bad_usd); dispatch_trade.decide refuses non-finite fee, amount and price before VP"
+        }
+      ],
       "estimateMin": 45
     },
     {

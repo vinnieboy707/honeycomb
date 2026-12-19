@@ -26,6 +26,25 @@ class ScanError(Exception):
     """Raised when the scan cannot be performed for real."""
 
 
+def confine_path(root: str, path: Any = ".") -> str:
+    """Return the real path of `path` inside `root`, or raise ScanError.
+
+    A relative `path` is taken from `root`, not from the process's working
+    directory. Symlinks and `..` are resolved first, so neither can step out.
+    Anything that lands outside `root` is refused with the code
+    `path_outside_root` (R-SEC-1: the HTTP/MCP surface lists files under one
+    configured root only, HONEYCOMB_SCAN_ROOT, else the app's own root).
+    """
+    if not root:
+        raise ScanError("path_outside_root: no scan root is configured")
+    base = os.path.realpath(str(root))
+    raw = os.path.expanduser(str(path if path is not None else ".").strip() or ".")
+    target = os.path.realpath(os.path.join(base, raw))
+    if os.path.commonpath([base, target]) != base:
+        raise ScanError("path_outside_root: {} is outside the scan root {}".format(target, base))
+    return target
+
+
 def _human(n: int) -> str:
     units = ["B", "KB", "MB", "GB", "TB"]
     size = float(n)
@@ -43,6 +62,11 @@ def scan_directory(
     include_hidden: bool = False,
     follow_symlinks: bool = False,
 ) -> Dict[str, Any]:
+    """Walk `root` with os.scandir and return real counts, sizes and paths.
+
+    Does not confine `root` itself: callers on the HTTP/MCP surface pass it
+    through confine_path first. Raises ScanError when the path does not exist.
+    """
     started = time.perf_counter()
     expanded = os.path.expanduser(str(root).strip() or ".")
     abspath = os.path.abspath(expanded)

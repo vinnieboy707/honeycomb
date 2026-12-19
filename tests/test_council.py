@@ -342,6 +342,126 @@ class TestTheGate(unittest.TestCase):
         self.assertEqual(gone["state"], "passed")
 
 
+class TestStoredStateIsNotTrusted(unittest.TestCase):
+    """R-COR-4: the outcome is recomputed from the vote rows, never read back.
+
+    `state`, `closed_at` and the vetoes live outside the hash chain because a
+    close writes them after the row is sealed. So the gate and verify() both
+    recount the recorded votes against votes_needed(kind, voter_count).
+    """
+
+    def _forge_passed(self, council, gone):
+        council.store.set_state(gone["id"], "passed", closed_at="2026-12-12T10:00:00Z")
+
+    def test_a_forged_pass_with_no_votes_cannot_trade(self):
+        council, _ = make()
+        gone = council.open_proposal("trade", "Forged", EXEC, HASH_A)
+        self._forge_passed(council, gone)
+        decision = council.may_execute(EXEC, HASH_A)
+        self.assertFalse(decision.allowed)
+        self.assertEqual(decision.code, "not_passed")
+
+    def test_a_forged_pass_is_named_by_verify(self):
+        council, _ = make()
+        gone = council.open_proposal("trade", "Forged", EXEC, HASH_A)
+        self._forge_passed(council, gone)
+        break_at = council.verify()
+        self.assertIsNotNone(break_at)
+        self.assertEqual(break_at["table"], "council_proposals")
+        self.assertEqual(break_at["id"], gone["id"])
+        self.assertEqual(break_at["code"], "content_changed")
+        self.assertEqual(break_at["field"], "state")
+
+    def test_a_forged_pass_one_vote_short_cannot_trade(self):
+        council, _ = make()
+        gone = council.open_proposal("trade", "Short", EXEC, HASH_A)
+        self.assertEqual(gone["votes_needed"], 3)
+        council.vote(gone["id"], VOTERS[0], "yes")
+        council.vote(gone["id"], VOTERS[1], "yes")
+        council.vote(gone["id"], VOTERS[2], "no")
+        self._forge_passed(council, gone)
+        self.assertEqual(council.may_execute(EXEC, HASH_A).code, "not_passed")
+
+    def test_a_real_block_edited_to_pass_is_named_by_verify(self):
+        council, _ = make()
+        gone = council.open_proposal("trade", "Blocked", EXEC, HASH_A)
+        council.vote(gone["id"], VOTERS[0], "yes")
+        closed = council.close(gone["id"])
+        self.assertEqual(closed["state"], "blocked")
+        self.assertIsNone(council.verify())
+        council.store._proposals[-1]["state"] = "passed"
+        self.assertEqual(council.verify()["field"], "state")
+        self.assertFalse(council.may_execute(EXEC, HASH_A).allowed)
+
+    def test_a_row_sealed_with_a_low_votes_needed_still_needs_the_rule(self):
+        # A writer that seals votes_needed=1 into the chain cannot lower the bar:
+        # the rule is recomputed from kind and voter_count.
+        council, _ = make()
+        row = {"kind": "trade", "title": "Low bar", "detail": "",
+               "requested_by": EXEC, "target_cell": "", "target_chain": "",
+               "target_path": "", "target_contract": "", "change_hash": HASH_A,
+               "voter_count": 4, "rule": "trade_majority", "votes_needed": 1,
+               "closes_at": "2026-12-12T11:00:00Z", "ts": "2026-12-12T10:00:00Z",
+               "state": "open", "veto_owner": None, "veto_governance": None,
+               "closed_at": None}
+        gone = council.store.append_proposal(row)
+        council.vote(gone["id"], VOTERS[0], "yes")
+        self.assertEqual(council.close(gone["id"])["state"], "blocked")
+        council.store._proposals[-1]["state"] = "passed"
+        self.assertFalse(council.may_execute(EXEC, HASH_A).allowed)
+        self.assertIn(council.verify()["field"], ("votes_needed", "state"))
+
+    def test_a_vote_row_repeated_for_one_cell_counts_once(self):
+        council, _ = make()
+        gone = council.open_proposal("trade", "Repeat", EXEC, HASH_A)
+        council.vote(gone["id"], VOTERS[0], "yes")
+        for _ in range(3):  # a writer that skips vote() and appends copies
+            council.store.append_vote({"proposal_id": gone["id"], "cell": VOTERS[0],
+                                       "vote": "yes", "reason": "", "ts": "2026-12-12T10:00:00Z"})
+        self.assertEqual(council.close(gone["id"])["state"], "blocked")
+        council.store._proposals[-1]["state"] = "passed"
+        self.assertEqual(council.may_execute(EXEC, HASH_A).code, "not_passed")
+
+    def test_a_broken_chain_anywhere_stops_the_gate(self):
+        council, _ = make()
+        council.open_proposal("code_change", "Other", "CELL COMPLIANCE", HASH_B)
+        gone = council.open_proposal("trade", "Real", EXEC, HASH_A)
+        for cell in VOTERS:
+            council.vote(gone["id"], cell, "yes")
+        council.close(gone["id"])
+        self.assertTrue(council.may_execute(EXEC, HASH_A).allowed)
+        council.store._proposals[0]["title"] = "Other, edited"
+        decision = council.may_execute(EXEC, HASH_A)
+        self.assertFalse(decision.allowed)
+        self.assertEqual(decision.code, "chain_broken")
+
+    def test_count_votes_and_outcome_directly(self):
+        from honeycomb.council import count_votes, outcome
+        rows = [{"cell": "CELL A", "vote": "yes"}, {"cell": "cell a", "vote": "no"},
+                {"cell": "CELL B", "vote": "maybe"}, {"cell": "CELL C", "vote": "abstain"},
+                {"cell": "CELL D", "vote": "yes"}]
+        self.assertEqual(count_votes(rows), {"yes": 2, "no": 0, "abstain": 1})
+        row = {"kind": "trade", "voter_count": 4, "votes_needed": 3,
+               "closes_at": "2026-12-12T11:00:00Z", "closed_at": "2026-12-12T10:30:00Z",
+               "veto_owner": None, "veto_governance": None}
+        self.assertEqual(outcome(row, rows)[0], "blocked")
+        self.assertEqual(outcome(row, rows + [{"cell": "CELL E", "vote": "yes"}])[0], "passed")
+        self.assertEqual(outcome(dict(row, closed_at="2026-12-12T11:00:01.5+00:00"),
+                                 rows)[0], "expired")
+        self.assertEqual(outcome(dict(row, veto_owner="Chenzo"), rows)[0], "vetoed")
+
+    def test_a_genuine_pass_still_trades_and_verifies(self):
+        council, _ = make()
+        gone = council.open_proposal("trade", "Real", EXEC, HASH_A)
+        for cell in VOTERS[:3]:
+            council.vote(gone["id"], cell, "yes")
+        self.assertEqual(council.close(gone["id"])["state"], "passed")
+        self.assertIsNone(council.verify())
+        decision = council.may_execute(EXEC, HASH_A)
+        self.assertTrue(decision.allowed)
+        self.assertEqual(decision.yes, 3)
+
+
 class TestExecutorList(unittest.TestCase):
     def test_every_executor_cell_has_the_shape_of_a_cell_name(self):
         for cell in EXECUTOR_CELLS:

@@ -7,6 +7,18 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 ## [Unreleased]
 
 ### Fixed
+- R-COR-5 (2026-12-19): `fees.validate` refuses a NaN or infinite `native_amount` (`bad_amount`) and `usd_at_time`
+  (`bad_usd`); `dispatch_trade.decide` refuses a NaN or infinite fee (`no_fee_estimate`), amount
+  (`no_trade_record`) and price (`no_price`) before VP is asked. The SQL fee door still needs its own migration.
+- R-COR-4 (2026-12-19): the council no longer trusts a stored `state`. `close()`, `verify()` and `may_execute()` share
+  `outcome()`, which recounts the vote rows (one per cell) against `votes_needed(kind, voter_count)`. A proposal row
+  edited to `passed` with too few yes votes gets `not_passed` from the gate and `content_changed` (field `state`) from
+  `verify()`; the gate also refuses `chain_broken` when `verify()` names any break.
+- R-SEC-1 (2026-12-19): the HTTP/MCP server binds 127.0.0.1 by default and refuses a non-loopback bind with no
+  `HONEYCOMB_HTTP_TOKEN`; when the token is set every route but `/health` needs `Authorization: Bearer <token>`
+  (constant-time compare) and `/health` without it says only `{"status": "ok"}`; CORS `*` is gone (only origins in
+  `HONEYCOMB_CORS_ORIGINS` are echoed); `scan_directory` and `audit_code` (MCP and `/chat`) read only under
+  `HONEYCOMB_SCAN_ROOT` (default: the app root) and refuse anything else with `path_outside_root`.
 - Kit 1.0.4: the pre-push hook checks only the commits a push brings, so merging main into a branch no longer blocks the push.
 
 ### Added

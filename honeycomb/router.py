@@ -22,7 +22,7 @@ from typing import Any, Dict, List, Optional, Tuple
 from . import AGENT_SIGIL, SERVER_NAME, VERSION
 from .audit import AuditError, audit_code
 from .geodesic import GeodesicError, geodesic_calculator
-from .scanner import ScanError, scan_directory
+from .scanner import ScanError, confine_path, scan_directory
 from .updater import perform_system_update
 
 CONTENT_CLASS = "UNVERIFIED EXECUTABLE CONTENT"
@@ -216,7 +216,8 @@ class Router:
     # -- handlers ------------------------------------------------------------
     def _do_scan(self, prompt: str, args: Dict[str, Any], parsed: Dict[str, Any]):
         path = args.get("path", ".")
-        result = scan_directory(path, max_files=200)
+        result = scan_directory(confine_path(getattr(self.app, "scan_root", None), path),
+                                max_files=200)
         summary = "scanned {root}: {files} files, {dirs} dirs, {size} in {ms} ms".format(
             root=result["root"], files=result["files"],
             dirs=result["directories"], size=result["bytes_human"],
@@ -226,7 +227,7 @@ class Router:
 
     def _do_audit(self, prompt: str, args: Dict[str, Any], parsed: Dict[str, Any]):
         path = args.get("path", ".")
-        result = audit_code(path)
+        result = audit_code(confine_path(getattr(self.app, "scan_root", None), path))
         summary = "audited {} files ({} lines): {} findings, risk score {}/100 in {} ms".format(
             result["files_scanned"], result["total_lines"],
             result["findings_total"], result["risk_score"], result["elapsed_ms"],
@@ -454,7 +455,7 @@ def build_plan(app: Any, prompt: str) -> List[str]:
     operational = [c for c in cells if c["status"] == "operational"]
     declared = [c for c in cells if c["status"] != "operational"]
     vault_stats = app.vault.stats()
-    scan = scan_directory(".", max_files=1)
+    scan = scan_directory(confine_path(getattr(app, "scan_root", None), "."), max_files=1)
     return [
         "1. Record the request verbatim in vault_store.db (chat_history) — done by this execution.",
         "2. Confirm ground truth: {} files / {} dirs under {} ({}).".format(

@@ -33,6 +33,7 @@ Architect: Vinny (Founder & CTO / vinnieboy707).
 
 from __future__ import annotations
 
+import math
 import os
 import re
 from typing import Any, Dict, Optional, Tuple
@@ -80,7 +81,12 @@ def _text(row: Dict[str, Any], name: str, default: str = "") -> str:
 
 
 def validate(row: Dict[str, Any]) -> Dict[str, Any]:
-    """Return the row as the door wants it, or raise FeeRefused with a code."""
+    """Return the row as the door wants it, or raise FeeRefused with a code.
+
+    `native_amount` must be a finite number >= 0: NaN and +/-infinity are
+    `bad_amount` (R-COR-5), because float() reads them but no one paid them.
+    `usd_at_time`, when given, must be a finite number too, else `bad_usd`.
+    """
     tx = _text(row, "tx_hash").lower()
     if not tx:
         raise FeeRefused("missing_tx_hash", "a fee needs the transaction it paid for")
@@ -100,6 +106,8 @@ def validate(row: Dict[str, Any]) -> Dict[str, Any]:
         amount = float(raw)
     except (TypeError, ValueError):
         raise FeeRefused("bad_amount", "a number") from None
+    if not math.isfinite(amount):
+        raise FeeRefused("bad_amount", "a finite number, not NaN or infinity")
     if amount < 0:
         raise FeeRefused("negative_amount", "a fee cannot be a refund")
 
@@ -123,6 +131,14 @@ def validate(row: Dict[str, Any]) -> Dict[str, Any]:
         "native_amount": str(amount),
         "native_symbol": symbol,
     }
+    usd = row.get("usd_at_time")
+    if usd is not None and str(usd).strip() != "":
+        try:
+            usd_value = float(usd)
+        except (TypeError, ValueError):
+            raise FeeRefused("bad_usd", "a number") from None
+        if not math.isfinite(usd_value):
+            raise FeeRefused("bad_usd", "a finite number, not NaN or infinity")
     for name in ("trade_hash", "usd_at_time", "price_source", "tax_year"):
         value = row.get(name)
         if value is not None and str(value).strip() != "":

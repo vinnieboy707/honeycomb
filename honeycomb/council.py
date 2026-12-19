@@ -12,9 +12,12 @@ Four jobs:
     vote(...)           one vote per cell, append only
     close(...)          the state is computed from the votes, never stored
                         from a caller
-    verify()            walk the hash chain and name the first break
+    verify()            walk the hash chain and name the first break; then
+                        recount every closed proposal's votes and name a
+                        stored state the votes do not give
     may_execute(...)    the gate: yes only for a passed trade, same hash,
-                        no veto, closed inside the window
+                        no veto, closed inside the window, whose recorded
+                        votes still pass under the rule, on an unbroken chain
 
 Design rules:
 
@@ -28,6 +31,10 @@ Design rules:
     * Votes never change. A mistake is fixed by a new proposal.
     * The hash chain is the audit. Each row hashes its own content plus
       the hash of the row before it. One edited row breaks the walk.
+    * The stored `state` is a cache, not a fact (R-COR-4). A close writes
+      it after the row is sealed, so it sits outside the chain. The gate and
+      verify() recount the vote rows (one per cell) against
+      votes_needed(kind, voter_count), so an edited state is caught.
 
 Standard library only. No network here: this module is the rule engine.
 The Supabase tables and functions in supabase/sql/council_vote.sql hold
@@ -57,6 +64,8 @@ __all__ = [
     "CouncilRefused",
     "Decision",
     "votes_needed",
+    "count_votes",
+    "outcome",
     "canonical",
     "chain_material",
     "chain_hash",
@@ -154,12 +163,15 @@ def _text(value: Any) -> str:
 
 
 def chain_material(prev_hash: str, fields: Tuple[str, ...], row: Dict[str, Any]) -> str:
+    """The exact text a row hashes: the previous hash (GENESIS at the start),
+    then `name=value` for each field in order, joined by `|`."""
     parts = [prev_hash or "GENESIS"]
     parts.extend("{}={}".format(name, _text(row.get(name))) for name in fields)
     return "|".join(parts)
 
 
 def chain_hash(prev_hash: str, fields: Tuple[str, ...], row: Dict[str, Any]) -> str:
+    """SHA-256 hex of chain_material(prev_hash, fields, row)."""
     return hashlib.sha256(
         chain_material(prev_hash, fields, row).encode("utf-8")
     ).hexdigest()
@@ -179,6 +191,61 @@ def votes_needed(kind: str, voter_count: int) -> int:
     if kind == "code_change":
         return (3 * count + 3) // 4
     return count // 2 + 1
+
+
+def count_votes(rows: Sequence[Dict[str, Any]]) -> Dict[str, int]:
+    """Count yes/no/abstain with one vote per cell: the first row for a cell
+    wins and later rows for the same cell, or unknown vote words, are ignored."""
+    counts = {"yes": 0, "no": 0, "abstain": 0}
+    seen = set()
+    for row in rows:
+        cell = str(row.get("cell") or "").strip().upper()
+        choice = str(row.get("vote") or "").strip().lower()
+        if not cell or cell in seen or choice not in counts:
+            continue
+        seen.add(cell)
+        counts[choice] += 1
+    return counts
+
+
+def _parse_any(stamp: Any) -> Optional[datetime]:
+    """Parse our `...Z` stamp or a database ISO stamp; None when absent or unreadable."""
+    text = str(stamp or "").strip()
+    if not text:
+        return None
+    try:
+        return _parse(text)
+    except ValueError:
+        try:
+            moment = datetime.fromisoformat(text.replace("Z", "+00:00"))
+        except ValueError:
+            return None
+        return moment if moment.tzinfo else moment.replace(tzinfo=timezone.utc)
+
+
+def outcome(proposal: Dict[str, Any], vote_rows: Sequence[Dict[str, Any]],
+            closed_at: Any = None) -> Tuple[str, Dict[str, int]]:
+    """The state the recorded votes give a closed proposal, and the counts.
+
+    Same order as close(): a veto gives `vetoed`; a close after closes_at
+    gives `expired`; yes >= the rule gives `passed`; anything else `blocked`.
+    The rule is votes_needed(kind, voter_count), never lower than the stored
+    votes_needed, so a row sealed with a lower bar cannot pass on it.
+    `closed_at` defaults to the row's own closed_at.
+    """
+    counts = count_votes(vote_rows)
+    if proposal.get("veto_owner") or proposal.get("veto_governance"):
+        return "vetoed", counts
+    closed = _parse_any(closed_at if closed_at is not None else proposal.get("closed_at"))
+    closes = _parse_any(proposal.get("closes_at"))
+    if closed is not None and closes is not None and closed > closes:
+        return "expired", counts
+    try:
+        needed = max(votes_needed(str(proposal.get("kind")), int(proposal.get("voter_count") or 0)),
+                     int(proposal.get("votes_needed") or 0))
+    except (CouncilRefused, TypeError, ValueError):
+        return "blocked", counts
+    return ("passed" if counts["yes"] >= needed else "blocked"), counts
 
 
 def _iso(now: datetime) -> str:
@@ -606,23 +673,13 @@ class Council:
             raise CouncilRefused("already_closed", proposal["state"])
 
         rows = self.store.votes(proposal["id"])
-        counts = {"yes": 0, "no": 0, "abstain": 0}
-        for row in rows:
-            counts[row["vote"]] += 1
-        missing = max(0, proposal["voter_count"] - len(rows))
-
         stamp = _iso(self.now())
         owner = _text(veto_owner).strip() or None
         govern = _text(veto_governance).strip() or None
-
-        if owner or govern:
-            state = "vetoed"
-        elif _parse(stamp) > _parse(proposal["closes_at"]):
-            state = "expired"
-        elif counts["yes"] >= proposal["votes_needed"]:
-            state = "passed"
-        else:
-            state = "blocked"
+        # One rule for close, verify and the gate: outcome() recounts the rows.
+        state, counts = outcome(
+            dict(proposal, veto_owner=owner, veto_governance=govern), rows, closed_at=stamp)
+        missing = max(0, proposal["voter_count"] - sum(counts.values()))
 
         row = self.store.set_state(
             proposal["id"],
@@ -637,27 +694,52 @@ class Council:
 
     # -- verify --------------------------------------------------------
     def verify(self) -> Optional[Dict[str, Any]]:
-        """Walk both chains. Return the first break, or None."""
+        """Walk both chains, then recount; return the first break, or None.
+
+        A chain break is `broken_link` or `content_changed`. After the walk,
+        each proposal is checked against its rule and its recorded votes:
+        votes_needed below votes_needed(kind, voter_count) is
+        `content_changed` with field `votes_needed`; a closed proposal whose
+        stored state is not what outcome() gives from its votes is
+        `content_changed` with field `state` (R-COR-4).
+        """
         for table, rows, fields in (
             ("council_proposals", self.store.proposals(), PROPOSAL_FIELDS),
             ("council_votes", self.store.votes(), VOTE_FIELDS),
         ):
             expected_prev = "GENESIS"
             for row in rows:
-                if row["prev_hash"] != expected_prev:
+                if row.get("prev_hash") != expected_prev:
                     return {
                         "table": table,
                         "id": row["id"],
                         "code": "broken_link",
                     }
                 recomputed = chain_hash(row["prev_hash"], fields, row)
-                if recomputed != row["row_hash"]:
+                if recomputed != row.get("row_hash"):
                     return {
                         "table": table,
                         "id": row["id"],
                         "code": "content_changed",
                     }
                 expected_prev = row["row_hash"]
+        votes = self.store.votes()
+        for proposal in self.store.proposals():
+            try:
+                rule = votes_needed(str(proposal.get("kind")), int(proposal.get("voter_count") or 0))
+            except (CouncilRefused, TypeError, ValueError):
+                rule = None
+            if rule is None or int(proposal.get("votes_needed") or 0) < rule:
+                return {"table": "council_proposals", "id": proposal["id"],
+                        "code": "content_changed", "field": "votes_needed"}
+            stored = proposal.get("state")
+            if stored == "open" and not proposal.get("closed_at"):
+                continue
+            mine = [row for row in votes if str(row.get("proposal_id")) == str(proposal["id"])]
+            expected, _ = outcome(proposal, mine)
+            if stored != expected:
+                return {"table": "council_proposals", "id": proposal["id"],
+                        "code": "content_changed", "field": "state"}
         return None
 
     # -- the gate ------------------------------------------------------
@@ -670,8 +752,11 @@ class Council:
         """The only yes for real money.
 
         Yes when: a trade proposal with this exact hash is passed, has no
-        veto, and closed inside the window. Everything else is no, with a
-        code that says why.
+        veto, closed inside the window, its recorded votes (one per cell)
+        still reach votes_needed(kind, voter_count), and verify() finds no
+        break anywhere. The stored state alone is never enough (R-COR-4).
+        Everything else is no, with a code that says why: `not_passed` when
+        the votes do not pass, `chain_broken` when verify() names a break.
         """
         try:
             voter = _cell(cell)
@@ -702,6 +787,10 @@ class Council:
             if proposal["state"] != "passed":
                 reason = "not_passed"
                 continue
+            recount, counts = outcome(proposal, self.store.votes(proposal["id"]))
+            if recount != "passed":
+                reason = "not_passed"
+                continue
             closed = proposal.get("closed_at")
             if not closed:
                 reason = "not_closed"
@@ -709,20 +798,21 @@ class Council:
             if now - _parse(closed) > window:
                 reason = "too_old"
                 continue
+            if self.verify() is not None:
+                return Decision(False, "chain_broken", proposal_id=proposal["id"])
             return Decision(
                 True,
                 "ok",
                 proposal_id=proposal["id"],
                 voter_count=proposal["voter_count"],
-                yes=self._yes_count(proposal["id"]),
+                yes=counts["yes"],
             )
 
         return Decision(False, reason)
 
     def _yes_count(self, proposal_id: int) -> int:
-        return sum(
-            1 for row in self.store.votes(proposal_id) if row["vote"] == "yes"
-        )
+        """Yes votes for one proposal, one per cell (see count_votes)."""
+        return count_votes(self.store.votes(proposal_id))["yes"]
 
 
 def _cells_from_env() -> Tuple[str, ...]:
