@@ -66,6 +66,8 @@ runs every rule instead of the default set.
 
 ## Gap to final
 
+The full list of tasks to 100% (score 36 of 100, 65 tasks, each with a verify line and an owner) is in `READINESS.md`, generated 2026-12-19T04:32:58Z on commit e1185154.
+
 What fails today on this branch (2026-12-18, Python 3.13.18, Node 22.24.0, ruff 0.16.9, mypy 2.3.1, pyright 1.1.414):
 
 | Gate or check | Result today |
