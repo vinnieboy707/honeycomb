@@ -11,6 +11,8 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ### Added
 
+- Handoff kit 1.1.0: Claude's final pass (tools can break, tests can fail, files do what they say) gates every
+  release; Freebuff pushes straight to main and the push must parse.
 - Shared Claude + Freebuff handoff protocol (kit 1.0.0): `.agents/handoff.mjs`, git hooks in `.githooks/`,
   the ledger `OPEN-WORK.json`, handoff entries under `handoff/log/`, and the release gate
   `node .agents/handoff.mjs release-check <version>` with this repo's gates in `.agents/config.json`.
