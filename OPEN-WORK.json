@@ -228,11 +228,23 @@
       "title": "Ready: R-COR-4 council state inside the proof",
       "state": "open",
       "opened": "2026-12-19T04:33:36Z",
-      "next": "verify: a test: forge state=passed with no votes in MemoryStore, may_execute answers not_passed (or verify() reports content_changed) · first step: Make may_execute (honeycomb/council.py:664) recompute yes >= votes_needed from the vote rows and run verify() before it says yes, or put state, closed_at and the vetoes into PROPOSAL_FIELDS so a changed state breaks the chain · owner Claude · see READINESS.md",
+      "next": "write the failing test: forged state=passed with 0 yes votes",
       "route": "not started",
       "owner": "claude",
-      "progress": [],
-      "estimateMin": 90
+      "progress": [
+        {
+          "at": "2026-12-19T04:49:47Z",
+          "note": "claude: chore: claim"
+        }
+      ],
+      "estimateMin": 90,
+      "claim": {
+        "agent": "claude",
+        "device": "claude-cloud",
+        "branch": "claude/ready-fixes-1",
+        "at": "2026-12-19T04:49:47Z",
+        "expires": "2026-12-19T08:49:47Z"
+      }
     },
     {
       "id": "ready-r-cor-5-nan-and-infinity-refused-in-fees-a",
