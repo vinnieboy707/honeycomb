@@ -2,6 +2,24 @@
   "version": 1,
   "items": [
     {
+      "id": "final-pass-kit-misreads-python-docstrings-and-it",
+      "title": "Final pass: kit misreads Python docstrings and its own doc names",
+      "state": "done",
+      "opened": "2026-12-19T01:34:01Z",
+      "next": "Kit fix (.agents/handoff.mjs, kit owner, all repos): canary() for .py inserts the raise inside a multi-line module docstring, so all 43 Python test files here stay green (proved: tests/test_candles.py canary lands on line 3 inside the docstring; a raise on line 1 goes red); mutantsFor() mutates docstring text (13 of 51 survivors here); docReferences() flags FINAL.md (lives on the final branch), HANDOFF.md and provenance.json (generated) in AGENTS-BLOCK.md, AGENTS.md, CONTRIBUTING.md x4, RELEASING.md x3. Skip the whole docstring, skip string-token lines, and know the kit's own branch and generated files.",
+      "route": "not started",
+      "owner": "claude",
+      "progress": [
+        {
+          "at": "2026-12-19T03:03:16Z",
+          "note": "claude: chore: kit 1.1.1 reruns the canaries after the docstring"
+        }
+      ],
+      "estimateMin": 60,
+      "closed": "2026-12-19T03:03:16Z",
+      "proof": "kit 1.1.1 rerun: all 43 python core and 2 python system map test files go red with a canary (was 43 and 2 unable to fail); mutants caught: python core 14 of 52, python system map 1 of 3, node system map 3 of 3 plus 1 planted bug"
+    },
+    {
       "id": "gate-ruff-clear-the-1698-ruff-findings",
       "title": "Gate ruff: clear the 1698 ruff findings",
       "state": "open",
@@ -66,17 +84,6 @@
       "owner": "claude",
       "progress": [],
       "estimateMin": 120
-    },
-    {
-      "id": "final-pass-kit-misreads-python-docstrings-and-it",
-      "title": "Final pass: kit misreads Python docstrings and its own doc names",
-      "state": "open",
-      "opened": "2026-12-19T01:34:01Z",
-      "next": "Kit fix (.agents/handoff.mjs, kit owner, all repos): canary() for .py inserts the raise inside a multi-line module docstring, so all 43 Python test files here stay green (proved: tests/test_candles.py canary lands on line 3 inside the docstring; a raise on line 1 goes red); mutantsFor() mutates docstring text (13 of 51 survivors here); docReferences() flags FINAL.md (lives on the final branch), HANDOFF.md and provenance.json (generated) in AGENTS-BLOCK.md, AGENTS.md, CONTRIBUTING.md x4, RELEASING.md x3. Skip the whole docstring, skip string-token lines, and know the kit's own branch and generated files.",
-      "route": "not started",
-      "owner": "claude",
-      "progress": [],
-      "estimateMin": 60
     }
   ]
 }
