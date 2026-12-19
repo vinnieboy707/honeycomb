@@ -42,6 +42,24 @@
       "proof": "2026-12-19T04:46:51Z: red with httpd.py reverted (2 failures, 17 errors), green with fix (OK); probe bind 0.0.0.0 with no token → InsecureBindError"
     },
     {
+      "id": "ready-r-sec-2-cors-allowlist-instead-of-star",
+      "title": "Ready: R-SEC-2 CORS allowlist instead of star",
+      "state": "done",
+      "opened": "2026-12-19T04:33:34Z",
+      "next": "verify: a test: OPTIONS /mcp with Origin https://evil.example gets no Access-Control-Allow-Origin header · first step: Replace `Access-Control-Allow-Origin: *` (honeycomb/httpd.py:56) with an allowlist read from an env name; no header when the origin is not listed · owner Claude · see READINESS.md",
+      "route": "not started",
+      "owner": "claude",
+      "progress": [
+        {
+          "at": "2026-12-19T04:49:01Z",
+          "note": "claude: CORS allowlist replaced Access-Control-Allow-Origin * (done in the R-SEC-1 commit 0db1c8a); README line ticked"
+        }
+      ],
+      "estimateMin": 30,
+      "closed": "2026-12-19T04:49:01Z",
+      "proof": "2026-12-19T04:49:01Z: evil origin gets no Allow-Origin header; listed origin echoed; * ignored"
+    },
+    {
       "id": "gate-ruff-clear-the-1698-ruff-findings",
       "title": "Gate ruff: clear the 1698 ruff findings",
       "state": "open",
@@ -106,17 +124,6 @@
       "owner": "claude",
       "progress": [],
       "estimateMin": 120
-    },
-    {
-      "id": "ready-r-sec-2-cors-allowlist-instead-of-star",
-      "title": "Ready: R-SEC-2 CORS allowlist instead of star",
-      "state": "open",
-      "opened": "2026-12-19T04:33:34Z",
-      "next": "verify: a test: OPTIONS /mcp with Origin https://evil.example gets no Access-Control-Allow-Origin header · first step: Replace `Access-Control-Allow-Origin: *` (honeycomb/httpd.py:56) with an allowlist read from an env name; no header when the origin is not listed · owner Claude · see READINESS.md",
-      "route": "not started",
-      "owner": "claude",
-      "progress": [],
-      "estimateMin": 30
     },
     {
       "id": "ready-r-sec-3-rate-limit-cannot-be-dodged",
