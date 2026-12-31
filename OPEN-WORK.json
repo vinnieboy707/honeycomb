@@ -749,14 +749,18 @@
         {
           "at": "2026-12-31T21:28:11Z",
           "note": "freebuff: Excluded the conformance script itself from the tx.origin/selfdestruct static scan"
+        },
+        {
+          "at": "2026-12-31T21:36:20Z",
+          "note": "freebuff: Closed file handles in policy/vocabulary test and tightened check_all warning detection so intentional WARN test output is not a failure"
         }
       ],
       "claim": {
         "agent": "freebuff",
         "device": "freebuff-cloud",
         "branch": "main",
-        "at": "2026-12-31T21:28:11Z",
-        "expires": "2027-01-01T01:28:11Z"
+        "at": "2026-12-31T21:36:20Z",
+        "expires": "2027-01-01T01:36:20Z"
       }
     }
   ]

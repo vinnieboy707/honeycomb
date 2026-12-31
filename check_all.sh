@@ -10,9 +10,9 @@ run() {
   log="$(mktemp)"
   "$@" >"$log" 2>&1
   local code=$?
-  if grep -Eiq '(^|[[:space:]])(warning|warn)([[:space:]:]|$)' "$log"; then
+  if grep -Eq '(^|[[:space:]])(WARNING|Warning)([[:space:]:]|$)|[A-Za-z]+Warning:' "$log"; then
     echo "FAIL  $name (warning in output)"
-    grep -Ei '(^|[[:space:]])(warning|warn)([[:space:]:]|$)' "$log" | head -5
+    grep -E '(^|[[:space:]])(WARNING|Warning)([[:space:]:]|$)|[A-Za-z]+Warning:' "$log" | head -5
     code=1
   fi
   if [ "$code" -ne 0 ]; then

@@ -9,12 +9,16 @@ from __future__ import annotations
 
 import json
 import os
-import re
 import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 VOCAB = os.path.join(ROOT, "docs", "VOCABULARY.md")
 POLICY = os.path.join(ROOT, "config", "policy_rules.json")
+
+
+def read_text(path: str) -> str:
+    with open(path, encoding="utf-8") as handle:
+        return handle.read()
 
 
 def vocabulary_rows(text: str):
@@ -63,15 +67,14 @@ def policy_errors(data, root: str):
         if not os.path.isfile(path):
             errors.append("{}: test file {} does not exist".format(rule.get("id"), tested_by))
             continue
-        if "def {}(".format(name) not in open(path, encoding="utf-8").read():
+        if "def {}(".format(name) not in read_text(path):
             errors.append("{}: test {} not found in {}".format(rule.get("id"), name, tested_by))
     return errors
 
 
 class TestVocabularyAndPolicy(unittest.TestCase):
     def test_every_vocabulary_term_has_plain_meaning_and_enforcer(self):
-        text = open(VOCAB, encoding="utf-8").read()
-        self.assertEqual(vocabulary_errors(text), [])
+        self.assertEqual(vocabulary_errors(read_text(VOCAB)), [])
 
     def test_vocabulary_check_fails_on_a_row_without_enforcer(self):
         broken = "## Banned phrases\n| Word | Means exactly this | Enforced by |\n| --- | --- | --- |\n| **Thing** | something |  |\n"
@@ -79,7 +82,7 @@ class TestVocabularyAndPolicy(unittest.TestCase):
         self.assertTrue(vocabulary_errors("| **Thing** | something | x |\n"))
 
     def test_every_policy_rule_names_a_test_that_exists(self):
-        data = json.load(open(POLICY, encoding="utf-8"))
+        data = json.loads(read_text(POLICY))
         self.assertEqual(policy_errors(data, ROOT), [])
 
     def test_policy_check_fails_on_a_missing_test_name(self):
@@ -89,7 +92,7 @@ class TestVocabularyAndPolicy(unittest.TestCase):
         self.assertIn("not found", errors[0])
 
     def test_agents_hard_stops_name_existing_skills_and_tests(self):
-        agents = open(os.path.join(ROOT, "AGENTS.md"), encoding="utf-8").read()
+        agents = read_text(os.path.join(ROOT, "AGENTS.md"))
         for rel in ("docs/skills/R1-money-safe-coding.md", "docs/skills/R2-honeycomb-ops.md"):
             self.assertTrue(os.path.isfile(os.path.join(ROOT, rel)), rel)
         for rel in ("docs/skills/R2-honeycomb-ops.md", "docs/skills/R4-measured-edge.md"):
