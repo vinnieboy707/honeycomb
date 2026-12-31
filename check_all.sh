@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# PURPOSE: Check:all for honeycomb — every check, non-zero on any failure or warning.
 # check:all for honeycomb — every check, non-zero on any failure or warning.
 set -uo pipefail
 cd "$(dirname "$0")"

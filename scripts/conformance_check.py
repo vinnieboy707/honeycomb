@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# PURPOSE: Operator script that runs conformance check for honeycomb.
 """AGENTS.md conformance check for honeycomb.
 
 Reads the repository's AGENTS.md, confirms every required rule section and fact is

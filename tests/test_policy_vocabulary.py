@@ -1,3 +1,4 @@
+# PURPOSE: Test file that checks test policy vocabulary for honeycomb.
 """Vocabulary and policy enforcement tests for honeycomb.
 
 Every vocabulary term must carry a plain meaning and a named enforcer. Every

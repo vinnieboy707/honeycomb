@@ -1,3 +1,4 @@
+# PURPOSE: Test file that checks test coverage gaps for honeycomb.
 """Coverage-gap tests for honeycomb exports that had no test that could fail.
 
 Each test names the export it covers and breaks when that behaviour breaks.

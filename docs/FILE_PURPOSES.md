@@ -4,7 +4,7 @@
 
 Repository purpose: Core Honeycomb system: council of cells, ledger, audit log and scheduled loops; reads chain data and holds no wallet keys.
 
-Counts: 210 active, 0 unused (archived), 8 orphaned, 14 duplicate, 0 missing; 0 external.
+Counts: 220 active, 0 unused (archived), 8 orphaned, 14 duplicate, 0 missing; 0 external.
 
 Status key: active = referenced and used; unused = dead and archived under archive/; orphaned = defined here with no caller or reader; duplicate = copy of another file or repo; missing = expected but absent.
 
@@ -41,6 +41,7 @@ Status key: active = referenced and used; unused = dead and archived under archi
 | `canon/solana/08-program-addresses.md` | Documents SOL-ADDR-08 — On-chain program addresses the scanner needs. | active | used: referenced by the repository. |
 | `canon/solana/claims.md` | Documents SOL-CLAIMS — hard numbers only, each with its URL and fetch date. | active | used: referenced by the repository. |
 | `canon/solana/not-fetched.md` | Documents SOL-NOT-FETCHED — pages that failed or blocked, with URL and reason. | active | used: referenced by the repository. |
+| `check_all.sh` | Check:all for honeycomb — every check, non-zero on any failure or warning. | active | used: referenced by the repository. |
 | `config/checkpoints.json` | JSON data or configuration for checkpoints in honeycomb. | active | used: referenced by the repository. |
 | `config/connections.json` | JSON data or configuration for connections in honeycomb. | active | used: referenced by the repository. |
 | `config/council.json` | JSON data or configuration for council in honeycomb. | active | used: referenced by the repository. |
@@ -78,7 +79,9 @@ Status key: active = referenced and used; unused = dead and archived under archi
 | `docs/COMPONENTS.md` | Documents COMPONENTS — every surface, end to end. | active | used: referenced by the repository. |
 | `docs/CONTRACT.md` | Documents The contract between the three projects. | active | used: referenced by the repository. |
 | `docs/COUNCIL.md` | Documents THE COUNCIL — cell architecture for the Honeycomb cluster. | active | used: referenced by the repository. |
+| `docs/COVERAGE_MAP.md` | Documents COVERAGE_MAP — honeycomb. | active | used: referenced by the repository. |
 | `docs/FILE_PURPOSES.md` | Generated index of every file's purpose and status in this repository. | active | used: generated index of every tracked file. |
+| `docs/INDEX.md` | Documents Docs index — honeycomb. | active | used: referenced by the repository. |
 | `docs/PRICE-BOUND.md` | Documents The price bound: how to re-measure it. | active | used: referenced by the repository. |
 | `docs/QUEUE.md` | Documents The execution queue. | active | used: referenced by the repository. |
 | `docs/SESSIONS.md` | Documents SESSIONS — every block of work, one objective each. | active | used: referenced by the repository. |
@@ -116,6 +119,9 @@ Status key: active = referenced and used; unused = dead and archived under archi
 | `handoff/log/20261219T042150434Z-claude-claude-cloud-7c9f73.md` | Markdown document 20261219 T042150434 Z claude claude cloud 7c9f73 for honeycomb. | active | used: referenced by the repository. |
 | `handoff/log/20261219T043349228Z-claude-claude-cloud-de8017.md` | Markdown document 20261219 T043349228 Z claude claude cloud de8017 for honeycomb. | active | used: referenced by the repository. |
 | `handoff/log/20261219T043836730Z-claude-claude-cloud-b25c84.md` | Markdown document 20261219 T043836730 Z claude claude cloud b25c84 for honeycomb. | active | used: referenced by the repository. |
+| `handoff/log/20261231T212350747Z-freebuff-freebuff-cloud-917282.md` | Markdown document 20261231 T212350747 Z freebuff freebuff cloud 917282 for honeycomb. | active | used: referenced by the repository. |
+| `handoff/log/20261231T212811360Z-freebuff-freebuff-cloud-5b05ec.md` | Markdown document 20261231 T212811360 Z freebuff freebuff cloud 5b05ec for honeycomb. | active | used: referenced by the repository. |
+| `handoff/log/20261231T213620397Z-freebuff-freebuff-cloud-548fa1.md` | Markdown document 20261231 T213620397 Z freebuff freebuff cloud 548fa1 for honeycomb. | active | used: referenced by the repository. |
 | `honeycomb/AGENTS.md` | Agent rules and required workflow for honeycomb. | active | used: referenced by the repository. |
 | `honeycomb/__init__.py` | Honeycomb Cloud MCP Cluster Server (v22.0.0-real-execution). | active | used: referenced by the repository. |
 | `honeycomb/app.py` | Application state: vault, cell registry, limiter, router, MCP handler. | duplicate | Duplicate of the same shared file in honeycomb-cells; canonical shared library lives in honeycomb-cells. |
@@ -148,7 +154,7 @@ Status key: active = referenced and used; unused = dead and archived under archi
 | `scripts/AGENTS.md` | Agent rules and required workflow for honeycomb. | active | used: referenced by the repository. |
 | `scripts/_harness.py` | Operator script that runs harness for honeycomb. | active | used: referenced by the repository. |
 | `scripts/accuracy.py` | Operator script that runs accuracy for honeycomb. | active | used: referenced by the repository. |
-| `scripts/agents_rules.py` | Operator script that runs agents rules for honeycomb. | active | used: referenced by the repository. |
+| `scripts/agents_rules.py` | Check each repository against the machine-checkable rules in its root AGENTS.md and fail on any break. | active | used: referenced by the repository. |
 | `scripts/archive_done.py` | Operator script that runs archive done for honeycomb. | active | used: referenced by the repository. |
 | `scripts/build_candles.py` | Operator script that runs build candles for honeycomb. | active | used: referenced by the repository. |
 | `scripts/check-rule-tests.mjs` | Operator script that runs check rule tests for honeycomb. | duplicate | Duplicate of the same shared file in honeycomb-cells; canonical shared library lives in honeycomb-cells. |
@@ -159,6 +165,7 @@ Status key: active = referenced and used; unused = dead and archived under archi
 | `scripts/check_queue.py` | Operator script that runs check queue for honeycomb. | active | used: referenced by the repository. |
 | `scripts/check_rules.py` | Operator script that runs check rules for honeycomb. | active | used: referenced by the repository. |
 | `scripts/check_solana_archive.py` | Operator script that runs check solana archive for honeycomb. | active | used: referenced by the repository. |
+| `scripts/conformance_check.py` | Operator script that runs conformance check for honeycomb. | active | used: referenced by the repository. |
 | `scripts/dispatch_trade.py` | Operator script that runs dispatch trade for honeycomb. | active | used: referenced by the repository. |
 | `scripts/fee_consistency.py` | Operator script that runs fee consistency for honeycomb. | active | used: referenced by the repository. |
 | `scripts/fetch_repo_files.py` | Operator script that runs fetch repo files for honeycomb. | active | used: referenced by the repository. |
@@ -205,8 +212,10 @@ Status key: active = referenced and used; unused = dead and archived under archi
 | `tests/test_check_queue.py` | Test file that checks test check queue for honeycomb. | active | used: referenced by the repository. |
 | `tests/test_check_rules.py` | Test file that checks test check rules for honeycomb. | active | used: referenced by the repository. |
 | `tests/test_checkpoints.py` | Test file that checks test checkpoints for honeycomb. | active | used: referenced by the repository. |
+| `tests/test_conformance.py` | Test file that checks test conformance for honeycomb. | active | used: referenced by the repository. |
 | `tests/test_contract.py` | Test file that checks test contract for honeycomb. | active | used: referenced by the repository. |
 | `tests/test_council.py` | Test file that checks test council for honeycomb. | active | used: referenced by the repository. |
+| `tests/test_coverage_gaps.py` | Test file that checks test coverage gaps for honeycomb. | active | used: referenced by the repository. |
 | `tests/test_dispatch.py` | Test file that checks test dispatch for honeycomb. | active | used: referenced by the repository. |
 | `tests/test_doc_agreement.py` | Test file that checks test doc agreement for honeycomb. | active | used: referenced by the repository. |
 | `tests/test_doc_claims.py` | Test file that checks test doc claims for honeycomb. | active | used: referenced by the repository. |
@@ -225,6 +234,7 @@ Status key: active = referenced and used; unused = dead and archived under archi
 | `tests/test_money_moved.py` | Test file that checks test money moved for honeycomb. | active | used: referenced by the repository. |
 | `tests/test_no_half_done.py` | Test file that checks test no half done for honeycomb. | active | used: referenced by the repository. |
 | `tests/test_pace.py` | Test file that checks test pace for honeycomb. | active | used: referenced by the repository. |
+| `tests/test_policy_vocabulary.py` | Test file that checks test policy vocabulary for honeycomb. | active | used: referenced by the repository. |
 | `tests/test_price_bound.py` | Test file that checks test price bound for honeycomb. | active | used: referenced by the repository. |
 | `tests/test_price_sample.py` | Test file that checks test price sample for honeycomb. | active | used: referenced by the repository. |
 | `tests/test_prices.py` | Test file that checks test prices for honeycomb. | active | used: referenced by the repository. |

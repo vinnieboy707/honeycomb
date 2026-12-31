@@ -1,3 +1,4 @@
+# PURPOSE: Test file that checks test conformance for honeycomb.
 """The conformance check passes on this tree and can fail on a broken rule.
 
 Runs scripts/conformance_check.py. A temporary fault in AGENTS.md must make it
