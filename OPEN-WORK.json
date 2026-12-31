@@ -738,7 +738,7 @@
       "title": "Conformance check, coverage tests and check-all gate",
       "state": "open",
       "opened": "2026-12-31T21:23:42Z",
-      "next": "sync the same shared copy into aave-keeper-base, chronos-console, chronos-console-v2, chronos-arb-contracts",
+      "next": "sync corrected shared CLOUD-RESOURCES.md into aave-keeper-base and the chronos repos",
       "route": "not started",
       "owner": "freebuff",
       "progress": [
@@ -757,14 +757,18 @@
         {
           "at": "2026-12-31T23:12:38Z",
           "note": "freebuff: Synced docs/skills/CLOUD-RESOURCES.md to the corrected shared copy (dead relay token name dropped)"
+        },
+        {
+          "at": "2026-12-31T23:23:47Z",
+          "note": "freebuff: Linked the other chat's docs/FILE_PURPOSES.md from docs/INDEX.md and regenerated the purpose index"
         }
       ],
       "claim": {
         "agent": "freebuff",
         "device": "freebuff-cloud",
         "branch": "main",
-        "at": "2026-12-31T23:12:38Z",
-        "expires": "2027-01-01T03:12:38Z"
+        "at": "2026-12-31T23:23:47Z",
+        "expires": "2027-01-01T03:23:47Z"
       }
     }
   ]
