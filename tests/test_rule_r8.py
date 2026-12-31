@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# PURPOSE: Test file that checks test rule r8 for honeycomb.
 """R8 accuracy and persistence: the tests that can fail.
 
 Each test here breaks when the part of the rule it names is removed from

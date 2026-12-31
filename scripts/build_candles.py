@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# PURPOSE: Operator script that runs build candles for honeycomb.
 """THE CANDLE BUILDER — one bounded pass, resumable, and forward from now on.
 
     # build what fits in 200 seconds, then run it again to continue

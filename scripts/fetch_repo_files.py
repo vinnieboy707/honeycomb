@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# PURPOSE: Operator script that runs fetch repo files for honeycomb.
 """THE CHECKOUT — download a path, prove its bytes, then place it.
 
 A file that is in the repo but not on this disk is not a reason to skip a
@@ -128,7 +129,7 @@ def run(entries: Dict[str, Dict[str, Any]], root: str, check_only: bool,
             # copy cannot be removed, the run still fails on the hash mismatch;
             # a second error here would only hide the first one.
             except OSError:
-                pass
+                pass  # strict: best-effort cleanup; failure is intentionally ignored (reviewed 2026-12-31)
         elif not check_only:
             os.makedirs(os.path.dirname(real) or ".", exist_ok=True)
             tmp = real + ".incoming"

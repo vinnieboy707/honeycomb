@@ -1,3 +1,4 @@
+# PURPOSE: Test file that checks test systemd units for honeycomb.
 """Every systemd unit can start, and every file it names exists.
 
 A unit that cannot start is worse than a missing one, because it looks

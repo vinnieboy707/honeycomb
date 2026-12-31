@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# PURPOSE: CELL CORE-ROTATE — does moving the money into the top gainer pay, after cost?.
 """CELL CORE-ROTATE — does moving the money into the top gainer pay, after cost?
 
 Chenzo's words:

@@ -1,3 +1,4 @@
+# PURPOSE: Test file that checks test doc agreement for honeycomb.
 """The pages that described machinery nobody runs now say so, and must keep saying so.
 
 Each assertion here is one finding from the audit that was closed by wording.

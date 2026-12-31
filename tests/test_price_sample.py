@@ -1,3 +1,4 @@
+# PURPOSE: Test file that checks test price sample for honeycomb.
 """price_sample: one line per token and source, a 429 as an error, exit 0.
 
 Each test fails when its guard is removed from scripts/price_sample.py.

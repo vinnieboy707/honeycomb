@@ -1,3 +1,4 @@
+# PURPOSE: CELL ZETA — Geodesic & Perspective Physics Calculator Engine.
 """CELL ZETA — Geodesic & Perspective Physics Calculator Engine.
 
 Pure standard-library mathematics, no network:

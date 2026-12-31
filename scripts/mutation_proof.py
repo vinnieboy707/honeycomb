@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# PURPOSE: Operator script that runs mutation proof for honeycomb.
 """THE DRIFT PROOF — every enforcement test must fail when its value drifts.
 
 A test that passes is not proof. A test that fails when the rule it guards is

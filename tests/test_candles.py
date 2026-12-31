@@ -1,3 +1,4 @@
+# PURPOSE: Test file that checks test candles for honeycomb.
 """Tests for candles built from Swap logs. No socket: the pacer is a fake.
 
 The arithmetic is worked by hand in the test that checks it.

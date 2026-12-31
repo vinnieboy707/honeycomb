@@ -1,3 +1,4 @@
+# PURPOSE: Test file that checks test system map for honeycomb.
 """Tests for the five file-reading endpoints in scripts/system_map.py.
 
 The point of these tests: each endpoint must return the count that the files

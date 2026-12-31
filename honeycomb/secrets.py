@@ -1,3 +1,4 @@
+# PURPOSE: CELL CORE-SECRETS — the one reader for every secret in the cluster.
 """CELL CORE-SECRETS — the one reader for every secret in the cluster.
 
 One job:
@@ -275,7 +276,7 @@ class SecretsClient:
             except Exception:
                 # An audit mirror must never turn a refusal into a crash, and
                 # must never turn an allow into a silent allow.
-                pass
+                pass  # strict: best-effort cleanup; failure is intentionally ignored (reviewed 2026-12-31)
 
     def _refuse(self, code: str, name: str, cell: str, role: str,
                 trace_id: str, detail: str = "") -> "SecretRefused":

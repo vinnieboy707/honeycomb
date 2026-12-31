@@ -1,3 +1,4 @@
+# PURPOSE: CELL VP — the cell that prepares reports and makes executive decisions.
 """CELL VP — the cell that prepares reports and makes executive decisions.
 
 Chenzo's words:

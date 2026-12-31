@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# PURPOSE: Operator script that runs dispatch trade for honeycomb.
 """THE DISPATCH — the first gap in the chain, closed in code.
 
     hunter proposes  ->  council votes  ->  VP releases  ->  executor signs

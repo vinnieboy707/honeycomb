@@ -1,3 +1,4 @@
+# PURPOSE: Test file that checks test agent rules wiring for honeycomb.
 """The agent guard is wired into both paths, so a broken tree fails a commit.
 
 Root AGENTS.md tells an agent to run `scripts/check_agent_rules.py` before a

@@ -1,3 +1,4 @@
+# PURPOSE: Test file that checks test no half done for honeycomb.
 """Nothing half-done: no silent catch, no dead branch, no marker, no missing file.
 
 The rule this test holds: a `pass` in an `except` block must say, in a comment on

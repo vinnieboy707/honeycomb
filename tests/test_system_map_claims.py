@@ -1,3 +1,4 @@
+# PURPOSE: Test file that checks test system map claims for honeycomb.
 """The system map's write claims must match the code that writes those tables.
 
 The page said "writes chain_observations" and four like it, while nothing in this

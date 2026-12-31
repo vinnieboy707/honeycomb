@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# PURPOSE: Operator script that runs check checkpoints for honeycomb.
 """Run one checkpoint per cell. A cell with no working checkpoint does not vote.
 
 Rule this file enforces:

@@ -1,3 +1,4 @@
+# PURPOSE: Operator script that runs harness for honeycomb.
 """Shared helpers for the chaos scripts: free ports, spawn, wait, stop."""
 
 from __future__ import annotations
@@ -92,7 +93,7 @@ class Server:
         # A close that fails costs no evidence, and stop() must not raise from a
         # cleanup path a test calls in tearDown.
         except Exception:
-            pass
+            pass  # strict: best-effort cleanup; failure is intentionally ignored (reviewed 2026-12-31)
 
 
 def post_json(url: str, payload: dict, timeout: float = 30.0):

@@ -1,3 +1,4 @@
+# PURPOSE: Systemd unit honeycomb-maintenance@.service for honeycomb.
 [Unit]
 Description=Honeycomb maintenance check, one pass
 Documentation=docs/SESSIONS.md S-08

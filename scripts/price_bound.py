@@ -1,3 +1,4 @@
+# PURPOSE: Operator script that runs price bound for honeycomb.
 """PRICE-BOUND — turn a price sample into a recommended divergence bound.
 
 It reads the file scripts/price_sample.py wrote and prints, for each token, the

@@ -1,3 +1,4 @@
+# PURPOSE: Sliding-window token limiter with Retry-After (runbook §3).
 """Sliding-window token limiter with Retry-After (runbook §3).
 
 "HTTP 429 rate limit -> sliding-window token limiter with Retry-After."

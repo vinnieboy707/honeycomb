@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# PURPOSE: Operator script that runs supabase migrate for honeycomb.
 """CELL SUPABASE — the migration record. Which files has this database got?
 
 Two modes:

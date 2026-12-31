@@ -1,3 +1,4 @@
+# PURPOSE: Minimal MCP server: JSON-RPC 2.0 over stdio, POST /mcp and GET /sse.
 """Minimal MCP server: JSON-RPC 2.0 over stdio, POST /mcp and GET /sse.
 
 Hand-rolled on purpose — the canon is a stdlib-first server, and the MCP wire

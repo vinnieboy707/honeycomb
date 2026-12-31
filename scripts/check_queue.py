@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# PURPOSE: Operator script that runs check queue for honeycomb.
 """Check docs/QUEUE.md against its own rules. Standard library only.
 
 The queue is a promise. This script is the proof that the promise still holds.

@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# PURPOSE: Operator script that runs archive done for honeycomb.
 """Close the finished queue rows and keep their record, compressed.
 
     python3 scripts/archive_done.py

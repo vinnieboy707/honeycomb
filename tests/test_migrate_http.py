@@ -1,3 +1,4 @@
+# PURPOSE: Test file that checks test migrate http for honeycomb.
 """Tests for the runner that reaches Supabase without psql.
 
 No network: the opener is a stand-in that records the request and answers with

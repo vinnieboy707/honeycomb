@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# PURPOSE: Test file that checks test check queue for honeycomb.
 """Closing a queue row must not hide it from the rules.
 
 A finished row moves into config/queue/archive/done-*.json.gz. These tests call

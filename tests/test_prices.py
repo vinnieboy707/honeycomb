@@ -1,3 +1,4 @@
+# PURPOSE: Test file that checks test prices for honeycomb.
 """The price gate: two of three agree, a cache with a life, and no invented zero.
 
 Each test fails when its guard is removed from honeycomb/prices.py.

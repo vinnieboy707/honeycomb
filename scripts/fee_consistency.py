@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# PURPOSE: Operator script that runs fee consistency for honeycomb.
 """THE FEE CONSISTENCY CHECK — does the money record agree with itself?
 
 Two rules, both read-only:

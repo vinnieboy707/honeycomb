@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# PURPOSE: Operator script that runs supabase audit for honeycomb.
 """CELL SUPABASE — ask the database what it really has, and write it down.
 
 Five questions, five answers, no memory:

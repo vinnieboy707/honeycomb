@@ -1,3 +1,4 @@
+# PURPOSE: Test file that checks test solana archive for honeycomb.
 """Tests for the sourcing check on canon/solana/.
 
 The point of these tests: a number with no URL or no fetch date must turn the

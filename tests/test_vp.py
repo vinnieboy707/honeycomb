@@ -1,3 +1,4 @@
+# PURPOSE: Test file that checks test vp for honeycomb.
 """Tests for CELL VP.
 
 No network, no key, no signer. The log is a temporary sqlite file. The

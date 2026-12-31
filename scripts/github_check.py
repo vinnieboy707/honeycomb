@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# PURPOSE: Operator script that runs github check for honeycomb.
 """CELL GITHUB — a push is proved, not claimed.
 
 Three jobs:

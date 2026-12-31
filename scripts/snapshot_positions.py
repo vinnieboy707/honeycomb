@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# PURPOSE: Operator script that runs snapshot positions for honeycomb.
 """THE HOURLY SNAPSHOT — one pass, every open position, one row each.
 
     python3 scripts/snapshot_positions.py

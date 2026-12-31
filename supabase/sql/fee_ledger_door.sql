@@ -1,3 +1,4 @@
+-- PURPOSE: Supabase schema or function fee ledger door for honeycomb.
 -- CELL SUPABASE — the fee ledger door.
 --
 -- A trade that spends money must record what it spent, or the profit is a

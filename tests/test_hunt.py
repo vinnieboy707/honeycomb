@@ -1,3 +1,4 @@
+# PURPOSE: Test file that checks test hunt for honeycomb.
 """Tests for CELL BASE-HUNT.
 
 The hunter proposes. These tests prove that it refuses by rule, that it

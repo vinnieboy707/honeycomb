@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# PURPOSE: Test file that checks test check rules for honeycomb.
 """A rule without a test is a sentence, not a rule.
 
 These tests use the real rules file and small written ones, so the checker is

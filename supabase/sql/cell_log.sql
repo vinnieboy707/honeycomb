@@ -1,3 +1,4 @@
+-- PURPOSE: Supabase schema or function cell log for honeycomb.
 -- CELL LOGS — one table for every log line, error, lint, build, syntax and
 -- test result, for every cell and every chain.
 --

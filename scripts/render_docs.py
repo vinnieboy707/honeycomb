@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# PURPOSE: Operator script that runs render docs for honeycomb.
 """CELL GITHUB — the documents are build products now.
 
 The write path refuses long table rows. A document that must be re-sent by

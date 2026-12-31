@@ -1,3 +1,4 @@
+# PURPOSE: Test file that checks test honeycomb for honeycomb.
 """Tests for the Honeycomb server. Standard library unittest only.
 
     python3 -m unittest discover -s tests -v

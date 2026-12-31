@@ -1,3 +1,4 @@
+-- PURPOSE: Supabase schema or function secrets seed for honeycomb.
 -- CELL CORE-SECRETS — the inventory of secret names the cluster needs.
 --
 -- Project: cgahfflzotplqsanetbb (Chronos)

@@ -1,3 +1,4 @@
+-- PURPOSE: Supabase schema or function 000 migrations for honeycomb.
 -- CELL SUPABASE — the migration record. One row per file in supabase/sql/.
 --
 -- Project: cgahfflzotplqsanetbb (Chronos)

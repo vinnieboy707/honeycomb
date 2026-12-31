@@ -1,3 +1,4 @@
+# PURPOSE: Test file that checks test council for honeycomb.
 """Tests for CELL COUNCIL — the vote gate.
 
 No network. No key. The store is memory. The clock is a list with one

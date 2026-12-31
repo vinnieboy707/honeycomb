@@ -1,3 +1,4 @@
+-- PURPOSE: Supabase schema or function council vote for honeycomb.
 -- CELL COUNCIL — the vote gate. Proposals, votes, two vetoes, one hash chain.
 --
 -- Project: cgahfflzotplqsanetbb (Chronos)

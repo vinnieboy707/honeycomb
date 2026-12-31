@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# PURPOSE: Test file that checks test check actions for honeycomb.
 """A workflow that never ran must not pass for a workflow that passed.
 
 These tests call the checker with a fake HTTP layer and a fake environment, so

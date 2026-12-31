@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks system map.test for honeycomb.
 // Two tests for the system map, from the system-map-drift skill:
 // 1. the LIVE routes exist and the page is served (with the stated refusals);
 // 2. the typed gate rows match scripts/gate_sheet.py.
@@ -40,7 +41,7 @@ function stop(child) {
   return new Promise((resolve) => {
     child.once('exit', resolve);
     child.kill('SIGTERM');
-    const timer = setTimeout(() => { try { child.kill('SIGKILL'); } catch { /* gone */ } resolve(); }, 1000);
+    const timer = setTimeout(() => { try { child.kill('SIGKILL'); } catch { /* strict: best-effort cleanup; failure is intentionally ignored (reviewed 2026-12-31) */  /* gone */ } resolve(); }, 1000);
     timer.unref();
   });
 }

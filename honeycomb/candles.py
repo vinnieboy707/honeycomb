@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# PURPOSE: CANDLES FROM THE CHAIN — built here, cached here, checked against outside.
 """CANDLES FROM THE CHAIN — built here, cached here, checked against outside.
 
 A Uniswap V3 pool writes a `Swap` event on every trade, and that event carries

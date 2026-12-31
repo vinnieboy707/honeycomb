@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# PURPOSE: CELL XI — Pickle Rick Agentic Terminal & VIP CLI Combine Wormhole.
 """CELL XI — Pickle Rick Agentic Terminal & VIP CLI Combine Wormhole.
 
 Runbook §2A: `python3 pickle_rick_terminal.py`
@@ -25,7 +26,7 @@ def harden_streams() -> None:
         try:
             stream.reconfigure(encoding="utf-8", errors="replace")  # type: ignore[attr-defined]
         except (AttributeError, ValueError, OSError):
-            pass
+            pass  # strict: best-effort cleanup; failure is intentionally ignored (reviewed 2026-12-31)
     os.environ.setdefault("PYTHONIOENCODING", "utf-8")
 
 

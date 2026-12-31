@@ -1,3 +1,4 @@
+# PURPOSE: Test file that checks test supabase tools for honeycomb.
 """Tests for the two CELL SUPABASE tools.
 
 Which tests touch a real database: none. Every test here runs against a

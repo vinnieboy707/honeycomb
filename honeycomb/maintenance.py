@@ -1,3 +1,4 @@
+# PURPOSE: CELL MAINT — the reader for the log. A log nobody reads is a decoration.
 """CELL MAINT — the reader for the log. A log nobody reads is a decoration.
 
 One job:

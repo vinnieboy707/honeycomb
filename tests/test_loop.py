@@ -1,3 +1,4 @@
+# PURPOSE: Test file that checks test loop for honeycomb.
 """Tests for CELL LOOP — the event loop that is part of the spine.
 
 The decision is pure Python, so it is tested here without a database. The

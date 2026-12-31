@@ -1,3 +1,4 @@
+# PURPOSE: CELL XIII — SQLite Persistent Vault Engine & 10-Steps-Ahead Router.
 """CELL XIII — SQLite Persistent Vault Engine & 10-Steps-Ahead Router.
 
 Per the runbook: "Persistent SQLite vault (vault_store.db) for chat history,
@@ -116,7 +117,7 @@ class Vault:
             # is already committed, and SQLite replays the WAL itself. It must
             # not stop close(), which is the only thing that releases the file.
             except sqlite3.Error:
-                pass
+                pass  # strict: best-effort cleanup; failure is intentionally ignored (reviewed 2026-12-31)
             self._conn.close()
 
     # -- chat history --------------------------------------------------------

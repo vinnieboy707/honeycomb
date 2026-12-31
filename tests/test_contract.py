@@ -1,3 +1,4 @@
+# PURPOSE: Test file that checks test contract for honeycomb.
 """Tests for the contract between the three projects.
 
 No database. No network. The SQL is read as text, and the audit is fed a

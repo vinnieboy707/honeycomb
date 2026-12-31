@@ -1,3 +1,4 @@
+-- PURPOSE: Supabase schema or function queue for honeycomb.
 -- CELL SUPABASE — the queue and the cell list, as tables.
 --
 -- The database is the record. GitHub is a mirror. A document is a build

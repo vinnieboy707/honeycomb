@@ -1,3 +1,4 @@
+# PURPOSE: Test file that checks test rule guards for honeycomb.
 """R8 step budget and R4 four-field numbers: two rules that had no code.
 
 Each test fails when its guard is removed from scripts/accuracy.py.

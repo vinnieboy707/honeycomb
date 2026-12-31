@@ -1,3 +1,4 @@
+# PURPOSE: CELL LOOP RUN — Honeycomb reviews the hub: step 7 of the project loop.
 """CELL LOOP RUN — Honeycomb reviews the hub: step 7 of the project loop.
 
 One pass, every five minutes, from `systemd/honeycomb-loop@.timer`:

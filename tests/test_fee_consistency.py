@@ -1,3 +1,4 @@
+# PURPOSE: Test file that checks test fee consistency for honeycomb.
 """Tests for the fee consistency check. No database: two lists of rows.
 
 The rule that matters: a sent or filled intent with no fee row is a finding,

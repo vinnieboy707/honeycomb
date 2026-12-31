@@ -1,3 +1,4 @@
+# PURPOSE: Systemd unit honeycomb-rotate-snapshot@.timer for honeycomb.
 [Unit]
 Description=Honeycomb rotation snapshot every hour
 Documentation=docs/QUEUE.md Q-027

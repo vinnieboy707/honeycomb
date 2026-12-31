@@ -1,3 +1,4 @@
+# PURPOSE: CELL LOOP — what the head should tell each project to do next.
 """CELL LOOP — what the head should tell each project to do next.
 
 The contract (docs/CONTRACT.md) says every project writes one stream of

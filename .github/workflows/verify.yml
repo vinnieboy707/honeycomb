@@ -1,3 +1,4 @@
+# PURPOSE: GitHub Actions workflow that runs verify.
 name: verify
 
 # Runs every python check on a push, a pull request and on demand.

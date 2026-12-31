@@ -1,3 +1,4 @@
+-- PURPOSE: Supabase schema or function contract for honeycomb.
 -- The contract between the three projects, in the database.
 --
 -- docs/CONTRACT.md says what each project reads and writes. This file makes

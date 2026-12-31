@@ -1,3 +1,4 @@
+# PURPOSE: Test file that checks test rule contracts for honeycomb.
 """One executable test per rule this repo carries (R1, R2, R4, R5, R6, R7).
 
 Chenzo's standing rule: a rule placed in a repo is not accepted unless a test

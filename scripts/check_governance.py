@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# PURPOSE: Operator script that runs check governance for honeycomb.
 """Enforce the words, the sessions and the component matrix. Standard library only.
 
 It reads four files and fails when one of them breaks its own rules:

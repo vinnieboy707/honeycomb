@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# PURPOSE: Operator script that runs accuracy for honeycomb.
 """accuracy.py — R8 accuracy and persistence, in one place.
 
 The rule text is docs/skills/R8-accuracy-and-persistence.md. The parameters it

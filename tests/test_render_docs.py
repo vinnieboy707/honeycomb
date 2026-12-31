@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# PURPOSE: Test file that checks test render docs for honeycomb.
 """The documents are build products, and only one verb writes them.
 
 The trap this guards: a bare run of render_docs.py once read the data, printed

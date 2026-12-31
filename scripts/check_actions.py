@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# PURPOSE: Operator script that runs check actions for honeycomb.
 """Did the workflow actually run? A green tick on a page is not a run.
 
     python3 scripts/check_actions.py --owner vinnieboy707 --repo honeycomb-cells \

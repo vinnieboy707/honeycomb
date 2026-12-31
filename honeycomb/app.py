@@ -1,3 +1,4 @@
+# PURPOSE: Application state: vault, cell registry, limiter, router, MCP handler.
 """Application state: vault, cell registry, limiter, router, MCP handler."""
 
 from __future__ import annotations

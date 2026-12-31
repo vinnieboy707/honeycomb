@@ -1,3 +1,4 @@
+# PURPOSE: Test file that checks test merge gate for honeycomb.
 """Tests for the merge gate.
 
 The rule: a green test run is not enough, and a clean merge is not enough. The

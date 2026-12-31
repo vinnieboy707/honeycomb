@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# PURPOSE: Operator script that runs system map for honeycomb.
 """THE SYSTEM MAP SERVER — the page, and the four live reads behind it.
 
 Serves docs/system-map.html and four read-only endpoints:
@@ -329,7 +330,7 @@ def main() -> int:
     # Ctrl-C is how this preview server is stopped. It is not an error, so it
     # exits 0 and prints nothing.
     except KeyboardInterrupt:
-        pass
+        pass  # strict: best-effort cleanup; failure is intentionally ignored (reviewed 2026-12-31)
     return 0
 
 

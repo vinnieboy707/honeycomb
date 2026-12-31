@@ -1,3 +1,4 @@
+# PURPOSE: TWO-SOURCE PRICE — a price that two independent providers agree on, or a refusal.
 """TWO-SOURCE PRICE — a price that two independent providers agree on, or a refusal.
 
 The money path hashes a price. One provider that is wrong once is used once, so

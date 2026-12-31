@@ -1,3 +1,4 @@
+# PURPOSE: Test file that checks test rotate for honeycomb.
 """Tests for CELL CORE-ROTATE.
 
 The arithmetic is worked by hand here, and the test states it.

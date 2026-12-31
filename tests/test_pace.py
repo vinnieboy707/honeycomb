@@ -1,3 +1,4 @@
+# PURPOSE: Test file that checks test pace for honeycomb.
 """Tests for the one shared brake and cache. No socket.
 
 Architect: Vinny (Founder & CTO / vinnieboy707).

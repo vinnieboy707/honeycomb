@@ -1,3 +1,4 @@
+# PURPOSE: CELL OMEGA — Dynamic Honeycomb Cell Registry (hot-swap).
 """CELL OMEGA — Dynamic Honeycomb Cell Registry (hot-swap).
 
 The 21 cells from mind state §2 are seeded into the durable vault as real rows:

@@ -1,3 +1,4 @@
+# PURPOSE: Systemd unit honeycomb-loop@.timer for honeycomb.
 [Unit]
 Description=Honeycomb review pass against the project loop hub every 5 minutes
 Documentation=file:/opt/honeycomb/honeycomb/hub_loop.py

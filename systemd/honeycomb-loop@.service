@@ -1,3 +1,4 @@
+# PURPOSE: Systemd unit honeycomb-loop@.service for honeycomb.
 [Unit]
 Description=Honeycomb review pass against the project loop hub, one pass
 Documentation=file:/opt/honeycomb/honeycomb/hub_loop.py

@@ -1,3 +1,4 @@
+# PURPOSE: Test file that checks test checkpoints for honeycomb.
 """Tests for scripts/check_checkpoints.py.
 
 The point of these tests: a fake green must be impossible. A row that points

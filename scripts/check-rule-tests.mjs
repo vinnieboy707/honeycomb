@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// PURPOSE: Operator script that runs check rule tests for honeycomb.
 // check-rule-tests.mjs — every rule this repo carries needs a test that can fail.
 //
 // Run with no arguments from the repository root:

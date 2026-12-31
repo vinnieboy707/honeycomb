@@ -1,3 +1,4 @@
+# PURPOSE: CELL HUB — the one client for the project loop hub, over the Supabase REST API.
 """CELL HUB — the one client for the project loop hub, over the Supabase REST API.
 
 The hub is the Chronos Supabase project. Its contract is the migration

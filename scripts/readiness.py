@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# PURPOSE: Operator script that runs readiness for honeycomb.
 """THE READINESS GATE — one command, and a row for every promise.
 
     python3 scripts/readiness.py

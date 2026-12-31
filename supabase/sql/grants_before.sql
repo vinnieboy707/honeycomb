@@ -1,3 +1,4 @@
+-- PURPOSE: Supabase schema or function grants before for honeycomb.
 -- CELL SUPABASE — the grant list as it stood on 2026-12-12, before the
 -- Q-031 revoke. Keep this file. If a revoke breaks a working surface, paste
 -- the lines for the one function back into the SQL editor and it returns.

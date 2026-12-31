@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# PURPOSE: Test file that checks test push tree for honeycomb.
 """One probe, every connection, and no token value in the output.
 
 The scanner is used by the push path, so these tests hold the push path honest.

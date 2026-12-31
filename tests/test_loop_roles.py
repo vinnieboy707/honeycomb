@@ -1,3 +1,4 @@
+# PURPOSE: Test file that checks test loop roles for honeycomb.
 """Tests for the role mapping that lets a project write at all.
 
 A project name is not a cell role, and the token check is not widened to make

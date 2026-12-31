@@ -1,3 +1,4 @@
+# PURPOSE: Test file that checks test secrets for honeycomb.
 """Tests for CELL CORE-SECRETS (honeycomb/secrets.py).
 
 No network. No real key. No real token. The values used here are obviously

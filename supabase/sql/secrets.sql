@@ -1,3 +1,4 @@
+-- PURPOSE: Supabase schema or function secrets for honeycomb.
 -- CELL CORE-SECRETS — one cell for every secret the cluster holds.
 --
 -- Project: cgahfflzotplqsanetbb (Chronos)

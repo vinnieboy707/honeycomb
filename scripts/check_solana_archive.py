@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# PURPOSE: Operator script that runs check solana archive for honeycomb.
 """THE SOURCING CHECK — every Solana claim traces back to a URL and a fetch date.
 
 Two rules, both read-only:

@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# PURPOSE: Operator script that runs check agent rules for honeycomb.
 """check-agent-rules.py — fails when the agent rules and the tree disagree.
 
 Run with no arguments from the repository root:

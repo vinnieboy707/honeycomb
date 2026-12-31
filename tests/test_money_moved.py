@@ -1,3 +1,4 @@
+# PURPOSE: Test file that checks test money moved for honeycomb.
 """R2: did money move? Only a sent intent with a fee row is yes.
 
 Architect: Vinny (Founder & CTO / vinnieboy707).

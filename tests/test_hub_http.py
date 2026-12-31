@@ -1,3 +1,4 @@
+# PURPOSE: Test file that checks test hub http for honeycomb.
 """The real hub client, over real HTTP, against a local fake PostgREST.
 
 `FakePostgrest` is a tiny `http.server` on 127.0.0.1 that answers the routes

@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# PURPOSE: Operator script that runs gate sheet for honeycomb.
 """THE GATE SHEET — the only source of the gate codes, names and rules.
 
 GATES holds (code, name, rule), one per enforcement rule the drift proof in

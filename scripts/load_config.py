@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# PURPOSE: Operator script that runs load config for honeycomb.
 """CELL GITHUB — load the queue and the cells into the database.
 
 The database is the record. GitHub is a mirror, and a mirror is optional.

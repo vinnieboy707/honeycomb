@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# PURPOSE: CELL BASE-HUNT — the hunter. It proposes. It never acts.
 """CELL BASE-HUNT — the hunter. It proposes. It never acts.
 
 What it may do:

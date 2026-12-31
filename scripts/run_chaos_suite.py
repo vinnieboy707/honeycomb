@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# PURPOSE: Operator script that runs run chaos suite for honeycomb.
 """Run the whole chaos suite for real and print one summary table.
 
     python3 scripts/run_chaos_suite.py

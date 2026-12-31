@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# PURPOSE: THE PACER — one shared brake, one shared cache, for every outbound price call.
 """THE PACER — one shared brake, one shared cache, for every outbound price call.
 
 The free tier of a price host is small. A hunter that calls once per candidate

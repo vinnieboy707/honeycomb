@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# PURPOSE: Operator script that runs merge gate for honeycomb.
 """THE MERGE GATE — only code that passes everything, and merges cleanly.
 
     python3 scripts/merge_gate.py                 check against main

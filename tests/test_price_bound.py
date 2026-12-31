@@ -1,3 +1,4 @@
+# PURPOSE: Test file that checks test price bound for honeycomb.
 """price_bound: per-token spread, a recommended bound, and no number from no data.
 
 Each test fails when its guard is removed from scripts/price_bound.py.

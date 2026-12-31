@@ -1,3 +1,4 @@
+# PURPOSE: CELL COUNCIL — the vote gate that stands between a bot and real money.
 """CELL COUNCIL — the vote gate that stands between a bot and real money.
 
 Chenzo's rule:

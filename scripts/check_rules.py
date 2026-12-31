@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# PURPOSE: Operator script that runs check rules for honeycomb.
 """Every rule names the test that holds it. No rule is allowed to be untested.
 
     python3 scripts/check_rules.py

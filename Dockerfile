@@ -1,3 +1,4 @@
+# PURPOSE: Honeycomb Cloud MCP Cluster Server — hardened multi-stage image (CELL XVIII).
 # syntax=docker/dockerfile:1
 # Honeycomb Cloud MCP Cluster Server — hardened multi-stage image (CELL XVIII).
 # Stage 1 builds an isolated venv from requirements.txt (empty by design: the

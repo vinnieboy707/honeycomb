@@ -1,3 +1,4 @@
+# PURPOSE: Perform_system_update — real self-update against the git working tree.
 """perform_system_update — real self-update against the git working tree.
 
 The canon maps "update" to perform_system_update("."). This implementation is

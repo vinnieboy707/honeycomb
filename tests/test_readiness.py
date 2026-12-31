@@ -1,3 +1,4 @@
+# PURPOSE: Test file that checks test readiness for honeycomb.
 """Tests for the readiness gate.
 
 The point of these tests: no line can be a written-in PASS. Each check is

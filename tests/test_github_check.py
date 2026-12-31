@@ -1,3 +1,4 @@
+# PURPOSE: Test file that checks test github check for honeycomb.
 """Tests for CELL GITHUB's check.
 
 Which tests touch GitHub: none. Every call goes to FakeTransport. No network.

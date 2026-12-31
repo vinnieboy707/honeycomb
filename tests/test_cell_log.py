@@ -1,3 +1,4 @@
+# PURPOSE: Test file that checks test cell log for honeycomb.
 """Tests for CELL LOGS (honeycomb/cell_log.py) and the maintenance reader.
 
 No network. No real key. Every secret below is a fake string that no chain

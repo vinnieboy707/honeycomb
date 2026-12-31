@@ -1,3 +1,4 @@
+# PURPOSE: Operator script that runs price sample for honeycomb.
 """PRICE-SAMPLE — read the keeper's route tokens from all price sources and write them down.
 
 Read only. It does not sign, it does not send a transaction, and it does not

@@ -1,3 +1,4 @@
+# PURPOSE: Test file that checks test dispatch for honeycomb.
 """Tests for the caller between the council and VP. No socket, no key.
 
 Architect: Vinny (Founder & CTO / vinnieboy707).

@@ -1,3 +1,4 @@
+# PURPOSE: CELL FEE — the writer for the money that a trade spent.
 """CELL FEE — the writer for the money that a trade spent.
 
 The door is `public.fee_ledger_write(jsonb)`, from

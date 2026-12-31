@@ -1,3 +1,4 @@
+# PURPOSE: Real directory scan (mind state §1.1: scan my directories -> real counts).
 """Real directory scan (mind state §1.1: scan my directories -> real counts).
 
 No mock data: every number returned here came from an actual `os.scandir` walk

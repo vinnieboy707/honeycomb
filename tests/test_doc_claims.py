@@ -1,3 +1,4 @@
+# PURPOSE: Test file that checks test doc claims for honeycomb.
 """No doc may claim CI gates this repo, and no missing credential may read green.
 
 Two claims that cost money when they are wrong:

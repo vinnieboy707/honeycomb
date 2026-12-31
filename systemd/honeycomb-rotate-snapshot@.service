@@ -1,3 +1,4 @@
+# PURPOSE: Systemd unit honeycomb-rotate-snapshot@.service for honeycomb.
 [Unit]
 Description=Honeycomb rotation snapshot, one pass
 Documentation=docs/QUEUE.md Q-027

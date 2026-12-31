@@ -1,3 +1,4 @@
+# PURPOSE: Google-CLI minimal web terminal (index.html, mind state §1.3).
 """Google-CLI minimal web terminal (index.html, mind state §1.3).
 
 Single page, no build step, no external asset, no CDN. Prompt is

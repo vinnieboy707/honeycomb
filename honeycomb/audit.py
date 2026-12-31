@@ -1,3 +1,4 @@
+# PURPOSE: CELL MU — real AST code audit (mind state §1.1: audit -> AST code audit).
 """CELL MU — real AST code audit (mind state §1.1: audit -> AST code audit).
 
 Uses `ast.parse` on every Python file it finds. A finding is only emitted when

@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# PURPOSE: Operator script that runs rotate report for honeycomb.
 """THE ROTATION REPORT — one position, real prices, every line sourced.
 
     python3 scripts/rotate_report.py --position config/rotate/position.json

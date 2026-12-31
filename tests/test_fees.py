@@ -1,3 +1,4 @@
+# PURPOSE: Test file that checks test fees for honeycomb.
 """Tests for the fee writer and the door it calls. No database, no key.
 
 A refusal is proved for every rule, and a retry is proved to write nothing the

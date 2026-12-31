@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# PURPOSE: Operator script that runs normalize data for honeycomb.
 """Normalise the data files: plain words only, short lines.
 
 The write path refuses rows that carry backticks and very long lines. Those

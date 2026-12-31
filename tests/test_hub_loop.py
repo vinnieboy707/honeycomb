@@ -1,3 +1,4 @@
+# PURPOSE: Test file that checks test hub loop for honeycomb.
 """Tests for the review pass against the project loop hub (honeycomb/hub_loop.py).
 
 The hub here is `DoorsHub`, an in-memory stand-in that keeps the three door

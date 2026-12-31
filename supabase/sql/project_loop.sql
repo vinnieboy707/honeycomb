@@ -1,3 +1,4 @@
+-- PURPOSE: Supabase schema or function project loop for honeycomb.
 -- The event loop, as one spine: one stream of events, one stream of
 -- instructions, one health view, and the feedback that closes the circle.
 --

@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# PURPOSE: Operator script that runs scan secrets for honeycomb.
 """No secret value in the tree. Exit 1 when one is found.
 
 The scan reads text files that ship. It skips what is rebuilt or mirrored:

@@ -1,3 +1,4 @@
+# PURPOSE: Real Execution Command Router (mind state §1.1).
 """Real Execution Command Router (mind state §1.1).
 
 Natural-language prompt -> real work:
