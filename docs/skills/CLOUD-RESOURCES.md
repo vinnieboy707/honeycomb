@@ -35,9 +35,20 @@ answer. The API key lives in the project secrets.
 
 ## Cloudflare
 
-Relay `https://honeycomb-relay.chronos707.workers.dev`, KV namespace
+Relay `https://honeycomb-relay.chronos707.workers.dev`, Cloud Brain
+`https://honeycomb-cloud-brain.chronos707.workers.dev`, KV namespace
 `2974d33f0a2046e7b26d4fc2d3991939`, an hourly cron, Workers AI and R2. Deploy
 only on a human word. The API token lives in the project secrets.
+
+Exact env names from Chenzo's document, `ONEINCH_API` first: `ONEINCH_API`,
+`UNISWAP_API_KEY`, `NODECLOUD_STAT_API`, `NODECLOUD_KEYS_API`, `NODECORE_API`,
+`ARB_ONE_RPC`, `ARB_ONE_WSS`, `SOL_RPC`, `SOL_WSS`, `ETHERSCAN_API_KEY`,
+`CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACC_ID`, `CLOUDFLARE_ACCESS_KEY_ID`,
+`CLOUDFLARE_SECRET_ACCESS_KEY`, `CLOUDFLARE_S3_API_ENDPOINT`,
+`RELAY_KEEPER_TOKEN`, `RENDER_API_KEY`, `SUPABASE_URL`,
+`NEXT_PUBLIC_SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `SUPABASE_SERVICE_ROLE_KEY`,
+`SUPABASE_SERVICE_KEY`, `SUPABASE_KEY`, `SUPABASE_KEEPER_SCHEMA`. See
+`docs/CLOUDFLARE.md` for routes and deploy steps.
 
 ## MCP mindstate
 
