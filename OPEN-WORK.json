@@ -738,7 +738,7 @@
       "title": "Conformance check, coverage tests and check-all gate",
       "state": "open",
       "opened": "2026-12-31T21:23:42Z",
-      "next": "run check_all.sh",
+      "next": "sync the same shared copy into aave-keeper-base, chronos-console, chronos-console-v2, chronos-arb-contracts",
       "route": "not started",
       "owner": "freebuff",
       "progress": [
@@ -753,14 +753,18 @@
         {
           "at": "2026-12-31T21:36:20Z",
           "note": "freebuff: Closed file handles in policy/vocabulary test and tightened check_all warning detection so intentional WARN test output is not a failure"
+        },
+        {
+          "at": "2026-12-31T23:12:38Z",
+          "note": "freebuff: Synced docs/skills/CLOUD-RESOURCES.md to the corrected shared copy (dead relay token name dropped)"
         }
       ],
       "claim": {
         "agent": "freebuff",
         "device": "freebuff-cloud",
         "branch": "main",
-        "at": "2026-12-31T21:36:20Z",
-        "expires": "2027-01-01T01:36:20Z"
+        "at": "2026-12-31T23:12:38Z",
+        "expires": "2027-01-01T03:12:38Z"
       }
     }
   ]
