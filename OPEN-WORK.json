@@ -761,14 +761,18 @@
         {
           "at": "2026-12-31T23:23:47Z",
           "note": "freebuff: Linked the other chat's docs/FILE_PURPOSES.md from docs/INDEX.md and regenerated the purpose index"
+        },
+        {
+          "at": "2026-12-31T23:28:17Z",
+          "note": "freebuff: Moved the strict reason above two except handlers in scripts/agents_rules.py and scripts/file_purposes.py so test_no_half_done passes"
         }
       ],
       "claim": {
         "agent": "freebuff",
         "device": "freebuff-cloud",
         "branch": "main",
-        "at": "2026-12-31T23:23:47Z",
-        "expires": "2027-01-01T03:23:47Z"
+        "at": "2026-12-31T23:28:17Z",
+        "expires": "2027-01-01T03:28:17Z"
       }
     }
   ]
