@@ -738,21 +738,25 @@
       "title": "Conformance check, coverage tests and check-all gate",
       "state": "open",
       "opened": "2026-12-31T21:23:42Z",
-      "next": "run check_all.sh; other repos sync shared skill copy",
+      "next": "run check_all.sh",
       "route": "not started",
       "owner": "freebuff",
       "progress": [
         {
           "at": "2026-12-31T21:23:50Z",
           "note": "freebuff: Added AGENTS.md conformance check (R01-R55), coverage-gap and vocabulary/policy tests, coverage map, docs index and check_all.sh; synced CLOUD-RESOURCES.md to the canonical copy"
+        },
+        {
+          "at": "2026-12-31T21:28:11Z",
+          "note": "freebuff: Excluded the conformance script itself from the tx.origin/selfdestruct static scan"
         }
       ],
       "claim": {
         "agent": "freebuff",
         "device": "freebuff-cloud",
         "branch": "main",
-        "at": "2026-12-31T21:23:50Z",
-        "expires": "2027-01-01T01:23:50Z"
+        "at": "2026-12-31T21:28:11Z",
+        "expires": "2027-01-01T01:28:11Z"
       }
     }
   ]

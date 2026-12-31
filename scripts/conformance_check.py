@@ -183,6 +183,8 @@ def main() -> int:
     # Backlog rules R45
     primitive = []
     for p in tracked():
+        if p == "scripts/conformance_check.py":
+            continue
         if p.endswith((".py", ".js", ".ts", ".mjs", ".sol", ".sh")):
             text = read(p)
             if "tx.origin" in text or "selfdestruct" in text:
