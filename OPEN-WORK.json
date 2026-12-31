@@ -732,6 +732,28 @@
       "owner": "claude",
       "progress": [],
       "estimateMin": 45
+    },
+    {
+      "id": "conformance-check-coverage-tests-and-check-all-g",
+      "title": "Conformance check, coverage tests and check-all gate",
+      "state": "open",
+      "opened": "2026-12-31T21:23:42Z",
+      "next": "run check_all.sh; other repos sync shared skill copy",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-31T21:23:50Z",
+          "note": "freebuff: Added AGENTS.md conformance check (R01-R55), coverage-gap and vocabulary/policy tests, coverage map, docs index and check_all.sh; synced CLOUD-RESOURCES.md to the canonical copy"
+        }
+      ],
+      "claim": {
+        "agent": "freebuff",
+        "device": "freebuff-cloud",
+        "branch": "main",
+        "at": "2026-12-31T21:23:50Z",
+        "expires": "2027-01-01T01:23:50Z"
+      }
     }
   ]
 }

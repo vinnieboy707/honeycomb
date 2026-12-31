@@ -10,6 +10,10 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 - Kit 1.0.4: the pre-push hook checks only the commits a push brings, so merging main into a branch no longer blocks the push.
 
 ### Added
+- Conformance check `scripts/conformance_check.py` (reads AGENTS.md, evaluates R01-R55, lists broken rule IDs), wired by `tests/test_conformance.py`.
+- `tests/test_coverage_gaps.py` (audit, geodesic, router plan, UI render, vault time) and `tests/test_policy_vocabulary.py` (vocabulary terms, policy tests, AGENTS hard stops).
+- `docs/COVERAGE_MAP.md`, `docs/INDEX.md` (linked from README), and `check_all.sh` one-command gate.
+- Synced `docs/skills/CLOUD-RESOURCES.md` to the aave-keeper-base canonical copy (drift fix).
 
 - Handoff kit 1.1.0: Claude's final pass (tools can break, tests can fail, files do what they say) gates every
 - Handoff kit 1.1.1: the Python canary lands after a module docstring (it was inside it, so those test files looked unable to fail), mutants are planted only in code (never in comments, strings or docstrings), the mutant sample stays the same while the code is unchanged, long runs print progress, and docs may name `FINAL.md` and release-time files.

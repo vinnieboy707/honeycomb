@@ -28,3 +28,6 @@
 - `tests/` — the 683-test offline suite.
 - `docs/` — the council rules, sessions, queue and vocabulary.
 - `canon/` — the source canon documents.
+## Docs index
+
+Every document under `docs/` is listed in [docs/INDEX.md](docs/INDEX.md).
