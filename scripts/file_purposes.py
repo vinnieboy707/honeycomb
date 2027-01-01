@@ -613,9 +613,9 @@ def render_index(root: Path, cfg: dict, files: list[str], texts: dict[str, str |
             for r in ar.get("disabledRules", {}):
                 if r in desc:
                     enforced.append(f"- `{r}` — NOT enforced here: {ar['disabledRules'][r]}")
+        # The rules description file is optional; a damaged one adds no entry.
         except Exception:
-            pass
-            # strict: best-effort cleanup; failure is intentionally ignored (reviewed 2026-12-31)
+            pass  # strict: best-effort cleanup; failure is intentionally ignored (reviewed 2026-12-31)
     if enforced:
         lines.append("")
         lines.append("## AGENTS.md rules enforced by scripts/agents_rules.py")

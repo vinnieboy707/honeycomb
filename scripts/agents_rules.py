@@ -358,9 +358,9 @@ def check_strict_configs(root: Path, files: list[str]) -> list[tuple[str, int, s
                         bco = json.loads(base_raw).get("compilerOptions", {})
                         if bco.get("strict") is True:
                             strict = True
+                    # The base tsconfig is optional; one that cannot be parsed cannot set strict.
                     except Exception:
-                        pass
-                        # strict: a base tsconfig that cannot be parsed cannot set strict
+                        pass  # strict: a base tsconfig that cannot be parsed cannot set strict
         if strict is not True:
             errs.append((rel, 1, "compilerOptions.strict is not true"))
     return errs
