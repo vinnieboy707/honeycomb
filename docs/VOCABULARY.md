@@ -12,7 +12,7 @@ session. A word not in this file cannot be used to claim a result.
 | Word | Means exactly this | Does not mean | Enforced by |
 | --- | --- | --- | --- |
 | **Finished** | Every item on the exit gate of its session is true, each with evidence, and the session's named verify command exited 0 twice under one trace id. | "It is written." "It ran once." "It looks done." | `check_governance.py`: every session gate item needs an evidence form. |
-| **Complete** | Finished, **and** deployed to its target, **and** an outside check passes (a real request from outside the process, not a local test), **and** the row in `COMPONENTS.md` carries the date and the evidence. | "Merged." "Pushed." "CI is green." | `check_governance.py`: a component marked `complete` needs a date and an outside check. |
+| **Complete** | Finished, **and** deployed to its target, **and** an outside check passes (a real request from outside the process, not a local test), **and** the row in `COMPONENTS.md` carries the date and the evidence, **and** the full check was run on the current code, exited 0, and showed every test passed, strict lint clean, strict TypeScript clean and strict Python clean (each where the project uses that language or tool). A check that was not run, was skipped, or did not exit 0 means not complete. A code change after the check makes the claim out of date until the check is run again. | "Merged." "Pushed." "CI is green." "It ran once." | `check_governance.py`: a component marked `complete` needs a date, an outside check and a recorded check that exited 0 with every test passed and strict lint, strict TypeScript and strict Python clean. |
 | **Verified** | A named check ran, its output is on record, and that check was shown able to fail by a red case. | "Tested by hand." "I read it." | Red case required in the same session. |
 
 The difference in one line: **finished is a fact about code, complete is a fact about the running system.**
@@ -83,7 +83,9 @@ Default: none. Mainnet waits for a letter.
 
 1. These words are checked by `scripts/check_governance.py` on every push.
 2. A session cannot close without evidence. A component cannot be `complete`
-   without a date and an outside check.
+   without a date, an outside check and a full check run on the current code
+   that exited 0 with every test passed and strict lint, strict TypeScript and
+   strict Python clean (each where the project uses it).
 3. A banned phrase fails the check.
 4. An undefined word blocks the work, and the block is written in `QUEUE.md`.
 

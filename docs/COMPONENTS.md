@@ -11,7 +11,7 @@ is left out on purpose. If a row is missing, the sweep in S-04 is not done.
 
 | Status | Means |
 | --- | --- |
-| `complete` | Deployed, answered one real request from outside the process, and carries a date and evidence. |
+| `complete` | Deployed, answered one real request from outside the process, carries a date and evidence, and had its full check run on the current code and exit 0 with every test passed and strict lint, strict TypeScript and strict Python clean (each where the project uses it). A check not run, skipped or not exiting 0 means not complete. |
 | `partial` | The artifact exists, but no outside check was made, or one surface is missing. |
 | `absent` | It does not exist, and a session owns it. |
 

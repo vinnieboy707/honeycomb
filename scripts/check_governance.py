@@ -38,6 +38,23 @@ import sys
 REQUIRED_TERMS = ("finished", "complete", "verified", "session", "evidence",
                   "mainnet-class", "blocked", "trace id")
 
+# The word Complete means the full check ran on the current code, exited 0, and
+# showed every test passed and strict lint, strict TypeScript and strict Python
+# clean (each where the project uses that tool). Removing any clause weakens the word.
+COMPLETE_CLAUSES = (
+    ("current code", "run on the current code"),
+    ("exit 0", "exited 0"),
+    ("every test", "every test passed"),
+    ("strict lint", "strict lint clean"),
+    ("strict typescript", "strict TypeScript clean"),
+    ("strict python", "strict Python clean"),
+)
+
+# A complete component row must name the check or the evidence it ran.
+VERIFY_EVIDENCE = re.compile(
+    r"`[^`]+`|\bexit 0\b|\btests? pass|\bpassed\b|\bfails?\b|\bread back\b|\bselect\b",
+    re.IGNORECASE)
+
 BANNED = ("should work", "looks good", "probably", "should be fine",
           "tbd", "minor issue", "quick fix")
 
@@ -80,6 +97,23 @@ def table_rows(text: str, prefix: str) -> list[list[str]]:
 
 # --------------------------------------------------------------------- words --
 
+def complete_definition_problems(text: str) -> list[str]:
+    """Problems with the Complete row; empty when every strict clause is present."""
+    row = None
+    for line in text.splitlines():
+        if line.startswith("| **Complete** |"):
+            row = line.lower()
+            break
+    if row is None:
+        return ["VOCABULARY: no **Complete** definition row"]
+    problems = []
+    for token, label in COMPLETE_CLAUSES:
+        if token not in row:
+            problems.append(
+                "VOCABULARY: Complete definition lost the strict clause '{}' ({})".format(label, token))
+    return problems
+
+
 def check_vocabulary(root: str, report: Report) -> str:
     path = os.path.join(root, "docs", "VOCABULARY.md")
     if not os.path.exists(path):
@@ -95,6 +129,9 @@ def check_vocabulary(root: str, report: Report) -> str:
     for word in ("finished", "complete", "verified"):
         if "**{}**".format(word.capitalize()) not in text and word not in lowered:
             report.fail("VOCABULARY: {!r} is not defined".format(word))
+
+    for problem in complete_definition_problems(text):
+        report.fail(problem)
 
     if "gem" not in lowered:
         report.fail("VOCABULARY: the undefined word 'gem' has no row")
@@ -226,8 +263,11 @@ def check_components(root: str, report: Report) -> None:
         if word not in STATUSES:
             report.fail("{}: status {!r} is not complete, partial, absent or live".format(
                 ident, word))
-        if word == "complete" and not DATE.search(status):
-            report.fail("{}: complete without a date".format(ident))
+        if word == "complete":
+            if not DATE.search(status):
+                report.fail("{}: complete without a date".format(ident))
+            if not verify or verify in ("—", "-") or not VERIFY_EVIDENCE.search(verify):
+                report.fail("{}: complete without a named check or evidence".format(ident))
 
     if len(seen) != len(set(seen)):
         report.fail("COMPONENTS: an id is repeated")
