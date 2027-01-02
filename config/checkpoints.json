@@ -173,6 +173,18 @@
       },
       "pass": "the chaos suite passes",
       "state": "live"
+    },
+    {
+      "cell": "CELL ATLAS",
+      "owns": "the private vault, the public docs and the maps that connect every cell",
+      "checkpoint": {
+        "kind": "command",
+        "cmd": "python3 cells/atlas/scripts/atlas_check.py",
+        "exit": 0,
+        "repo": "honeycomb-cells"
+      },
+      "pass": "vault sealed with a key outside the repo, no secret value stored, public docs carry no private leak, every cell and list and connection mapped, every generated doc fresh, every rule proven red then green",
+      "state": "live"
     }
   ]
 }

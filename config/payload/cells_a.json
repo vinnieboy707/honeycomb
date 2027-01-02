@@ -258,5 +258,18 @@
     "votable": true,
     "can_sign": false,
     "row_hash": "3ff01022eab43de2ae5abc817049b2aab3a654e5a163c101709864aef660a938"
+  },
+  {
+    "cell": "CELL ATLAS",
+    "tier": "shared",
+    "chain": "",
+    "role": "",
+    "title": "CELL ATLAS",
+    "owns": "hold the private vault, the public docs and the maps that connect every cell: every MCP server, policy, rule, root file, env var name, API key record, index, runbook, total list, connection and the test that proves each rule",
+    "state": "operational",
+    "checkpoint": "python3 -X dev -W error -m unittest tests.test_atlas -v",
+    "votable": true,
+    "can_sign": false,
+    "row_hash": "58e92bc4bc2594d40cb7e9d7aa78d2fc403ae866850d1999a5f9ee0ed962d54c"
   }
 ]
